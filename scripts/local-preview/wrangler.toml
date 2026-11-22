@@ -1,0 +1,30 @@
+name = "fpvgate-local-review"
+main = "worker.mjs"
+compatibility_date = "2024-01-01"
+
+[vars]
+ADMIN_TOKEN = "local-review-only"
+JWT_SECRET = "local-review-not-a-production-secret"
+RESEND_API_KEY = "local-review-only"
+SHIPPO_API_TOKEN = "local-review-only"
+STRIPE_SECRET_KEY = "local-review-only"
+FROM_EMAIL = "FPVGate Local Review <preview@example.invalid>"
+DISCORD_SUPPORT_WEBHOOK_URL = "https://discord.com/api/webhooks/123456789012345678/local-review-only"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "preview-store"
+database_id = "00000000-0000-4000-8000-000000000001"
+
+[[d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "preview-analytics"
+database_id = "00000000-0000-4000-8000-000000000002"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "preview-images"
+
+[[r2_buckets]]
+binding = "ORDER_DOCUMENTS"
+bucket_name = "preview-order-documents"
