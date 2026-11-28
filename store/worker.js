@@ -6,6 +6,7 @@ import { handleSupportAdmin } from './support.js';
 import { allocateOrderNumber } from './order-numbers.js';
 import { runStoreRetention } from './retention.js';
 import { handleOrderDocuments } from './order-documents.js';
+import { rebuildSiteAfter } from './site-rebuild.js';
 
 import {
     getShippingRates,
@@ -32,7 +33,15 @@ export default {
     async scheduled(controller, env, context) {
         context.waitUntil(runStoreRetention(env.DB));
     },
-    async fetch(request, env) {
+    async fetch(request, env, ctx) {
+        const response = await handleStoreRequest(request, env);
+        // Product edits redeploy the site so preview pages stay current.
+        if (env.GITHUB_DEPLOY_TOKEN) rebuildSiteAfter(request, response, env, ctx);
+        return response;
+    }
+};
+
+async function handleStoreRequest(request, env) {
         const corsHeaders = {
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
@@ -483,8 +492,7 @@ export default {
                 headers: { ...corsHeaders, 'Content-Type': 'application/json' }
             });
         }
-    }
-};
+}
 
 // --- Auth ---
 
