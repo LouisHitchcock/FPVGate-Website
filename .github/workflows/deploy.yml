@@ -31,6 +31,9 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v4
 
+      - name: Build the firmware index for tools
+        run: python3 scripts/build_firmware_index.py
+
       - name: Generate product social previews
         run: python3 scripts/generate_product_previews.py
       

@@ -2,12 +2,13 @@
 // This receives analytics events from the website and stores them in D1
 
 import { runAnalyticsRetention } from './retention.js';
+import { handleIndex, handleDownload, fetchSource, fetchSiteFile } from './firmware-download.js';
 
 export default {
   async scheduled(controller, env, context) {
     context.waitUntil(runAnalyticsRetention(env.DB));
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     // CORS headers for all responses
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
@@ -23,6 +24,15 @@ export default {
     const url = new URL(request.url);
 
     try {
+      // Firmware API for tools (firmware/API.md): the index, and counted downloads
+      if (url.pathname === '/firmware' && request.method === 'GET') {
+        return handleIndex(request, { loadSource: fetchSource, corsHeaders });
+      }
+      if (url.pathname.startsWith('/dl/') && (request.method === 'GET' || request.method === 'HEAD')) {
+        return handleDownload(request, env, ctx,
+          { loadSource: fetchSource, fetchFile: fetchSiteFile, hashIP, corsHeaders });
+      }
+
       // POST /track - Track an event
       if (url.pathname === '/track' && request.method === 'POST') {
         const data = await request.json();
@@ -673,7 +683,35 @@ async function getDetailedStats(db, days = null) {
   `).all();
   stats.users_by_recency = usersByRecency.results;
 
+  stats.firmware_api = await getFirmwareApiStats(db, days);
+
   return stats;
+}
+
+// Downloads through /dl and flash outcomes reported by tools (api_flash_*),
+// split by the tool that sent them. Kept apart from the web flasher's flash_*
+// events so its success rate stays its own.
+async function getFirmwareApiStats(db, days = null) {
+  const since = days !== null ? new Date(Date.now() - days * 86400000).toISOString() : null;
+  const scope = "(event_name = 'firmware_download' OR event_name GLOB 'api_flash_*')"
+    + (since ? ' AND julianday(timestamp) >= julianday(?)' : '');
+  const params = since ? [since] : [];
+  const source = "COALESCE(json_extract(event_data, '$.source'), 'unknown')";
+  const query = (sql) => db.prepare(sql).bind(...params).all().then(r => r.results || []);
+  const [bySource, byVersion, byBoard] = await Promise.all([
+    query(`SELECT ${source} AS source,
+        SUM(event_name = 'firmware_download') AS downloads,
+        SUM(event_name = 'api_flash_started') AS started,
+        SUM(event_name = 'api_flash_complete') AS completed,
+        SUM(event_name = 'api_flash_failed') AS failed,
+        COUNT(DISTINCT ip_hash) AS users
+      FROM analytics_events WHERE ${scope} GROUP BY 1 ORDER BY downloads DESC`),
+    query(`SELECT version, COUNT(*) AS count FROM analytics_events
+      WHERE ${scope} AND event_name = 'firmware_download' GROUP BY version ORDER BY count DESC LIMIT 10`),
+    query(`SELECT board, COUNT(*) AS count FROM analytics_events
+      WHERE ${scope} AND event_name = 'firmware_download' GROUP BY board ORDER BY count DESC`)
+  ]);
+  return { by_source: bySource, by_version: byVersion, by_board: byBoard };
 }
 
 // C5 analytics are isolated from timer and shop events. One UTC cutoff is shared
