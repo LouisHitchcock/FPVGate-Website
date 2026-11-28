@@ -1,4 +1,4 @@
-const SAFE_EVENTS = ['page_view','flash_started','flash_complete','flash_failed','board_selected','version_selected','c5_build_selected','c5_flash_started','c5_flash_complete','c5_flash_failed','c5_connection_cancelled','product_view','cart_add','cart_open','store_view','order_completed'];
+const SAFE_EVENTS = ['page_view','flash_started','flash_complete','flash_failed','board_selected','version_selected','c5_build_selected','c5_flash_started','c5_flash_complete','c5_flash_failed','c5_connection_cancelled','product_view','cart_add','cart_open','store_view','order_completed','firmware_download','api_flash_started','api_flash_complete','api_flash_failed'];
 export async function runAnalyticsRetention(db, now = new Date()) {
     const cutoff = new Date(now.getTime()-365*86400000).toISOString();
     // Only month, a fixed event enum and a count survive. No hashes, free text,

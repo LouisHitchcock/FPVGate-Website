@@ -8,3 +8,6 @@ store-config.js
 # Local review data and screenshots
 .tmp/
 .wrangler/
+
+# Built on deploy by scripts/build_firmware_index.py
+firmware/api-source.json
