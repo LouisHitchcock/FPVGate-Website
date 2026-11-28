@@ -4,10 +4,10 @@ on:
   push:
     branches:
       - main
+  # Also started by the store Worker when a product is edited in the admin
+  # portal, so preview pages pick up new photos and descriptions
+  # (store/site-rebuild.js).
   workflow_dispatch:
-  schedule:
-    # Refresh product photos and descriptions edited through the admin portal.
-    - cron: '17,47 * * * *'
 
 permissions:
   contents: read
