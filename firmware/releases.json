@@ -1,0 +1,782 @@
+[
+ {
+  "tag_name": "v1.9.0",
+  "name": "v1.9.0",
+  "published_at": "2026-11-18T21:58:48Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": ".gitattributes"
+   },
+   {
+    "name": "ESP32S3"
+   },
+   {
+    "name": "ESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateAIO"
+   },
+   {
+    "name": "FPVGateAIO-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateC5MKAIO"
+   },
+   {
+    "name": "FPVGateC5MKAIO-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "SHA256SUMS"
+   },
+   {
+    "name": "SOURCE_MANIFEST.json"
+   },
+   {
+    "name": "SeeedXIAOESP32S3"
+   },
+   {
+    "name": "SeeedXIAOESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "WaveshareS3ETH"
+   },
+   {
+    "name": "WaveshareS3ETH-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "boot_app0.bin"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.8.4",
+  "name": "v1.8.4",
+  "published_at": "2026-10-20T15:39:52+01:00",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3"
+   },
+   {
+    "name": "ESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateAIO"
+   },
+   {
+    "name": "FPVGateAIO-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateSolo"
+   },
+   {
+    "name": "FPVGateSolo-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "RELEASE_NOTES.md"
+   },
+   {
+    "name": "SeeedXIAOESP32S3"
+   },
+   {
+    "name": "SeeedXIAOESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAOS3Plus"
+   },
+   {
+    "name": "XIAOS3Plus-FLASH_INSTRUCTIONS.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.8.3",
+  "name": "v1.8.3",
+  "published_at": "2026-10-07T13:55:48+01:00",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3"
+   },
+   {
+    "name": "ESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateAIO"
+   },
+   {
+    "name": "FPVGateAIO-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "FPVGateSolo"
+   },
+   {
+    "name": "FPVGateSolo-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "RELEASE_NOTES.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "SeeedXIAOESP32S3"
+   },
+   {
+    "name": "SeeedXIAOESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAOS3Plus"
+   },
+   {
+    "name": "XIAOS3Plus-FLASH_INSTRUCTIONS.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.7.3",
+  "name": "v1.7.3",
+  "published_at": "2026-06-13T17:33:11+01:00",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3"
+   },
+   {
+    "name": "ESP32S3SuperMini"
+   },
+   {
+    "name": "FPVGateAIO"
+   },
+   {
+    "name": "FPVGateSolo"
+   },
+   {
+    "name": "LilyGOTEnergyS3"
+   },
+   {
+    "name": "RELEASE_NOTES.md"
+   },
+   {
+    "name": "SD_Card.rar"
+   },
+   {
+    "name": "SeeedXIAOESP32S3"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAOS3Plus"
+   },
+   {
+    "name": "boards"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.7.2",
+  "name": "v1.7.2",
+  "published_at": "2026-04-24T17:20:35+01:00",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "FPVGate-AIO-V3"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "XIAO-S3-Plus"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.7.1",
+  "name": "v1.7.1",
+  "published_at": "2026-04-09T22:33:49+01:00",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "FPVGate-AIO-V3"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "XIAO-S3-Plus"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.7.0",
+  "name": "v1.7.0",
+  "published_at": "2026-03-20T01:23:19Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "FPVGate-AIO-V3"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "XIAO-S3-Plus"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.6.2",
+  "name": "v1.6.2",
+  "published_at": "2026-02-26T13:44:59Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "Waveshare-ESP32-S3-LCD-2"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "XIAO-S3-Plus"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.6.1",
+  "name": "v1.6.1",
+  "published_at": "2026-02-14T19:38:51Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "WEBSITE_ASSETS.md"
+   },
+   {
+    "name": "XIAO-S3"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.6.0",
+  "name": "v1.6.0",
+  "published_at": "2026-02-09T19:23:10Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-SuperMini"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "WEBSITE_ASSETS.md"
+   },
+   {
+    "name": "XIAO-S3"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.7",
+  "name": "v1.5.7",
+  "published_at": "2026-02-07T23:23:23Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "CHANGELOG.md"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "LilyGo-T-Energy-S3"
+   },
+   {
+    "name": "README.md"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "WEBSITE_ASSETS.md"
+   },
+   {
+    "name": "XIAO-S3"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.6",
+  "name": "v1.5.6",
+  "published_at": "2026-02-01T20:55:34Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "sd_card_contents.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.5",
+  "name": "v1.5.5",
+  "published_at": "2026-01-30T15:25:03Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.4",
+  "name": "v1.5.4",
+  "published_at": "2026-01-23T22:01:40Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "ESP32S3SuperMini-FLASH_INSTRUCTIONS.txt"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "XIAO-S3"
+   },
+   {
+    "name": "sd_card_contents.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.3",
+  "name": "v1.5.3",
+  "published_at": "2026-01-18T17:19:39Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   },
+   {
+    "name": "sd_card_contents.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.2",
+  "name": "v1.5.2",
+  "published_at": "2026-01-07T02:27:45Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32C3"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "LilyGO-T-Energy-S3"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.1",
+  "name": "v1.5.1",
+  "published_at": "2026-01-06T23:38:25Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32C3"
+   },
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "ESP32S3-Supermini"
+   },
+   {
+    "name": "LilyGO-T-Energy-S3"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.5.0",
+  "name": "v1.5.0",
+  "published_at": "2026-01-06T22:50:23Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.4.1",
+  "name": "v1.4.1",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.4.0",
+  "name": "v1.4.0",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.3.3",
+  "name": "v1.3.3",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.3.1",
+  "name": "v1.3.1",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "SD_Card.zip"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.3.0",
+  "name": "v1.3.0",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Release_Notes.txt"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.2.1",
+  "name": "v1.2.1",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ },
+ {
+  "tag_name": "v1.2.0",
+  "name": "v1.2.0",
+  "published_at": "2026-02-03T17:34:28Z",
+  "prerelease": false,
+  "draft": false,
+  "assets": [
+   {
+    "name": "ESP32S3-Devkit-C1"
+   },
+   {
+    "name": "Supported_Boards.txt"
+   }
+  ]
+ }
+]

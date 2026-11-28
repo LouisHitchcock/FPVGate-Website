@@ -307,14 +307,30 @@ function populateBoards() {
 }
 
 // Load releases from GitHub API
+// The GitHub releases list, or the site's own copy (firmware/releases.json,
+// built from the hosted firmware/ folders) when GitHub can't be reached. The
+// firmware files always come from this site, so either list flashes the same.
+async function fetchReleaseList() {
+    try {
+        const response = await fetchFresh(GITHUB_API);
+        if (response.ok) {
+            const data = await response.json();
+            if (Array.isArray(data) && data.length > 0) return data;
+        }
+        console.warn('GitHub releases unavailable, using the site release list');
+    } catch (error) {
+        console.warn('GitHub releases unavailable, using the site release list', error);
+    }
+    const response = await fetchFresh('firmware/releases.json');
+    if (!response.ok) throw new Error('Failed to fetch releases');
+    return response.json();
+}
+
 async function loadReleases() {
     const versionSelect = document.getElementById('version-select');
     
     try {
-        const response = await fetchFresh(GITHUB_API);
-        if (!response.ok) throw new Error('Failed to fetch releases');
-        
-        const data = await response.json();
+        const data = await fetchReleaseList();
         releases = data.filter(release => !release.draft && !release.prerelease && release.assets.length > 0);
         
         // Populate version dropdown
