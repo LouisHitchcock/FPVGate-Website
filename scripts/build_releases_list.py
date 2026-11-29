@@ -27,7 +27,20 @@ def added_date(path):
     return out[-1] if out else None
 
 
+def known_dates(path):
+    """Dates already in releases.json. The deploy workflow's checkout is
+    shallow, so git can only date folders added in the latest commit; keeping
+    the recorded dates stops every version collapsing onto that one."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            return {r['tag_name']: r['published_at'] for r in json.load(f) if r.get('published_at')}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def main():
+    out_path = os.path.join(FIRMWARE, 'releases.json')
+    dates = known_dates(out_path)
     releases = []
     for name in os.listdir(FIRMWARE):
         match = STABLE.match(name)
@@ -40,7 +53,7 @@ def main():
         releases.append({
             'tag_name': name,
             'name': name,
-            'published_at': added_date('firmware/' + name),
+            'published_at': dates.get(name) or added_date('firmware/' + name),
             'prerelease': False,
             'draft': False,
             'assets': [{'name': a} for a in assets],
@@ -49,7 +62,7 @@ def main():
     releases.sort(key=lambda r: r['_sort'], reverse=True)
     for r in releases:
         del r['_sort']
-    with open(os.path.join(FIRMWARE, 'releases.json'), 'w', encoding='utf-8', newline='\n') as f:
+    with open(out_path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(releases, f, indent=1)
         f.write('\n')
     print('Wrote firmware/releases.json:', len(releases), 'versions, latest', releases[0]['tag_name'])

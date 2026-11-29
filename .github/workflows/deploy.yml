@@ -34,6 +34,9 @@ jobs:
       - name: Build the firmware index for tools
         run: python3 scripts/build_firmware_index.py
 
+      - name: Build the flasher's fallback version list
+        run: python3 scripts/build_releases_list.py
+
       - name: Generate product social previews
         run: python3 scripts/generate_product_previews.py
       
