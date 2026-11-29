@@ -32,10 +32,16 @@ async function loadSDCardReleases() {
     const versionSelect = document.getElementById('sdcard-version-select');
     
     try {
-        const response = await fetch(SDCARD_GITHUB_API);
-        if (!response.ok) throw new Error('Failed to fetch releases');
-        
-        const data = await response.json();
+        // fetchReleaseList (flasher.js) falls back to the site's own list
+        // when GitHub can't be reached.
+        let data;
+        if (typeof fetchReleaseList === 'function') {
+            data = await fetchReleaseList();
+        } else {
+            const response = await fetch(SDCARD_GITHUB_API);
+            if (!response.ok) throw new Error('Failed to fetch releases');
+            data = await response.json();
+        }
         sdcardReleases = data.filter(release => !release.draft && release.assets.length > 0);
         
         versionSelect.innerHTML = '<option value="">Choose version...</option>';
