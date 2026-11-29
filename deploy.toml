@@ -1,0 +1,5 @@
+[pages]
+project = "fpvgate-site"
+production_branch = "main"
+domain = "fpvgate.xyz"
+wrangler_version = "4.59.2"
