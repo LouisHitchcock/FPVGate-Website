@@ -3,7 +3,7 @@ import { fetchSource } from './firmware-download.js';
 const ROOT = 'releases/';
 const VERSION = /^v\d+\.\d+\.\d+$/;
 const BOARD = /^[a-z0-9]+$/;
-const PARTS = new Set(['bootloader.bin', 'partitions.bin', 'boot_app0.bin', 'firmware.bin', 'littlefs.bin']);
+const PARTS = ['bootloader.bin', 'partitions.bin', 'firmware.bin', 'littlefs.bin'];
 let cache;
 
 function compareVersion(left, right) {
@@ -21,15 +21,17 @@ export async function loadR2Release(bucket, version) {
   if (manifest.schema !== 1 || manifest.version !== version || !manifest.boards) {
     throw new Error(`Invalid R2 manifest for ${version}`);
   }
+  const expectedParts = new Set(PARTS);
+  if (compareVersion(version, 'v1.9.0') >= 0) expectedParts.add('boot_app0.bin');
   const boards = {};
   for (const [board, info] of Object.entries(manifest.boards)) {
     if (!BOARD.test(board) || info.chip !== 'esp32s3' || !Array.isArray(info.parts) ||
-        new Set(info.parts.map(part => part.file)).size !== PARTS.size ||
-        info.parts.length !== PARTS.size) {
+        new Set(info.parts.map(part => part.file)).size !== expectedParts.size ||
+        info.parts.length !== expectedParts.size) {
       throw new Error(`Invalid R2 board entry for ${version}/${board}`);
     }
     const parts = info.parts.map(({ file, key, size, sha256, offset }) => {
-      if (!PARTS.has(file) || key !== prefix + board + '/' + file ||
+      if (!expectedParts.has(file) || key !== prefix + board + '/' + file ||
           !Number.isSafeInteger(size) || size <= 0 ||
           !Number.isSafeInteger(offset) || offset < 0 || !/^[a-f0-9]{64}$/.test(sha256)) {
         throw new Error(`Invalid R2 part for ${version}/${board}`);
