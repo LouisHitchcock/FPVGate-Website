@@ -12,7 +12,7 @@ import tempfile
 import time
 import tomllib
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +37,8 @@ def pages_branch(ref, production):
     branch = ref.removeprefix(prefix)
     if branch == production:
         return production
-    slug = re.sub(r"[^a-z0-9]+", "-", branch.lower()).strip("-")[:40].rstrip("-")
+    # Pages truncates long preview aliases. Keep the digest inside the alias.
+    slug = re.sub(r"[^a-z0-9]+", "-", branch.lower()).strip("-")[:6].rstrip("-")
     digest = hashlib.sha256(branch.encode()).hexdigest()[:12]
     return f"preview-{slug or 'branch'}-{digest}"
 
@@ -79,7 +80,8 @@ def check_site(domain):
     url = f"https://{domain}/flasher.html"
     for attempt in range(3):
         try:
-            with urlopen(url, timeout=15) as response:
+            request = Request(url, headers={"User-Agent": "FPVGate-Pages-Health/1.0"})
+            with urlopen(request, timeout=15) as response:
                 if response.status == 200:
                     return
         except URLError:
