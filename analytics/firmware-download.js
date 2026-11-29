@@ -37,6 +37,7 @@ export function resolvePart(source, { version, board, file }) {
   const versions = source && source.versions;
   if (!own(versions, version) || !own(versions[version].boards, board)) return null;
   const part = versions[version].boards[board].parts.find(p => p.file === file);
+  if (part?.r2_key === `releases/${version}/${board}/${file}`) return part;
   if (!part || typeof part.path !== 'string' || !/^\/firmware\/[\w./-]+\.bin$/.test(part.path)
       || part.path.includes('..')) return null;
   return part;
@@ -51,7 +52,7 @@ export function publicIndex(source, origin) {
     for (const [board, info] of Object.entries(entry.boards)) {
       boards[board] = {
         ...info,
-        parts: info.parts.map(({ path, ...part }) => ({
+        parts: info.parts.map(({ path, r2_key, ...part }) => ({
           ...part,
           url: `${origin}/dl/${encodeURIComponent(version)}/${encodeURIComponent(board)}/${encodeURIComponent(part.file)}`
         }))
@@ -81,7 +82,7 @@ export async function handleIndex(request, { loadSource, corsHeaders }) {
               { 'Cache-Control': 'public, max-age=300' });
 }
 
-export async function handleDownload(request, env, ctx, { loadSource, fetchFile, hashIP, corsHeaders }) {
+export async function handleDownload(request, env, ctx, { loadSource, fetchFile, fetchR2, hashIP, corsHeaders }) {
   const url = new URL(request.url);
   const target = parseDownloadPath(url.pathname);
   if (!target) return json(404, { error: 'Use the part URLs from /firmware' }, corsHeaders);
@@ -99,7 +100,7 @@ export async function handleDownload(request, env, ctx, { loadSource, fetchFile,
 
   let upstream;
   try {
-    upstream = await fetchFile(SITE + part.path);
+    upstream = part.r2_key ? await fetchR2(part.r2_key, request.method) : await fetchFile(SITE + part.path);
   } catch (_) {
     upstream = null;
   }

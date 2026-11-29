@@ -15,6 +15,10 @@ binding = "DB"
 database_name = "fpvgate-analytics-db"
 database_id = "823b938f-0e51-4657-a797-2ff6ca74f09a"
 
+[[r2_buckets]]
+binding = "FIRMWARE_RELEASES"
+bucket_name = "fpvgate-downloads"
+
 # Secrets (set via `wrangler secret put`):
 # ADMIN_TOKEN - Token for admin portal authentication (shared with store worker)
 
