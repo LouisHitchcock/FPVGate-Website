@@ -2,7 +2,8 @@
 // This receives analytics events from the website and stores them in D1
 
 import { runAnalyticsRetention } from './retention.js';
-import { handleIndex, handleDownload, fetchSource, fetchSiteFile } from './firmware-download.js';
+import { handleIndex, handleDownload, fetchSiteFile } from './firmware-download.js';
+import { loadFirmwareSource, fetchR2Part } from './r2-releases.js';
 
 export default {
   async scheduled(controller, env, context) {
@@ -25,12 +26,13 @@ export default {
 
     try {
       // Firmware API for tools (firmware/API.md): the index, and counted downloads
-      if (url.pathname === '/firmware' && request.method === 'GET') {
-        return handleIndex(request, { loadSource: fetchSource, corsHeaders });
+        if (['/firmware', '/v1/releases'].includes(url.pathname) && request.method === 'GET') {
+          return handleIndex(request, { loadSource: () => loadFirmwareSource(env.FIRMWARE_RELEASES), corsHeaders });
       }
       if (url.pathname.startsWith('/dl/') && (request.method === 'GET' || request.method === 'HEAD')) {
         return handleDownload(request, env, ctx,
-          { loadSource: fetchSource, fetchFile: fetchSiteFile, hashIP, corsHeaders });
+            { loadSource: () => loadFirmwareSource(env.FIRMWARE_RELEASES), fetchFile: fetchSiteFile,
+              fetchR2: (key, method) => fetchR2Part(env.FIRMWARE_RELEASES, key, method), hashIP, corsHeaders });
       }
 
       // POST /track - Track an event
