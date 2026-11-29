@@ -71,6 +71,10 @@ def stage(output):
         "--out", str(output / "firmware" / "api-source.json"),
     ], cwd=ROOT, check=True)
     subprocess.run([
+        sys.executable, str(scripts / "build_releases_list.py"),
+        "--out", str(output / "firmware" / "releases.json"),
+    ], cwd=ROOT, check=True)
+    subprocess.run([
         sys.executable, str(scripts / "generate_product_previews.py"),
         "--output", str(output),
     ], cwd=ROOT, check=True)
