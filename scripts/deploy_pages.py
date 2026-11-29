@@ -1,5 +1,6 @@
-"""Stage and publish the FPVGate site from a Forgejo Actions checkout."""
+"""Stage and publish the FPVGate site from a CI checkout."""
 
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -90,6 +91,18 @@ def check_site(domain):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stage-only", type=Path, metavar="DIRECTORY")
+    args = parser.parse_args()
+    if args.stage_only is not None:
+        output = args.stage_only.resolve()
+        output.mkdir(parents=True, exist_ok=True)
+        if any(output.iterdir()):
+            parser.error("--stage-only requires an empty directory")
+        stage(output)
+        print(f"Staged {sum(path.is_file() for path in output.rglob('*'))} public assets")
+        return
+
     with (ROOT / "deploy.toml").open("rb") as config:
         pages = tomllib.load(config)["pages"]
     branch = pages_branch(os.environ["GITHUB_REF"], pages["production_branch"])
