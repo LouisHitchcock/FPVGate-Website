@@ -592,3 +592,50 @@ body { background: var(--admin-canvas); color: var(--admin-text); }
     .main-content { padding: 30px clamp(24px, 3vw, 46px); }
     .page-header h2 { font-size: 28px; }
 }
+
+/* Shipping overview */
+.shipping-controls { color: var(--admin-muted); font-size: 14px; }
+.shipping-pagination:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+.shipping-pagination button:disabled { opacity: .55; cursor: default; }
+#shipping-table { min-width: 560px; }
+.shipping-order-link {
+    color: var(--admin-accent);
+    background: none;
+    border: 0;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.shipping-status-badge {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 4px 8px;
+    background: #edf2f8;
+    color: #3d506d;
+    font-size: 12px;
+    font-weight: 650;
+}
+.shipping-status-badge[data-status="DELIVERED"] { background: #e6f6ec; color: #1f633b; }
+.shipping-status-badge[data-status="TRANSIT"],
+.shipping-status-badge[data-status="OUT_FOR_DELIVERY"] { background: #e9f1ff; color: #19458c; }
+.shipping-status-badge[data-status="FAILURE"],
+.shipping-status-badge[data-status="RETURNED"] { background: #fbe3e5; color: #841a26; }
+.shipping-carrier-detail { color: var(--admin-muted); font-size: 12px; margin-top: 3px; }
+
+.dashboard-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
