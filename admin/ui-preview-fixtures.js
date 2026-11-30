@@ -1,8 +1,7 @@
-﻿(() => {
+(() => {
     const page = '/admin/ui-preview';
     if (!location.pathname.startsWith(page)) return;
 
-    sessionStorage.setItem('fpvgate_admin_token', 'preview-fixture');
     const orders = [
         { id: 1042, invoice_number: 'FPVG-1042', tracking_number: 'DEMO-1042', customer_name: 'Alex Morgan', status: 'shipped', created_at: '2026-11-29T12:00:00Z', total: 92, items: [] },
         { id: 1041, invoice_number: 'FPVG-1041', tracking_number: 'DEMO-1041', customer_name: 'Robin Ellis', status: 'completed', created_at: '2026-11-28T12:00:00Z', total: 48, items: [] },
