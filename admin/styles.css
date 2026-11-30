@@ -625,3 +625,13 @@ body { background: var(--admin-canvas); color: var(--admin-text); }
     justify-content: space-between;
     gap: 12px;
 }
+
+.dashboard-section-title { margin: 20px 0 10px; font-size: 17px; }
+.dashboard-section-title span { margin-left: 8px; color: var(--admin-muted); font-size: 13px; font-weight: 400; }
+.dashboard-flashers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dashboard-flashers .card { margin-bottom: 0; }
+.dashboard-flashers dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.dashboard-flashers dt, .dashboard-flashers [data-status] { color: var(--admin-muted); font-size: 13px; }
+.dashboard-flashers dd { margin-top: 3px; font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.dashboard-flashers [data-status] { margin-top: 8px; }
+@media (max-width: 576px) { .dashboard-flashers { grid-template-columns: 1fr; } }

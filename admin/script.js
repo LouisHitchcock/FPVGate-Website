@@ -63,7 +63,30 @@ function toggleSidebar(){const sb=document.getElementById('sidebar');const ov=do
 async function storeApi(path,method='GET',body=null){if(IS_DEBUG_PORTAL)return getDebugStoreResponse(path,method,body);return rawStoreApi(path,method,body)}
 async function analyticsApi(path){return rawAnalyticsApi(path)}
 
-async function loadDashboard(){try{const d=await storeApi('/api/orders');const c={};(d.counts||[]).forEach(x=>c[x.status]=x.count);document.getElementById('dash-new').textContent=c['new']||0;document.getElementById('dash-label').textContent=c['label_created']||0;document.getElementById('dash-shipped').textContent=c['shipped']||0;document.getElementById('dash-completed').textContent=c['completed']||0}catch(e){}try{const l=await analyticsApi('/stats/live');document.getElementById('dash-viewers').textContent=l.total_active_viewers||0;document.getElementById('dash-store-visitors').textContent=l.active_store_visitors||0;document.getElementById('dash-cart-users').textContent=l.active_cart_users||0;document.getElementById('dash-conversion').textContent=(l.conversion_rate_30d||'0.00')+'%'}catch(e){}try{const inv=await storeApi('/api/inventory');const low=(inv.products||[]).filter(p=>p.stock_quantity<=p.low_stock_threshold).length;const b=document.getElementById('low-stock-badge');if(low>0){b.textContent=low;b.style.display='inline'}else b.style.display='none'}catch(e){}}
+async function loadDashboardFlasher(id, endpoint) {
+    const card = document.getElementById(id);
+    const flashes = card.querySelector('[data-flashes]');
+    const rate = card.querySelector('[data-rate]');
+    const status = card.querySelector('[data-status]');
+    try {
+        const data = await analyticsApi(endpoint);
+        const result = data.success_rate ?? (Number.isFinite(data.total_events) && {successes: 0});
+        if (!Number.isFinite(result?.successes)) throw new Error('Missing flash counts');
+        flashes.textContent = result.successes.toLocaleString();
+        rate.textContent = result.rate ?? '\u2014';
+        status.hidden = true;
+    } catch {
+        flashes.textContent = '\u2014';
+        rate.textContent = '\u2014';
+        status.textContent = 'Stats unavailable';
+        status.hidden = false;
+    }
+}
+
+async function loadDashboard(){
+    void loadDashboardFlasher('dash-timer-flasher', '/stats/detailed?days=30');
+    void loadDashboardFlasher('dash-c5-flasher', '/stats/c5?days=30');
+    try{const d=await storeApi('/api/orders');const c={};(d.counts||[]).forEach(x=>c[x.status]=x.count);document.getElementById('dash-new').textContent=c['new']||0;document.getElementById('dash-label').textContent=c['label_created']||0;document.getElementById('dash-shipped').textContent=c['shipped']||0;document.getElementById('dash-completed').textContent=c['completed']||0}catch(e){}try{const l=await analyticsApi('/stats/live');document.getElementById('dash-viewers').textContent=l.total_active_viewers||0;document.getElementById('dash-store-visitors').textContent=l.active_store_visitors||0;document.getElementById('dash-cart-users').textContent=l.active_cart_users||0;document.getElementById('dash-conversion').textContent=(l.conversion_rate_30d||'0.00')+'%'}catch(e){}try{const inv=await storeApi('/api/inventory');const low=(inv.products||[]).filter(p=>p.stock_quantity<=p.low_stock_threshold).length;const b=document.getElementById('low-stock-badge');if(low>0){b.textContent=low;b.style.display='inline'}else b.style.display='none'}catch(e){}}
 
 async function loadOrders(){const ld=document.getElementById('orders-loading'),tb=document.getElementById('orders-table'),em=document.getElementById('orders-empty');ld.style.display='block';tb.style.display='none';em.style.display='none';try{let p='';if(currentFilter==='archived')p='?archived=1';else if(currentFilter)p=`?status=${currentFilter}`;const d=await storeApi(`/api/orders${p}`);ordersData=d.orders||[];const m={};(d.counts||[]).forEach(c=>m[c.status]=c.count);document.getElementById('count-new').textContent=m['new']||0;document.getElementById('count-label').textContent=m['label_created']||0;document.getElementById('count-shipped').textContent=m['shipped']||0;document.getElementById('count-completed').textContent=m['completed']||0;renderOrders(ordersData);ld.style.display='none';if(ordersData.length===0)em.style.display='block';else tb.style.display='table'}catch(e){ld.innerHTML=`<div class="error-text">Failed to load orders: ${e.message}</div>`}}
 const LABEL_COLORS={'urgent':'#e53e3e','priority':'#ed8936','vip':'#9f7aea','gift':'#d53f8c','wholesale':'#38b2ac','preorder':'#4299e1','international':'#667eea','issue':'#f56565','custom':'#718096','review':'#ecc94b'};

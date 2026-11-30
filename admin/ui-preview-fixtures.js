@@ -20,6 +20,14 @@
         if (method !== 'GET') return Promise.resolve(Response.json({ error: 'This preview is read-only' }, { status: 403 }));
         const path = url.pathname;
         const order = path.match(/^\/api\/orders\/(\d+)(?:\/(\w+))?$/);
+        if (path === '/stats/detailed') return Promise.resolve(Response.json({ success_rate: {successes: 240, failures: 10, rate: '96.00%'} }));
+        if (path === '/stats/c5') return Promise.resolve(Response.json({
+            days: Number(url.searchParams.get('days')), total_events: 84, unique_users: 35, flash_started: 42,
+            connection_cancelled: 0, generated_at: new Date().toISOString(),
+            success_rate: {successes: 39, failures: 3, rate: '92.86%'},
+            recent_activity: [], board_stats: [], version_stats: [], flash_events: [], users_by_recency: [],
+            country_stats: [], common_errors: [], rows: []
+        }));
         if (path === '/auth/verify') return Promise.resolve(Response.json({ email: 'Read-only demo' }));
         if (path === '/api/orders') return Promise.resolve(Response.json({ orders, counts: [{status:'shipped',count:1},{status:'completed',count:1},{status:'label_created',count:1}] }));
         if (order) {

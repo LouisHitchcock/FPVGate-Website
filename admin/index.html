@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FPVGate Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=20261130-admin-spacing">
+<link rel="stylesheet" href="styles.css?v=20261130-dashboard-flashers">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/chartjs-chart-geo@4.3.1"></script>
 </head>
@@ -27,8 +27,8 @@
 <div class="nav-group" role="group" aria-labelledby="nav-insights">
 <p class="nav-group-title" id="nav-insights">Insights</p>
 <button class="nav-item" onclick="switchSection('livestats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Live Stats<span class="live-indicator" style="margin-left:6px"><span class="live-dot"></span></span></button>
-<button class="nav-item" onclick="switchSection('flasherstats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>Flasher Stats</button>
-<button class="nav-item" onclick="switchSection('c5stats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6H8zM6 9h12v5a6 6 0 0 1-6 6h-2m0 0v-3m0 3v1M10 5v2m4-2v2"/></svg>C5 Flasher</button>
+<button class="nav-item" id="nav-flasherstats" onclick="switchSection('flasherstats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>Flasher Stats</button>
+<button class="nav-item" id="nav-c5stats" onclick="switchSection('c5stats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6H8zM6 9h12v5a6 6 0 0 1-6 6h-2m0 0v-3m0 3v1M10 5v2m4-2v2"/></svg>C5 Flasher</button>
 <button class="nav-item" onclick="switchSection('analytics',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Analytics</button>
 </div>
 <div class="nav-group" role="group" aria-labelledby="nav-inbox">
@@ -53,7 +53,7 @@
 <main class="main-content">
 <div id="section-dashboard" class="section active">
 <div class="page-header dashboard-heading">
-<div><h2>Dashboard</h2><p>Overview of your store</p></div>
+<div><h2>Dashboard</h2><p>Store activity and flasher usage</p></div>
 <button type="button" class="btn btn-secondary" onclick="switchSection('shipping',document.getElementById('nav-shipping'))">View shipping</button>
 </div>
 <div class="metrics-grid">
@@ -68,6 +68,21 @@
 <div class="metric-card" style="border-left-color:#38b2ac"><h3>Cart Users</h3><div class="metric-value" id="dash-cart-users">-</div><div class="metric-sub">Last 30 minutes</div></div>
 <div class="metric-card" style="border-left-color:#667eea"><h3>Conversion Rate</h3><div class="metric-value" id="dash-conversion">-</div><div class="metric-sub">30-day store visitors to orders</div></div>
 </div>
+<section aria-labelledby="dash-flashers">
+<h3 class="dashboard-section-title" id="dash-flashers">Flashers <span>Last 30 days</span></h3>
+<div class="dashboard-flashers">
+<article class="card" id="dash-timer-flasher">
+<div class="dashboard-heading"><h4>Timer Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('flasherstats',document.getElementById('nav-flasherstats'))">Timer details</button></div>
+<dl><div><dt>Successful flashes</dt><dd data-flashes>&mdash;</dd></div><div><dt>Success rate</dt><dd data-rate>&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+<article class="card" id="dash-c5-flasher">
+<div class="dashboard-heading"><h4>C5 Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('c5stats',document.getElementById('nav-c5stats'))">C5 details</button></div>
+<dl><div><dt>Successful flashes</dt><dd data-flashes>&mdash;</dd></div><div><dt>Success rate</dt><dd data-rate>&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+</div>
+</section>
 </div>
 
 <div id="section-orders" class="section">
@@ -547,7 +562,7 @@
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeEditProductModal()">Cancel</button><button class="btn btn-primary" onclick="saveEditProduct()">Save Changes</button></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="script.js?v=20261130-shipping"></script>
+<script src="script.js?v=20261130-dashboard-flashers"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
 <script src="support.js?v=20261117-full"></script>
