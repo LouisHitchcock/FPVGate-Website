@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FPVGate Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=20261130-dashboard-summaries">
+<link rel="stylesheet" href="styles.css?v=20261130-dashboard-cards">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/chartjs-chart-geo@4.3.1"></script>
 </head>
@@ -71,14 +71,14 @@
 <section aria-labelledby="dash-flashers">
 <h3 class="dashboard-section-title" id="dash-flashers">Flashers <span>Last 30 days</span></h3>
 <div class="dashboard-summaries">
-<article class="card" id="dash-timer-flasher">
-<div class="dashboard-heading"><h4>Timer Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('flasherstats',document.getElementById('nav-flasherstats'))">Timer details</button></div>
-<dl><div><dt>Successful flashes</dt><dd data-flashes>&mdash;</dd></div><div><dt>Success rate</dt><dd data-rate>&mdash;</dd></div></dl>
+<article id="dash-timer-flasher">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Timer Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('flasherstats',document.getElementById('nav-flasherstats'))">Timer details</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#38b2ac"><dt>Successful flashes</dt><dd class="metric-value" data-flashes>&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Success rate</dt><dd class="metric-value" data-rate>&mdash;</dd></div></dl>
 <p data-status role="status" hidden></p>
 </article>
-<article class="card" id="dash-c5-flasher">
-<div class="dashboard-heading"><h4>C5 Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('c5stats',document.getElementById('nav-c5stats'))">C5 details</button></div>
-<dl><div><dt>Successful flashes</dt><dd data-flashes>&mdash;</dd></div><div><dt>Success rate</dt><dd data-rate>&mdash;</dd></div></dl>
+<article id="dash-c5-flasher">
+<div class="dashboard-heading dashboard-metric-heading"><h4>C5 Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('c5stats',document.getElementById('nav-c5stats'))">C5 details</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#38b2ac"><dt>Successful flashes</dt><dd class="metric-value" data-flashes>&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Success rate</dt><dd class="metric-value" data-rate>&mdash;</dd></div></dl>
 <p data-status role="status" hidden></p>
 </article>
 </div>
@@ -86,14 +86,14 @@
 <section aria-labelledby="dash-inbox">
 <h3 class="dashboard-section-title" id="dash-inbox">Inbox <span>Current status</span></h3>
 <div class="dashboard-summaries">
-<article class="card" id="dash-inbox-support">
-<div class="dashboard-heading"><h4>Support Tickets</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('support',document.querySelector('.nav-item[data-ticket-category=support]'))">Open support inbox</button></div>
-<dl><div><dt>New</dt><dd data-ticket-status="new">&mdash;</dd></div><div><dt>Open</dt><dd data-ticket-status="open">&mdash;</dd></div><div><dt>Waiting for customer</dt><dd data-ticket-status="waiting">&mdash;</dd></div><div><dt>Resolved</dt><dd data-ticket-status="resolved">&mdash;</dd></div></dl>
+<article id="dash-inbox-support">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Support Tickets</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('support',document.querySelector('.nav-item[data-ticket-category=support]'))">Open support inbox</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#4299e1"><dt>New</dt><dd class="metric-value" data-ticket-status="new">&mdash;</dd></div><div class="metric-card" style="border-left-color:#ed8936"><dt>Open</dt><dd class="metric-value" data-ticket-status="open">&mdash;</dd></div><div class="metric-card" style="border-left-color:#9f7aea"><dt>Waiting for customer</dt><dd class="metric-value" data-ticket-status="waiting">&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Resolved</dt><dd class="metric-value" data-ticket-status="resolved">&mdash;</dd></div></dl>
 <p data-status role="status" hidden></p>
 </article>
-<article class="card" id="dash-inbox-distributor">
-<div class="dashboard-heading"><h4>Business Enquiries</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('distributor',document.querySelector('.nav-item[data-ticket-category=distributor]'))">Open business inbox</button></div>
-<dl><div><dt>New</dt><dd data-ticket-status="new">&mdash;</dd></div><div><dt>Open</dt><dd data-ticket-status="open">&mdash;</dd></div><div><dt>Waiting for customer</dt><dd data-ticket-status="waiting">&mdash;</dd></div><div><dt>Resolved</dt><dd data-ticket-status="resolved">&mdash;</dd></div></dl>
+<article id="dash-inbox-distributor">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Business Enquiries</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('distributor',document.querySelector('.nav-item[data-ticket-category=distributor]'))">Open business inbox</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#4299e1"><dt>New</dt><dd class="metric-value" data-ticket-status="new">&mdash;</dd></div><div class="metric-card" style="border-left-color:#ed8936"><dt>Open</dt><dd class="metric-value" data-ticket-status="open">&mdash;</dd></div><div class="metric-card" style="border-left-color:#9f7aea"><dt>Waiting for customer</dt><dd class="metric-value" data-ticket-status="waiting">&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Resolved</dt><dd class="metric-value" data-ticket-status="resolved">&mdash;</dd></div></dl>
 <p data-status role="status" hidden></p>
 </article>
 </div>
@@ -577,7 +577,7 @@
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeEditProductModal()">Cancel</button><button class="btn btn-primary" onclick="saveEditProduct()">Save Changes</button></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="script.js?v=20261130-dashboard-summaries"></script>
+<script src="script.js?v=20261130-dashboard-cards"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
 <script src="support.js?v=20261117-full"></script>
