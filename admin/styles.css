@@ -475,3 +475,120 @@ canvas { max-width: 100%; height: auto !important; }
 #ticket-application-fields dt { font-weight:600; }
 #ticket-application-fields dd { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
 @media(max-width:576px) { .ticket-controls label { width:100%; } #ticket-application-fields { grid-template-columns:1fr; gap:6px; } #ticket-application-fields dd { margin-bottom:12px; } }
+
+/* Shared admin surfaces and navigation */
+:root {
+    --admin-canvas: #f3f6fb;
+    --admin-surface: #fff;
+    --admin-border: #dce4ee;
+    --admin-text: #182437;
+    --admin-muted: #52627a;
+    --admin-accent: #245ab1;
+    --admin-accent-soft: #e9f1ff;
+    --admin-sidebar: #161f30;
+    --admin-sidebar-line: #2d394e;
+}
+
+body { background: var(--admin-canvas); color: var(--admin-text); }
+.sidebar, .mobile-header { background: var(--admin-sidebar); }
+.sidebar-header, .sidebar-footer { border-color: var(--admin-sidebar-line); }
+.sidebar-header h1 { font-weight: 650; letter-spacing: -.025em; }
+.sidebar-nav { min-height: 0; overflow-y: auto; padding: 12px; }
+.nav-group + .nav-group { margin-top: 12px; }
+.nav-group-title {
+    color: #a3b2c8;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.sidebar-nav .nav-item {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    margin-top: 2px;
+    min-height: 40px;
+    padding: 8px 10px;
+    color: #d1dbea;
+    font-size: 13px;
+}
+.sidebar-nav .nav-item:hover { background: #253147; color: #fff; }
+.sidebar-nav .nav-item.active {
+    background: #253b5a;
+    border-color: #415c83;
+    color: #fff;
+    font-weight: 650;
+}
+.sidebar-nav .nav-item:not(:has(> svg)) { padding-left: 40px; }
+.sidebar-footer .btn-secondary {
+    border-color: #44536c;
+    background: #253147;
+    color: #edf3fc;
+    justify-content: center;
+}
+.sidebar-footer .btn-secondary:hover { background: #34445e; }
+
+.page-header {
+    border-bottom: 1px solid var(--admin-border);
+    margin-bottom: 20px;
+}
+.page-header h2 { color: var(--admin-text); letter-spacing: -.035em; }
+.page-header p, .metric-card h3, .metric-sub { color: var(--admin-muted); }
+.metric-value { color: var(--admin-text); font-variant-numeric: tabular-nums; }
+
+.card, .metric-card, .controls { background: var(--admin-surface); border-radius: 12px; }
+.card, .controls {
+    border: 1px solid var(--admin-border);
+    box-shadow: 0 1px 2px #1824370b;
+}
+.metric-card {
+    border-top: 1px solid var(--admin-border);
+    border-right: 1px solid var(--admin-border);
+    border-bottom: 1px solid var(--admin-border);
+    box-shadow: 0 1px 2px #1824370b;
+}
+.card h2 { color: var(--admin-text); letter-spacing: -.015em; }
+
+#section-orders .table-responsive { border: 1px solid var(--admin-border); border-radius: 9px; }
+#orders-table :is(th, td):nth-child(3),
+#orders-table :is(th, td):nth-child(6),
+#orders-table :is(th, td):nth-child(8) { white-space: nowrap; }
+#orders-table th { background: #edf2f9; color: #384962; }
+#orders-table tbody tr:hover { background: #f0f5ff; }
+#orders-table td:nth-child(6) { font-variant-numeric: tabular-nums; }
+
+.btn, .filter-btn, .refresh-btn { border-radius: 8px; }
+.btn-primary, .filter-btn.active { background: var(--admin-accent); color: #fff; }
+.btn-primary:hover, .filter-btn.active:hover { background: #1b478f; }
+.btn-secondary, .refresh-btn {
+    border: 1px solid var(--admin-border);
+    background: var(--admin-surface);
+    color: #334761;
+}
+.btn-secondary:hover, .refresh-btn:hover { background: #edf2f9; color: var(--admin-text); }
+.btn-danger { background: #fff1f1; border: 1px solid #f2c6c9; color: #9c2935; }
+.btn-danger:hover { background: #fbe3e5; color: #841a26; }
+:where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 3px;
+}
+.sidebar :focus-visible, .mobile-header :focus-visible { outline-color: #9dc0ff; }
+
+.detail-panel { border-left: 1px solid var(--admin-border); }
+.detail-section h3 { color: var(--admin-muted); }
+.action-bar { gap: 8px; border-color: var(--admin-border); }
+.label-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    border: 1px solid #c8d9f3;
+    border-radius: 8px;
+    padding: 6px 10px;
+    background: var(--admin-accent-soft);
+    color: #19458c;
+}
+
+@media (min-width: 769px) {
+    .main-content { padding: 30px clamp(24px, 3vw, 46px); }
+    .page-header h2 { font-size: 28px; }
+}
