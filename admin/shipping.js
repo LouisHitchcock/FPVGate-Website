@@ -33,7 +33,10 @@ function shippingRow(order, event, unavailable) {
     const statusCell = row.insertCell();
     const badge = document.createElement('span');
     badge.className = 'shipping-status-badge';
-    const code = String(event?.status || '').toUpperCase();
+    const carrierStatus = String(event?.status || '').toUpperCase();
+    const code = carrierStatus === 'TRANSIT' && event.substatus_code === 'out_for_delivery'
+        ? 'OUT_FOR_DELIVERY'
+        : carrierStatus;
     badge.dataset.status = code;
     badge.textContent = unavailable ? 'Tracking unavailable' :
         event ? (shippingStatusNames[code] || code.replaceAll('_', ' ').toLowerCase() || 'Carrier status unknown') :
@@ -77,7 +80,9 @@ async function showShippingPage(page) {
             try {
                 const tracking = await storeApi('/api/orders/' + order.id + '/tracking');
                 if (!Array.isArray(tracking.events)) throw new Error('No tracking response');
-                return shippingRow(order, latestCarrierEvent(tracking.events), false);
+                const currentEvents = tracking.events.filter(event => !event.tracking_number ||
+                    event.tracking_number === order.tracking_number);
+                return shippingRow(order, latestCarrierEvent(currentEvents), false);
             } catch {
                 return shippingRow(order, null, true);
             }
