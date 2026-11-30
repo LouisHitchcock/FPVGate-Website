@@ -5,30 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FPVGate Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=20261117-full">
+<link rel="stylesheet" href="styles.css?v=20261130-dashboard-cards">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/chartjs-chart-geo@4.3.1"></script>
 </head>
 <body>
 <div id="auth-overlay" class="auth-overlay"><div class="auth-box"><h2>Admin Portal</h2><p>Sign in with your Google account to access FPVGate Shop Admin</p><button onclick="localStorage.setItem('fpvgate_remember',document.getElementById('remember-me').checked?1:0);window.location.href=STORE_API+'/auth/google?remember='+(document.getElementById('remember-me').checked?1:0)" style="width:100%;padding:12px;background:#fff;border:1px solid #dadce0;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;color:#3c4043;transition:background .2s"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Sign in with Google</button><label class="remember-me"><input type="checkbox" id="remember-me" checked> <span>Stay signed in</span></label><div id="auth-error" class="auth-error"></div></div></div>
-<div class="mobile-header"><button class="hamburger" onclick="toggleSidebar()">&#9776;</button><h1>FPVGate Admin</h1></div>
+<div class="mobile-header"><button class="hamburger" aria-label="Toggle navigation" onclick="toggleSidebar()">&#9776;</button><h1>FPVGate Admin</h1></div>
 <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
 <div class="app-layout" id="main-content" style="display:none;">
 <aside class="sidebar" id="sidebar">
-<div class="sidebar-header"><h1>FPVGate</h1><span class="badge">ADMIN</span></div>
-<nav class="sidebar-nav">
+<div class="sidebar-header"><h1>FPVGate Admin</h1></div>
+<nav class="sidebar-nav" aria-label="Admin sections">
+<div class="nav-group" role="group" aria-labelledby="nav-store">
+<p class="nav-group-title" id="nav-store">Store</p>
 <button class="nav-item active" onclick="switchSection('dashboard',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</button>
 <button class="nav-item" onclick="switchSection('orders',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Orders</button>
-<button class="nav-item" onclick="switchSection('livestats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Live Stats<span class="live-indicator" style="margin-left:6px"><span class="live-dot"></span></span></button>
+<button class="nav-item" id="nav-shipping" onclick="switchSection('shipping',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Shipping</button>
 <button class="nav-item" onclick="switchSection('inventory',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Inventory<span class="nav-badge" id="low-stock-badge" style="display:none">!</span></button>
-<button class="nav-item" onclick="switchSection('flasherstats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>Flasher Stats</button>
-<button class="nav-item" onclick="switchSection('c5stats',this)">C5 Flasher</button>
+</div>
+<div class="nav-group" role="group" aria-labelledby="nav-insights">
+<p class="nav-group-title" id="nav-insights">Insights</p>
+<button class="nav-item" onclick="switchSection('livestats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Live Stats<span class="live-indicator" style="margin-left:6px"><span class="live-dot"></span></span></button>
+<button class="nav-item" id="nav-flasherstats" onclick="switchSection('flasherstats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>Flasher Stats</button>
+<button class="nav-item" id="nav-c5stats" onclick="switchSection('c5stats',this)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>C5 Flasher</button>
 <button class="nav-item" onclick="switchSection('analytics',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Analytics</button>
-<button class="nav-item" data-ticket-category="support" onclick="switchSupportCategory('support',this)">Support Tickets<span class="nav-badge" id="ticket-new-badge" hidden></span></button>
-<button class="nav-item" data-ticket-category="distributor" onclick="switchSupportCategory('distributor',this)">Business Enquiries<span class="nav-badge" id="business-new-badge" hidden></span></button>
+</div>
+<div class="nav-group" role="group" aria-labelledby="nav-inbox">
+<p class="nav-group-title" id="nav-inbox">Inbox</p>
+<button class="nav-item" data-ticket-category="support" onclick="switchSupportCategory('support',this)"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6zM13 8v2m0 4v2"/></svg>Support Tickets<span class="nav-badge" id="ticket-new-badge" hidden></span></button>
+<button class="nav-item" data-ticket-category="distributor" onclick="switchSupportCategory('distributor',this)"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12a18 18 0 0 0 18 0m-9 1v3"/></svg>Business Enquiries<span class="nav-badge" id="business-new-badge" hidden></span></button>
 <button class="nav-item" onclick="switchSection('emails',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>Sent Emails</button>
+</div>
+<div class="nav-group" role="group" aria-labelledby="nav-settings">
+<p class="nav-group-title" id="nav-settings">Settings</p>
 <button class="nav-item" onclick="switchSection('users',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Users</button>
 <button class="nav-item" onclick="switchSection('tools',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>Tools</button>
+</div>
 </nav>
 <div class="sidebar-footer">
 <button class="btn btn-secondary" id="test-order-btn" style="width:100%;margin-bottom:8px;font-size:12px;padding:8px" onclick="openTestOrderModal()">+ Review Order</button>
@@ -39,7 +52,10 @@
 </aside>
 <main class="main-content">
 <div id="section-dashboard" class="section active">
-<div class="page-header"><h2>Dashboard</h2><p>Overview of your store</p></div>
+<div class="page-header dashboard-heading">
+<div><h2>Dashboard</h2><p>Store activity, flasher usage and inbox status</p></div>
+<button type="button" class="btn btn-secondary" onclick="switchSection('shipping',document.getElementById('nav-shipping'))">View shipping</button>
+</div>
 <div class="metrics-grid">
 <div class="metric-card"><h3>New Orders</h3><div class="metric-value" id="dash-new">-</div></div>
 <div class="metric-card" style="border-left-color:#ecc94b"><h3>Labels Created</h3><div class="metric-value" id="dash-label">-</div></div>
@@ -52,6 +68,36 @@
 <div class="metric-card" style="border-left-color:#38b2ac"><h3>Cart Users</h3><div class="metric-value" id="dash-cart-users">-</div><div class="metric-sub">Last 30 minutes</div></div>
 <div class="metric-card" style="border-left-color:#667eea"><h3>Conversion Rate</h3><div class="metric-value" id="dash-conversion">-</div><div class="metric-sub">30-day store visitors to orders</div></div>
 </div>
+<section aria-labelledby="dash-flashers">
+<h3 class="dashboard-section-title" id="dash-flashers">Flashers <span>Last 30 days</span></h3>
+<div class="dashboard-summaries">
+<article id="dash-timer-flasher">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Timer Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('flasherstats',document.getElementById('nav-flasherstats'))">Timer details</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#38b2ac"><dt>Successful flashes</dt><dd class="metric-value" data-flashes>&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Success rate</dt><dd class="metric-value" data-rate>&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+<article id="dash-c5-flasher">
+<div class="dashboard-heading dashboard-metric-heading"><h4>C5 Flasher</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSection('c5stats',document.getElementById('nav-c5stats'))">C5 details</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#38b2ac"><dt>Successful flashes</dt><dd class="metric-value" data-flashes>&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Success rate</dt><dd class="metric-value" data-rate>&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+</div>
+</section>
+<section aria-labelledby="dash-inbox">
+<h3 class="dashboard-section-title" id="dash-inbox">Inbox <span>Current status</span></h3>
+<div class="dashboard-summaries">
+<article id="dash-inbox-support">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Support Tickets</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('support',document.querySelector('.nav-item[data-ticket-category=support]'))">Open support inbox</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#4299e1"><dt>New</dt><dd class="metric-value" data-ticket-status="new">&mdash;</dd></div><div class="metric-card" style="border-left-color:#ed8936"><dt>Open</dt><dd class="metric-value" data-ticket-status="open">&mdash;</dd></div><div class="metric-card" style="border-left-color:#9f7aea"><dt>Waiting for customer</dt><dd class="metric-value" data-ticket-status="waiting">&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Resolved</dt><dd class="metric-value" data-ticket-status="resolved">&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+<article id="dash-inbox-distributor">
+<div class="dashboard-heading dashboard-metric-heading"><h4>Business Enquiries</h4><button type="button" class="btn btn-secondary btn-sm" onclick="switchSupportCategory('distributor',document.querySelector('.nav-item[data-ticket-category=distributor]'))">Open business inbox</button></div>
+<dl class="metrics-grid"><div class="metric-card" style="border-left-color:#4299e1"><dt>New</dt><dd class="metric-value" data-ticket-status="new">&mdash;</dd></div><div class="metric-card" style="border-left-color:#ed8936"><dt>Open</dt><dd class="metric-value" data-ticket-status="open">&mdash;</dd></div><div class="metric-card" style="border-left-color:#9f7aea"><dt>Waiting for customer</dt><dd class="metric-value" data-ticket-status="waiting">&mdash;</dd></div><div class="metric-card" style="border-left-color:#48bb78"><dt>Resolved</dt><dd class="metric-value" data-ticket-status="resolved">&mdash;</dd></div></dl>
+<p data-status role="status" hidden></p>
+</article>
+</div>
+</section>
 </div>
 
 <div id="section-orders" class="section">
@@ -86,6 +132,27 @@
 <button class="btn btn-sm btn-secondary" onclick="clearSelection()">Clear</button>
 </div>
 <div class="table-responsive"><table id="orders-table" style="display:none"><thead><tr><th style="width:36px"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this.checked)"></th><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Labels</th><th>Status</th><th>Tracking</th></tr></thead><tbody id="orders-body"></tbody></table></div>
+</div>
+</div>
+
+<div id="section-shipping" class="section">
+<div class="page-header"><h2>Shipping</h2><p>Carrier updates for tracked shipments in the 50 most recent active orders.</p></div>
+<div class="controls shipping-controls">
+<p id="shipping-status" role="status" aria-live="polite"></p>
+<button type="button" class="refresh-btn" id="shipping-refresh">Refresh</button>
+</div>
+<div class="card">
+<div class="table-responsive" id="shipping-table-wrap" hidden>
+<table id="shipping-table">
+<thead><tr><th>Order</th><th>Tracking number</th><th>Delivery status</th><th>Last carrier update</th></tr></thead>
+<tbody id="shipping-body"></tbody>
+</table>
+</div>
+<div id="shipping-pagination" class="shipping-pagination" hidden>
+<button type="button" class="btn btn-secondary" id="shipping-previous">Previous</button>
+<span id="shipping-page"></span>
+<button type="button" class="btn btn-secondary" id="shipping-next">Next</button>
+</div>
 </div>
 </div>
 
@@ -510,7 +577,8 @@
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeEditProductModal()">Cancel</button><button class="btn btn-primary" onclick="saveEditProduct()">Save Changes</button></div>
 </div></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="script.js?v=20261130-label-link"></script>
+<script src="script.js?v=20261130-dashboard-cards"></script>
+<script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
