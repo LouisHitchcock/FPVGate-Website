@@ -28,6 +28,12 @@
             recent_activity: [], board_stats: [], version_stats: [], flash_events: [], users_by_recency: [],
             country_stats: [], common_errors: [], rows: []
         }));
+        if (path === '/api/tickets') {
+            const category = url.searchParams.get('type');
+            const totals = category === 'distributor' ? {new: 2, open: 1, resolved: 7} : {new: 5, open: 3, waiting: 2, resolved: 24};
+            const counts = Object.entries(totals).map(([status, count]) => ({status, count}));
+            return Promise.resolve(Response.json({counts, tickets: [], total: 0}));
+        }
         if (path === '/auth/verify') return Promise.resolve(Response.json({ email: 'Read-only demo' }));
         if (path === '/api/orders') return Promise.resolve(Response.json({ orders, counts: [{status:'shipped',count:1},{status:'completed',count:1},{status:'label_created',count:1}] }));
         if (order) {
