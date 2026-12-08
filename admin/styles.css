@@ -634,3 +634,85 @@ body { background: var(--admin-canvas); color: var(--admin-text); }
 .dashboard-metric-heading h4 { font-size: 14px; font-weight: 500; }
 .dashboard-summaries .metrics-grid { margin-bottom: 0; }
 .dashboard-summaries [data-status] { margin-top: 8px; color: var(--admin-muted); font-size: 13px; }
+
+
+/* Discount Codes Manager & Analytics */
+.discount-code-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: #edf2f7;
+    border: 1px solid #cbd5e0;
+    color: #1a202c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+.discount-code-pill:hover {
+    border-color: #4299e1;
+    color: #2b6cb0;
+}
+.discount-usage-bar {
+    width: 84px;
+    height: 5px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+}
+.discount-usage-bar span {
+    display: block;
+    height: 100%;
+    background: #4299e1;
+    border-radius: 999px;
+}
+.discounts-analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
+}
+@media (max-width: 960px) {
+    .discounts-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.discount-product-checklist {
+    max-height: 150px;
+    overflow-y: auto;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+.discount-product-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400 !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+    cursor: pointer;
+}
+.discount-product-option input {
+    width: auto !important;
+    margin: 0 !important;
+}
+#discount-modal select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 16px;
+    background: #fff;
+    margin-bottom: 14px;
+}
+#discount-modal select:focus {
+    outline: none;
+    border-color: #4299e1;
+}

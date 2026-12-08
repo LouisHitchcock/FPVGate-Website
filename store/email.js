@@ -186,7 +186,11 @@ ${rows}
                                     <tr>
                                         <td style="padding: 12px 0 4px;">Subtotal</td>
                                         <td align="right" style="padding: 12px 0 4px;">${money(data.subtotal, cur)}</td>
-                                    </tr>
+                                    </tr>${data.discountCode || data.discountAmount > 0 ? `
+                                    <tr>
+                                        <td style="padding: 4px 0; color: #2f855a;">Discount${data.discountCode ? ` (${esc(data.discountCode)})` : ''}</td>
+                                        <td align="right" style="padding: 4px 0; color: #2f855a;">-${money(data.discountAmount || 0, cur)}</td>
+                                    </tr>` : ''}
                                     <tr>
                                         <td style="padding: 4px 0; color: #718096;">${esc(data.shippingMethod || 'Shipping')}</td>
                                         <td align="right" style="padding: 4px 0; color: #718096;">${money(data.shippingFees, cur)}</td>

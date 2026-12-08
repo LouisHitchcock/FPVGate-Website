@@ -7,6 +7,7 @@ import { allocateOrderNumber } from './order-numbers.js';
 import { runStoreRetention } from './retention.js';
 import { handleOrderDocuments } from './order-documents.js';
 import { rebuildSiteAfter } from './site-rebuild.js';
+import { evaluateDiscountCode, recordDiscountRedemption, handleValidateDiscount, handleAdminDiscounts } from './discounts.js';
 
 import {
     getShippingRates,
@@ -112,6 +113,12 @@ async function handleStoreRequest(request, env) {
                 return await handleShippingRatesLookup(request, env, corsHeaders);
             }
 
+            // --- Public: Discount Code Validation ---
+
+            if (url.pathname === '/discounts/validate' && request.method === 'POST') {
+                return await handleValidateDiscount(request, env, corsHeaders);
+            }
+
             // --- Public: Order Session Lookup (for success page) ---
 
             if (url.pathname === '/order-status' && request.method === 'GET') {
@@ -119,7 +126,7 @@ async function handleStoreRequest(request, env) {
                 if (!sessionId) return jsonResponse({ error: 'Missing session_id' }, corsHeaders, 400);
 
                 const order = await env.DB.prepare(
-                    'SELECT id, invoice_number, customer_name, customer_email, items, total, currency, shipping_method, status, created_at FROM orders WHERE stripe_session_id = ?'
+                    'SELECT * FROM orders WHERE stripe_session_id = ?'
                 ).bind(sessionId).first();
 
                 if (!order) return jsonResponse({ error: 'Order not found' }, corsHeaders, 404);
@@ -128,6 +135,10 @@ async function handleStoreRequest(request, env) {
                     customerName: order.customer_name,
                     email: order.customer_email,
                     items: tryParseJson(order.items),
+                    subtotal: order.subtotal,
+                    shippingFees: order.shipping_fees,
+                    discountCode: order.discount_code || null,
+                    discountAmount: Number(order.discount_amount || 0),
                     total: order.total,
                     currency: order.currency,
                     shippingMethod: order.shipping_method,
@@ -223,6 +234,11 @@ async function handleStoreRequest(request, env) {
 
                 if (url.pathname === '/api/tickets' || url.pathname.startsWith('/api/tickets/')) {
                     return await handleSupportAdmin(request, env, corsHeaders);
+                }
+
+                if (url.pathname === '/api/discounts' || url.pathname.startsWith('/api/discounts/')) {
+                    const discountResponse = await handleAdminDiscounts(request, env, corsHeaders);
+                    if (discountResponse) return discountResponse;
                 }
 
                 // GET /api/orders
@@ -692,7 +708,7 @@ async function handleShippingRatesLookup(request, env, corsHeaders) {
 
 async function handleCheckout(request, env, corsHeaders) {
     const body = await request.json();
-    const { items, shipping, selectedShippingRate, successUrl, cancelUrl } = body;
+    const { items, shipping, selectedShippingRate, successUrl, cancelUrl, discountCode } = body;
 
     if (!items || !items.length) {
         return jsonResponse({ error: 'No items provided' }, corsHeaders, 400);
@@ -825,6 +841,34 @@ async function handleCheckout(request, env, corsHeaders) {
         }
     }
 
+    let appliedDiscount = null;
+    if (discountCode && String(discountCode).trim() && typeof evaluateDiscountCode === 'function') {
+        const firstShipPence = shippingOptions?.[0]?.shipping_rate_data?.fixed_amount?.amount || 0;
+        const evalResult = await evaluateDiscountCode(env.DB, {
+            code: discountCode,
+            items: orderItems,
+            shippingAmount: firstShipPence / 100,
+            customerEmail: shipping.email
+        });
+        if (!evalResult.valid) {
+            return jsonResponse({ error: evalResult.error, discountError: true }, corsHeaders, 400);
+        }
+        appliedDiscount = evalResult;
+        if (evalResult.freeShipping && Array.isArray(shippingOptions)) {
+            shippingOptions = shippingOptions.map(opt => {
+                if (!opt?.shipping_rate_data?.fixed_amount) return opt;
+                return {
+                    ...opt,
+                    shipping_rate_data: {
+                        ...opt.shipping_rate_data,
+                        fixed_amount: { ...opt.shipping_rate_data.fixed_amount, amount: 0 },
+                        display_name: `${opt.shipping_rate_data.display_name || 'Shipping'} (Free Shipping - ${evalResult.code})`
+                    }
+                };
+            });
+        }
+    }
+
     const origin = new URL(request.url).origin;
 
     const sessionParams = {
@@ -839,9 +883,25 @@ async function handleCheckout(request, env, corsHeaders) {
             shipping_address: JSON.stringify(shipping),
             // Kept separate from order_items, which is already close to
             // Stripe's 500-character metadata value limit.
-            preorder_items: preorderLines.length ? JSON.stringify(preorderLines) : undefined
+            preorder_items: preorderLines.length ? JSON.stringify(preorderLines) : undefined,
+            ...(appliedDiscount ? {
+                discount_code: appliedDiscount.code,
+                discount_code_id: String(appliedDiscount.discountCodeId),
+                discount_amount: appliedDiscount.totalDiscount.toFixed(2),
+                discount_type: appliedDiscount.type
+            } : {})
         }
     };
+
+    if (appliedDiscount && appliedDiscount.productDiscountPence > 0) {
+        const stripeCoupon = await stripeRequest(env.STRIPE_SECRET_KEY, '/coupons', 'POST', {
+            amount_off: appliedDiscount.productDiscountPence,
+            currency: 'gbp',
+            duration: 'once',
+            name: `Discount ${appliedDiscount.code}`
+        });
+        sessionParams.discounts = [{ coupon: stripeCoupon.id }];
+    }
 
     if (preorderLines.length > 0) {
         sessionParams.custom_text = {
@@ -909,6 +969,11 @@ async function processCompletedCheckout(session, env, placedAt = new Date()) {
     const shippingMethod = session.shipping_cost?.shipping_rate ? 'Shippo Rate' : 'Standard';
     const subtotal = items.reduce((s, i) => s + (i.totalPrice || i.price * i.quantity), 0);
     const total = (session.amount_total || 0) / 100;
+    const discountCode = metadata.discount_code ? String(metadata.discount_code).trim().toUpperCase() : null;
+    const discountCodeId = metadata.discount_code_id ? Number(metadata.discount_code_id) : null;
+    const discountAmount = metadata.discount_amount !== undefined
+        ? Number(Number(metadata.discount_amount).toFixed(2))
+        : (session.total_details?.amount_discount ? Number((session.total_details.amount_discount / 100).toFixed(2)) : 0);
 
     const invoiceNumber = await allocateOrderNumber(env.DB, session.id, placedAt);
 
@@ -944,6 +1009,32 @@ async function processCompletedCheckout(session, env, placedAt = new Date()) {
         throw error;
     }
 
+    if (discountCode) {
+        try {
+            const savedOrder = await env.DB.prepare('SELECT id FROM orders WHERE stripe_session_id = ?').bind(session.id).first();
+            if (savedOrder?.id) {
+                await env.DB.prepare('UPDATE orders SET discount_code = ?, discount_amount = ? WHERE id = ?')
+                    .bind(discountCode, discountAmount, savedOrder.id).run();
+            }
+            if (typeof recordDiscountRedemption === 'function') {
+                await recordDiscountRedemption(env.DB, {
+                    discountCodeId,
+                    code: discountCode,
+                    orderId: savedOrder?.id || null,
+                    invoiceNumber,
+                    stripeSessionId: session.id,
+                    customerEmail: session.customer_details?.email || shippingAddress.email || '',
+                    discountAmount,
+                    orderSubtotal: subtotal,
+                    orderTotal: total,
+                    source: 'checkout'
+                });
+            }
+        } catch (e) {
+            console.error('Discount redemption log failed:', e.message);
+        }
+    }
+
     // Auto-decrement inventory. Pre-ordered units take stock below zero.
     try {
         for (const item of items) {
@@ -971,6 +1062,8 @@ async function processCompletedCheckout(session, env, placedAt = new Date()) {
                 customerEmail,
                 items,
                 subtotal,
+                discountCode,
+                discountAmount,
                 shippingFees: shippingCost,
                 shippingMethod,
                 total,
@@ -1148,8 +1241,26 @@ async function handleCreateManualOrder(request, env, corsHeaders, distributor = 
     }
 
     const subtotal = zeroValue ? 0 : Number(items.reduce((sum, item) => sum + (item.totalPrice || 0), 0).toFixed(2));
-    const shippingFees = distributor ? body.shippingPence / 100 : zeroValue ? 0 : Math.max(0, toFiniteNumber(body.shippingFees, 0));
-    const total = zeroValue ? 0 : Number((!distributor && body.total !== undefined ? toFiniteNumber(body.total, subtotal + shippingFees) : subtotal + shippingFees).toFixed(2));
+    let shippingFees = distributor ? body.shippingPence / 100 : zeroValue ? 0 : Math.max(0, toFiniteNumber(body.shippingFees, 0));
+    let appliedManualDiscount = null;
+    if (body.discountCode && String(body.discountCode).trim() && typeof evaluateDiscountCode === 'function') {
+        const evalManual = await evaluateDiscountCode(env.DB, {
+            code: body.discountCode,
+            items,
+            shippingAmount: shippingFees,
+            customerEmail
+        });
+        if (!evalManual.valid) {
+            return jsonResponse({ error: evalManual.error }, corsHeaders, 400);
+        }
+        appliedManualDiscount = evalManual;
+        if (!zeroValue && evalManual.freeShipping) {
+            shippingFees = 0;
+        }
+    }
+    const rawTotal = zeroValue ? 0 : (!distributor && body.total !== undefined ? toFiniteNumber(body.total, subtotal + shippingFees) : subtotal + shippingFees);
+    const manualProductDiscount = (!zeroValue && appliedManualDiscount) ? appliedManualDiscount.productDiscount : 0;
+    const total = zeroValue ? 0 : Number(Math.max(0, rawTotal - manualProductDiscount).toFixed(2));
 
     const incomingLabels = Array.isArray(body.labels) ? body.labels : [];
     const labels = distributor ? ['wholesale'] : [...new Set(incomingLabels.map((value) => String(value || '').trim().toLowerCase()).filter(Boolean))].slice(0, 10);
@@ -1190,7 +1301,31 @@ async function handleCreateManualOrder(request, env, corsHeaders, distributor = 
         ...distributorFields
     ).run();
 
-    const order = await env.DB.prepare('SELECT * FROM orders WHERE invoice_number = ?').bind(invoiceNumber).first();
+    let order = await env.DB.prepare('SELECT * FROM orders WHERE invoice_number = ?').bind(invoiceNumber).first();
+
+    if (appliedManualDiscount && order?.id) {
+        try {
+            await env.DB.prepare('UPDATE orders SET discount_code = ?, discount_amount = ? WHERE id = ?')
+                .bind(appliedManualDiscount.code, appliedManualDiscount.totalDiscount, order.id).run();
+            if (typeof recordDiscountRedemption === 'function') {
+                await recordDiscountRedemption(env.DB, {
+                    discountCodeId: appliedManualDiscount.discountCodeId,
+                    code: appliedManualDiscount.code,
+                    orderId: order.id,
+                    invoiceNumber,
+                    stripeSessionId: manualSessionId,
+                    customerEmail,
+                    discountAmount: appliedManualDiscount.totalDiscount,
+                    orderSubtotal: subtotal,
+                    orderTotal: total,
+                    source: 'manual'
+                });
+            }
+            order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(order.id).first();
+        } catch (e) {
+            console.error('Manual order discount update failed:', e.message);
+        }
+    }
 
     let discordStatus = 'not_configured';
     if (env.DISCORD_WEBHOOK_URL && (insertion.meta?.changes ?? insertion.changes) > 0) {

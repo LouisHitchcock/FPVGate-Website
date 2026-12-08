@@ -71,6 +71,20 @@
         .summary-line span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
         .summary-total { display: flex; justify-content: space-between; padding: 14px 0 0; margin-top: 8px; border-top: 1px solid var(--rule-strong); font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
         .summary-total span:last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+        .discount-box { padding: 14px 0; border-bottom: 1px solid var(--rule); margin-bottom: 6px; }
+        .discount-row { display: flex; gap: 8px; }
+        .discount-row input { flex: 1; margin: 0; text-transform: uppercase; font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.04em; padding: 8px 10px; }
+        .btn-apply-discount { padding: 8px 14px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: var(--r); font-family: var(--font-body); font-size: 0.8125rem; font-weight: 500; cursor: pointer; white-space: nowrap; transition: border-color 0.15s ease, color 0.15s ease; }
+        .btn-apply-discount:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-apply-discount:disabled { opacity: 0.5; cursor: not-allowed; }
+        .discount-applied { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 7px 10px; border-radius: var(--r); background: rgb(var(--ok-rgb) / 0.12); border: 1px solid rgb(var(--ok-rgb) / 0.35); color: var(--ok); font-size: 0.8125rem; font-weight: 500; }
+        .discount-applied[hidden] { display: none; }
+        .discount-remove { background: none; border: none; color: inherit; cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 2px; opacity: 0.8; }
+        .discount-remove:hover { opacity: 1; }
+        .discount-feedback { font-size: 0.78125rem; margin-top: 6px; min-height: 0; }
+        .discount-feedback.error { color: var(--err); }
+        .summary-line-discount { color: var(--ok); }
+        .summary-line-discount span:last-child { color: var(--ok); }
 
         .btn-pay { width: 100%; padding: 13px; background: var(--accent-fill); color: var(--accent-ink); border: 1px solid var(--accent-fill); border-radius: var(--r); font-family: var(--font-body); font-size: 0.9375rem; font-weight: 500; cursor: pointer; margin-top: 20px; transition: background 0.15s ease; }
         .btn-pay:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
@@ -175,7 +189,19 @@
             <div class="summary-card">
                 <h2>Order Summary</h2>
                 <div id="summary-items"></div>
+                <div class="discount-box">
+                    <div class="discount-row">
+                        <input type="text" id="discount-input" placeholder="Discount code" autocomplete="off" aria-label="Discount code" onkeydown="if(event.key==='Enter'){event.preventDefault();applyDiscountCode();}">
+                        <button type="button" class="btn-apply-discount" id="btn-apply-discount" onclick="applyDiscountCode()">Apply</button>
+                    </div>
+                    <div class="discount-applied" id="discount-applied" hidden>
+                        <span id="discount-applied-label"></span>
+                        <button type="button" class="discount-remove" onclick="removeDiscountCode()" aria-label="Remove discount code">&times;</button>
+                    </div>
+                    <div class="discount-feedback" id="discount-feedback" role="status" aria-live="polite"></div>
+                </div>
                 <div class="summary-line"><span>Subtotal</span><span id="summary-subtotal">-</span></div>
+                <div class="summary-line summary-line-discount" id="summary-discount-row" style="display:none"><span id="summary-discount-label">Discount</span><span id="summary-discount">-</span></div>
                 <div class="summary-line"><span>Shipping</span><span id="summary-shipping">-</span></div>
                 <div class="summary-total"><span>Total</span><span id="summary-total">-</span></div>
                 <button class="btn-pay" id="btn-pay" disabled onclick="startCheckout()">Select shipping to continue</button>
@@ -190,6 +216,7 @@
     let selectedRate = null;
     let cartItems = [];
     let preorderShipDate = null;
+    let appliedDiscount = null;
 
     function getCart() { return JSON.parse(localStorage.getItem('fpvgate_cart') || '[]'); }
 
@@ -249,6 +276,14 @@
         }
         renderSummary();
         loadPreorderInfo();
+        const urlCode = new URLSearchParams(window.location.search).get('code');
+        if (urlCode) {
+            const input = document.getElementById('discount-input');
+            if (input) {
+                input.value = urlCode.trim().toUpperCase();
+                applyDiscountCode();
+            }
+        }
     }
 
     function renderSummary() {
@@ -268,11 +303,92 @@
     }
 
     function updateTotal() {
-        const cart = getCart();
-        const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
-        const shipping = selectedRate ? selectedRate.amount : 0;
-        document.getElementById('summary-shipping').innerHTML = selectedRate ? '&pound;' + shipping.toFixed(2) : '-';
-        document.getElementById('summary-total').innerHTML = '&pound;' + (subtotal + shipping).toFixed(2);
+        const items = cartItems.length ? cartItems : getCart();
+        const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+        const rawShipping = selectedRate ? selectedRate.amount : 0;
+        const productDiscount = appliedDiscount ? Number(appliedDiscount.productDiscount || 0) : 0;
+        const isFreeShipping = Boolean(appliedDiscount && appliedDiscount.freeShipping);
+        const effectiveShipping = isFreeShipping ? 0 : rawShipping;
+
+        const discRow = document.getElementById('summary-discount-row');
+        if (appliedDiscount && (productDiscount > 0 || (isFreeShipping && rawShipping > 0))) {
+            const saved = isFreeShipping ? rawShipping : productDiscount;
+            document.getElementById('summary-discount-label').textContent = 'Discount (' + appliedDiscount.code + ')';
+            document.getElementById('summary-discount').innerHTML = '-&pound;' + saved.toFixed(2);
+            discRow.style.display = 'flex';
+        } else {
+            discRow.style.display = 'none';
+        }
+
+        const shipEl = document.getElementById('summary-shipping');
+        if (!selectedRate) {
+            shipEl.innerHTML = isFreeShipping ? '<span style="color:var(--ok)">Free</span>' : '-';
+        } else if (isFreeShipping) {
+            shipEl.innerHTML = '<span style="color:var(--ok)">Free</span>';
+        } else {
+            shipEl.innerHTML = '&pound;' + effectiveShipping.toFixed(2);
+        }
+        const total = Math.max(0, subtotal - productDiscount + effectiveShipping);
+        document.getElementById('summary-total').innerHTML = '&pound;' + total.toFixed(2);
+    }
+
+    async function applyDiscountCode(silent) {
+        const input = document.getElementById('discount-input');
+        const feedback = document.getElementById('discount-feedback');
+        const appliedBox = document.getElementById('discount-applied');
+        const btn = document.getElementById('btn-apply-discount');
+        const code = (input ? input.value : '').trim().toUpperCase();
+        if (!code) {
+            if (!silent) { feedback.textContent = 'Enter a discount code.'; feedback.className = 'discount-feedback error'; }
+            return;
+        }
+        if (input) input.value = code;
+        feedback.textContent = '';
+        feedback.className = 'discount-feedback';
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+            const resp = await fetch(STORE_API + '/discounts/validate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    code,
+                    items: cartItems.map(i => ({ id: i.id, variantId: i.variantId || null, quantity: i.quantity })),
+                    shippingAmount: selectedRate ? selectedRate.amount : 0,
+                    customerEmail: (document.getElementById('ship-email')?.value || '').trim()
+                })
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.valid) {
+                appliedDiscount = null;
+                appliedBox.hidden = true;
+                feedback.textContent = data.error || 'Invalid discount code.';
+                feedback.className = 'discount-feedback error';
+                updateTotal();
+                return;
+            }
+            appliedDiscount = data;
+            document.getElementById('discount-applied-label').textContent = data.code + ' · ' + data.label;
+            appliedBox.hidden = false;
+            feedback.textContent = '';
+            updateTotal();
+        } catch (e) {
+            if (!silent) {
+                feedback.textContent = 'Could not validate discount code. Please try again.';
+                feedback.className = 'discount-feedback error';
+            }
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Apply';
+        }
+    }
+
+    function removeDiscountCode() {
+        appliedDiscount = null;
+        document.getElementById('discount-applied').hidden = true;
+        document.getElementById('discount-feedback').textContent = '';
+        document.getElementById('discount-input').value = '';
+        updateTotal();
     }
 
     async function fetchRates() {
@@ -351,6 +467,7 @@
         document.getElementById('rate-' + idx).classList.add('selected');
         selectedRate = window._shippingRates[idx];
         updateTotal();
+        if (appliedDiscount && appliedDiscount.freeShipping) applyDiscountCode(true);
         updatePayButton();
     }
 
@@ -410,6 +527,7 @@
                 body: JSON.stringify({
                     items: cart.map(i => ({ id: i.id, variantId: i.variantId || null, quantity: i.quantity })),
                     preorderAcknowledged,
+                    discountCode: appliedDiscount ? appliedDiscount.code : undefined,
                     shipping,
                     selectedShippingRate: {
                         amount: selectedRate.amount,

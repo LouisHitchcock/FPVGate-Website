@@ -96,7 +96,7 @@
         </div>
         <div class="site-footer-bottom">
             <p>Built for the FPV community.</p>
-            <nav aria-label="Footer privacy"><a href="privacy.html">Privacy policy</a><a href="data-collection.html">Data &amp; browser storage</a></nav>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="privacy.html">Privacy policy</a><a href="data-collection.html">Data &amp; browser storage</a></nav>
         </div>
     </div>
 </footer>
@@ -155,6 +155,12 @@
                             <span>&pound;${(i.totalPrice || i.price * i.quantity).toFixed(2)}</span>
                         </div>
                     `).join('')}
+                    ${order.discountCode || order.discountAmount > 0 ? `
+                        <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,0.06);color:var(--ok, #48bb78)">
+                            <span>Discount${order.discountCode ? ` (${order.discountCode})` : ''}</span>
+                            <span>-&pound;${Number(order.discountAmount || 0).toFixed(2)}</span>
+                        </div>
+                    ` : ''}
                     <div style="display:flex;justify-content:space-between;padding:12px 0 0;border-top:1px solid rgba(0,212,255,0.1);margin-top:8px;font-weight:700;font-size:18px">
                         <span>Total</span>
                         <span style="color:var(--primary-color)">&pound;${order.total.toFixed(2)}</span>

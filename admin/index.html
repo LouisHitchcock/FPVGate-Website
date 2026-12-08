@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FPVGate Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="styles.css?v=20261130-dashboard-cards">
+<link rel="stylesheet" href="styles.css?v=20261208-discounts&old=20261130-dashboard-cards">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://unpkg.com/chartjs-chart-geo@4.3.1"></script>
 </head>
@@ -23,6 +23,7 @@
 <button class="nav-item" onclick="switchSection('orders',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>Orders</button>
 <button class="nav-item" id="nav-shipping" onclick="switchSection('shipping',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Shipping</button>
 <button class="nav-item" onclick="switchSection('inventory',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Inventory<span class="nav-badge" id="low-stock-badge" style="display:none">!</span></button>
+<button class="nav-item" id="nav-discounts" onclick="switchSection('discounts',this)"><svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>Discounts</button>
 </div>
 <div class="nav-group" role="group" aria-labelledby="nav-insights">
 <p class="nav-group-title" id="nav-insights">Insights</p>
@@ -178,6 +179,60 @@
 <div class="table-responsive"><table id="inventory-table" style="display:none"><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Low Threshold</th><th>Actions</th></tr></thead><tbody id="inventory-body"></tbody></table></div>
 </div>
 <div class="card" id="stock-log-card" style="display:none"><h2 id="stock-log-title">Stock History</h2><div id="stock-log-content"></div></div>
+</div>
+
+<div id="section-discounts" class="section">
+<div class="page-header dashboard-heading">
+<div><h2>Discount Codes</h2><p>Create promotional codes, manage limits and track redemption analytics</p></div>
+<button type="button" class="btn btn-primary" onclick="openDiscountModal()">+ New Discount Code</button>
+</div>
+<div class="controls">
+<button type="button" class="filter-btn discount-range-btn" onclick="setDiscountDateRange('7',this)">7 Days</button>
+<button type="button" class="filter-btn discount-range-btn active" onclick="setDiscountDateRange('30',this)">30 Days</button>
+<button type="button" class="filter-btn discount-range-btn" onclick="setDiscountDateRange('90',this)">90 Days</button>
+<button type="button" class="filter-btn discount-range-btn" onclick="setDiscountDateRange('all',this)">All Time</button>
+<button type="button" class="refresh-btn" onclick="loadDiscounts()">Refresh</button>
+</div>
+<div id="discount-analytics-error" class="error-text" style="margin-bottom:10px"></div>
+<div class="metrics-grid">
+<div class="metric-card"><h3>Active Codes</h3><div class="metric-value" id="disc-kpi-active">-</div><div class="metric-sub" id="disc-kpi-total-sub"></div></div>
+<div class="metric-card" style="border-left-color:#4299e1"><h3>Redemptions</h3><div class="metric-value" id="disc-kpi-redemptions">-</div><div class="metric-sub" id="disc-kpi-rate-sub"></div></div>
+<div class="metric-card" style="border-left-color:#ed8936"><h3>Total Discount Given</h3><div class="metric-value" id="disc-kpi-saved">-</div><div class="metric-sub" id="disc-kpi-avg-sub"></div></div>
+<div class="metric-card" style="border-left-color:#48bb78"><h3>Attributed Revenue</h3><div class="metric-value" id="disc-kpi-revenue">-</div><div class="metric-sub">Paid order total using codes</div></div>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+<h2 style="margin:0">Manage Codes</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input type="search" id="discount-search" placeholder="Filter codes..." oninput="onDiscountSearchInput(this.value)" style="padding:6px 10px;border:1px solid #cbd5e0;border-radius:6px;font-size:13px;min-width:170px">
+<button type="button" class="filter-btn discount-status-btn active" onclick="setDiscountStatusFilter('all',this)">All</button>
+<button type="button" class="filter-btn discount-status-btn" onclick="setDiscountStatusFilter('active',this)">Active</button>
+<button type="button" class="filter-btn discount-status-btn" onclick="setDiscountStatusFilter('scheduled',this)">Scheduled</button>
+<button type="button" class="filter-btn discount-status-btn" onclick="setDiscountStatusFilter('expired',this)">Expired</button>
+<button type="button" class="filter-btn discount-status-btn" onclick="setDiscountStatusFilter('disabled',this)">Disabled</button>
+</div>
+</div>
+<div id="discounts-loading" class="loading"><div class="spinner"></div>Loading discount codes...</div>
+<div class="table-responsive"><table id="discounts-table" style="display:none"><thead><tr><th>Code</th><th>Offer &amp; Rules</th><th>Usage</th><th>Total Saved</th><th>Revenue</th><th>Status</th><th>Schedule</th><th>Actions</th></tr></thead><tbody id="discounts-body"></tbody></table></div>
+<div id="discounts-empty" class="empty-state" style="display:none">No discount codes yet.</div>
+</div>
+<div class="discounts-analytics-grid">
+<div class="card">
+<h2>Redemptions &amp; Discount Trend</h2>
+<canvas id="disc-usage-chart" height="120"></canvas>
+<div id="disc-chart-empty" class="empty-state" style="display:none;padding:30px 10px">No redemptions recorded in this period yet.</div>
+</div>
+<div class="card">
+<h2>Top Performing Codes</h2>
+<div class="table-responsive"><table id="disc-top-table" style="display:none"><thead><tr><th>Code</th><th>Uses</th><th>Saved</th><th>Revenue</th><th>Last Used</th></tr></thead><tbody id="disc-top-body"></tbody></table></div>
+<div id="disc-top-empty" class="empty-state" style="display:none;padding:30px 10px">No code usage in this period yet.</div>
+</div>
+</div>
+<div class="card">
+<h2>Recent Redemptions</h2>
+<div class="table-responsive"><table id="disc-recent-table" style="display:none"><thead><tr><th>Date</th><th>Code</th><th>Order</th><th>Customer</th><th>Saved</th><th>Order Total</th><th>Source</th></tr></thead><tbody id="disc-recent-body"></tbody></table></div>
+<div id="disc-recent-empty" class="empty-state" style="display:none">No discount redemptions yet.</div>
+</div>
 </div>
 
 <div id="section-flasherstats" class="section">
@@ -494,6 +549,8 @@
 <label>Order Labels (comma separated)</label>
 <input type="text" id="test-order-labels" value="review">
 </div>
+<label for="test-discount-code">Discount Code (optional)</label>
+<input type="text" id="test-discount-code" placeholder="e.g. LAUNCH10" style="text-transform:uppercase">
 <label>Internal Notes (optional)</label>
 <textarea id="test-order-notes" rows="3" placeholder="Reviewer name, publication, or internal notes"></textarea>
 <div id="test-order-error" class="error-text" style="margin-bottom:8px"></div>
@@ -576,11 +633,59 @@
 <button type="button" class="btn btn-secondary" onclick="previewStore()">Preview storefront (saved content)</button><div id="edit-product-error" class="error-text" style="margin-bottom:8px"></div>
 <div class="modal-actions"><button class="btn btn-secondary" onclick="closeEditProductModal()">Cancel</button><button class="btn btn-primary" onclick="saveEditProduct()">Save Changes</button></div>
 </div></div>
+<div id="discount-modal" class="modal-overlay" onclick="if(event.target===this) closeDiscountModal()">
+<div class="modal" style="max-width:560px">
+<h2 id="disc-modal-title">New Discount Code</h2>
+<label for="disc-form-code">Code</label>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+<input type="text" id="disc-form-code" placeholder="e.g. LAUNCH10" style="margin:0;text-transform:uppercase;font-family:monospace">
+<button type="button" class="btn btn-secondary btn-sm" onclick="generateRandomDiscountCode()" style="white-space:nowrap">Generate</button>
+</div>
+<label for="disc-form-desc">Description / Campaign Note (optional)</label>
+<input type="text" id="disc-form-desc" placeholder="e.g. YouTube review launch promo">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div>
+<label for="disc-form-type">Discount Type</label>
+<select id="disc-form-type" onchange="onDiscountTypeChange()">
+<option value="percent">Percentage (%)</option>
+<option value="fixed">Fixed Amount (&pound;)</option>
+<option value="free_shipping">Free Shipping</option>
+</select>
+</div>
+<div id="disc-form-value-wrap">
+<label for="disc-form-value" id="disc-form-value-label">Percentage Off (%)</label>
+<input type="number" id="disc-form-value" step="0.01" min="0.01" max="100" value="10">
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+<div><label for="disc-form-min">Min Spend (&pound;)</label><input type="number" id="disc-form-min" step="0.01" min="0" placeholder="0.00"></div>
+<div><label for="disc-form-max-uses">Max Total Uses</label><input type="number" id="disc-form-max-uses" step="1" min="1" placeholder="Unlimited"></div>
+<div><label for="disc-form-per-cust">Limit / Customer</label><input type="number" id="disc-form-per-cust" step="1" min="1" placeholder="Unlimited"></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><label for="disc-form-starts">Starts At (optional)</label><input type="datetime-local" id="disc-form-starts"></div>
+<div><label for="disc-form-expires">Expires At (optional)</label><input type="datetime-local" id="disc-form-expires"></div>
+</div>
+<label>Product Restrictions <span style="color:#718096;font-weight:normal">(leave all unchecked for site-wide)</span></label>
+<div id="disc-form-products" class="discount-product-checklist"></div>
+<label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
+<input type="checkbox" id="disc-form-active" checked style="width:auto;margin:0">
+<span>Active (customers can redeem this code)</span>
+</label>
+<div id="disc-form-error" class="error-text" style="margin:8px 0"></div>
+<div class="modal-actions">
+<button type="button" class="btn btn-secondary" onclick="closeDiscountModal()">Cancel</button>
+<button type="button" class="btn btn-primary" id="disc-form-submit" onclick="saveDiscountCode()">Create Discount Code</button>
+</div>
+</div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="script.js?v=20261130-dashboard-cards"></script>
+<script src="script.js?v=20261208-discounts"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
+<script src="discounts.js?v=20261208-discounts"></script>
 </body>
 </html>
