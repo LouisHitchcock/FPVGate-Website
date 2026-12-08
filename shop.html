@@ -5,12 +5,12 @@
     <meta name="google-site-verification" content="-3EgEstrCtoOPoFhKN4ZjKyZaHNvnlae8G3oAA_YgzY" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FPVGate Shop | FPV Lap Timer Hardware</title>
-    <meta name="description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards, kits, and prebuilt AIO units for ESP32-S3.">
-    <meta name="keywords" content="FPVGate shop, buy FPV lap timer, FPV timer hardware, ESP32-S3 lap timer kit">
+    <meta name="description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards, kits, and prebuilt AIO units for ESP32-S3 and ESP32-C5.">
+    <meta name="keywords" content="FPVGate shop, buy FPV lap timer, FPV timer hardware, ESP32-S3 lap timer kit, ESP32-C5 lap timer">
     <link rel="canonical" href="https://fpvgate.xyz/shop.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="FPVGate Shop | FPV Lap Timer Hardware">
-    <meta property="og:description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards and kits for ESP32-S3.">
+    <meta property="og:description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards, AIO timers, and DIY parts.">
     <meta property="og:url" content="https://fpvgate.xyz/shop.html">
     <meta property="og:image" content="https://fpvgate.xyz/images/social/shop.png">
     <meta property="og:image:type" content="image/png">
@@ -19,7 +19,7 @@
     <meta property="og:image:alt" content="Screenshot of FPVGate Shop on fpvgate.xyz.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="FPVGate Shop | FPV Lap Timer Hardware">
-    <meta name="twitter:description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards.">
+    <meta name="twitter:description" content="Shop FPVGate hardware - RSSI-based FPV lap timer boards and DIY parts.">
     <meta name="twitter:image" content="https://fpvgate.xyz/images/social/shop.png">
     <meta name="twitter:image:alt" content="Screenshot of FPVGate Shop on fpvgate.xyz.">
     <link rel="icon" type="image/png" href="logo-black.png">
@@ -34,7 +34,7 @@
     document.documentElement.setAttribute('data-theme','dark');}
     document.documentElement.classList.add('js');})();
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261117-full">
+    <link rel="stylesheet" href="styles.css?v=20261208-store6">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -57,7 +57,7 @@
             </a>
             <div class="nav-links">
                 <a href="index.html">Home</a>
-                <a href="shop.html">Shop</a>
+                <a href="shop.html" aria-current="page">Shop</a>
                 <a href="docs.html">Documentation</a>
                 <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
                 <a href="c5.html">C5 Radio</a>
@@ -75,38 +75,41 @@
         </div>
     </nav>
 
-    <div class="store-search-bar">
-        <div class="container">
+    <div class="store-toolbar">
+        <div class="container store-toolbar-inner">
+            <nav class="store-category-nav" aria-label="Shop categories">
+                <a href="shop.html" class="store-category-tab" aria-current="page">All Products</a>
+                <a href="shop-fpvgate.html" class="store-category-tab">FPVGate Hardware</a>
+                <a href="shop-components.html" class="store-category-tab">Components</a>
+                <a href="shop-misc.html" class="store-category-tab">Tools &amp; Accessories</a>
+            </nav>
             <div class="search-input-wrapper">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
                     <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
                 </svg>
-                <input type="text" id="store-search" class="search-input" placeholder="Search all products..." autocomplete="off">
+                <input type="text" id="store-search" class="search-input" placeholder="Search shop..." autocomplete="off" aria-label="Search all products">
             </div>
         </div>
     </div>
 
-    <section class="store-hero">
-        <div class="container">
-            <h1>FPVGate Shop</h1>
-            <p class="subtitle">Official hardware for the FPVGate lap timing system</p>
-            <nav class="breadcrumbs" aria-label="Shop categories"><a href="shop-fpvgate.html">FPVGate Hardware</a> / <a href="shop-components.html">Components</a> / <a href="shop-misc.html">Tools &amp; Accessories</a></nav>
-        </div>
-    </section>
-
-    <div id="search-results" style="display:none"><div class="container"></div></div>
+    <div id="search-results" class="store-search-results" style="display:none"><div class="container"></div></div>
     <div id="search-default-content">
-    <section class="store-section store-featured" id="store-featured" hidden aria-labelledby="featured-product-name">
+    <section class="store-featured" id="store-featured" hidden aria-labelledby="featured-product-name">
         <div class="container">
             <div class="store-featured-layout">
                 <button type="button" class="store-featured-image" id="featured-product-image" aria-label="View featured product"></button>
                 <div class="store-featured-copy">
-                    <p class="section-label">Featured product</p>
-                    <h2 id="featured-product-name"></h2>
+                    <p class="eyebrow" id="featured-product-eyebrow">Featured hardware</p>
+                    <h1 id="featured-product-name"></h1>
+                    <div class="store-featured-meta">
+                        <div class="product-price" id="featured-product-price"></div>
+                        <div id="featured-product-stock" class="featured-stock-meta"></div>
+                    </div>
                     <p id="featured-product-description"></p>
-                    <div class="product-price" id="featured-product-price"></div>
-                    <div id="featured-product-stock"></div>
-                    <button type="button" class="btn btn-primary" id="featured-product-view">View product</button>
+                    <div class="store-featured-actions">
+                        <button type="button" class="btn btn-large btn-primary" id="featured-product-buy">Add to Cart</button>
+                        <button type="button" class="btn btn-large btn-secondary" id="featured-product-view">Full details</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -115,33 +118,37 @@
     <section class="store-section" id="section-fpvgate">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-label">FPVGate Products</h2>
-                <a href="shop-fpvgate.html" class="section-view-all">View All &rarr;</a>
+                <div class="section-header-copy">
+                    <h2 class="section-label">FPVGate Hardware</h2>
+                    <p class="section-subtitle">Pre-built lap timers and receivers, ready to connect and fly.</p>
+                </div>
+                <a href="shop-fpvgate.html" class="section-view-all">View all &rarr;</a>
             </div>
-            <div class="product-grid" id="fpvgate-grid">
+            <div class="product-grid product-grid-hardware" id="fpvgate-grid">
                 <div class="loading-products" style="text-align:center;padding:40px;color:var(--text-secondary);">Loading...</div>
             </div>
         </div>
     </section>
 
-    <section class="store-section" id="section-featured">
+    <section class="store-section" id="section-featured" hidden>
         <div class="container">
             <div class="section-header">
                 <h2 class="section-label">New to the Store</h2>
             </div>
-            <div class="horizontal-strip" id="featured-strip">
-                <div class="loading-strip" style="text-align:center;padding:20px;color:var(--text-secondary);">Loading...</div>
-            </div>
+            <div class="horizontal-strip" id="featured-strip"></div>
         </div>
     </section>
 
     <section class="store-section" id="section-components">
         <div class="container">
             <div class="section-header">
-                <h2 class="section-label">Components</h2>
-                <a href="shop-components.html" class="section-view-all">View All &rarr;</a>
+                <div class="section-header-copy">
+                    <h2 class="section-label">DIY Parts &amp; Components</h2>
+                    <p class="section-subtitle">Boards, modules, and practice PCBs for self-built timers.</p>
+                </div>
+                <a href="shop-components.html" class="section-view-all">View all &rarr;</a>
             </div>
-            <div class="product-grid" id="components-grid">
+            <div class="product-grid product-grid-compact" id="components-grid">
                 <div class="loading-products" style="text-align:center;padding:40px;color:var(--text-secondary);">Loading...</div>
             </div>
         </div>
@@ -149,28 +156,51 @@
 
     <section class="recently-viewed-section" style="display:none">
         <div class="container">
-            <h2 class="section-label">Recently Viewed</h2>
+            <div class="section-header">
+                <h2 class="section-label">Recently Viewed</h2>
+            </div>
             <div class="horizontal-strip" id="recently-viewed"></div>
         </div>
     </section>
 
     </div>
 
-    <section class="store-section"><div class="container distributor-shop-cta"><div><h2>Stock FPVGate in your store</h2><p>UK and international distributor enquiries welcome.</p></div><a class="btn btn-secondary" href="distributors.html">Become a Distributor &rarr;</a></div></section>
+    <section class="store-section store-distributor-section">
+        <div class="container">
+            <div class="distributor-shop-cta">
+                <div>
+                    <span class="eyebrow">Wholesale &amp; Retail</span>
+                    <h2>Stock FPVGate in your store</h2>
+                    <p>UK and international distributor enquiries welcome.</p>
+                </div>
+                <a class="btn btn-secondary" href="distributors.html">Become a Distributor &rarr;</a>
+            </div>
+        </div>
+    </section>
+
     <section class="store-info">
         <div class="container">
             <div class="store-info-grid">
                 <div class="store-info-card">
-                    <h3>Shipping</h3>
-                    <p>UK shipping available. Orders ship within 3-5 business days. Tracking provided via email once shipped.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <h3>Dispatch &amp; Tracking</h3>
+                    <p>In-stock orders normally dispatch within 3&ndash;5 business days, with tracking emailed once shipped. <a href="shipping.html">Shipping policy</a>.</p>
                 </div>
                 <div class="store-info-card">
-                    <h3>Open Source</h3>
-                    <p>FPVGate firmware is free and open source. Hardware schematics available on <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank">GitHub</a>.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <h3>Open-Source Firmware</h3>
+                    <p>FPVGate firmware is free and open source. Update any timer over USB-C with the <a href="flasher.html">Web Flasher</a> or browse <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>.</p>
                 </div>
                 <div class="store-info-card">
-                    <h3>Support</h3>
-                    <p>Need help? Check the <a href="docs.html">documentation</a> or open an <a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank">issue on GitHub</a>.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h3>Need Order Help?</h3>
+                    <p>Check the <a href="docs.html">documentation</a> for setup guides, or open an <a href="support.html">order support ticket</a>.</p>
                 </div>
             </div>
         </div>
@@ -214,17 +244,45 @@
     </div>
 </footer>
 
-    <!-- Product Detail Modal -->
-    <div class="product-modal-overlay" id="product-modal" onclick="if(event.target===this)closeProductModal()">
+    <!-- Dedicated Full-Page Product View -->
+    <div class="product-modal-overlay" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
         <div class="product-modal">
-            <button class="product-modal-close" onclick="closeProductModal()">&times;</button>
-            <div class="product-modal-image" id="modal-image"></div>
-            <div class="product-modal-body">
-                <h2 id="modal-name"></h2>
-                <div class="modal-price" id="modal-price"></div>
-                <div class="modal-description" id="modal-description"></div>
-                <div class="modal-stock" id="modal-stock"></div>
-                <div class="modal-actions" id="modal-actions"></div>
+            <div class="product-modal-scroll">
+                <div class="container pdp-container">
+                    <div class="product-modal-bar">
+                        <button class="pdp-back-btn" type="button" onclick="closeProductModal()">&larr; Back to Shop</button>
+                        <span class="product-modal-category" id="modal-category">FPVGate Shop</span>
+                    </div>
+                    <div class="product-modal-hero">
+                        <div class="product-modal-gallery">
+                            <div class="product-modal-image" id="modal-image"></div>
+                            <div class="modal-thumbs" id="modal-thumbs" hidden></div>
+                        </div>
+                        <div class="product-modal-summary">
+                            <p class="eyebrow pdp-eyebrow" id="modal-eyebrow"></p>
+                            <h2 id="modal-name"></h2>
+                            <div class="modal-price" id="modal-price"></div>
+                            <p class="modal-lead" id="modal-lead"></p>
+                            <div class="modal-stock" id="modal-stock"></div>
+                            <div class="modal-actions" id="modal-actions"></div>
+                            <div class="pdp-chips" id="modal-chips" hidden></div>
+                        </div>
+                    </div>
+                    <div class="pdp-tabs" id="modal-tabs" role="tablist" hidden></div>
+                    <div class="product-modal-details-section" id="modal-details-section" hidden>
+                        <div class="pdp-detail-grid">
+                            <div class="modal-description" id="modal-description"></div>
+                            <aside class="pdp-aside" id="modal-aside" hidden></aside>
+                        </div>
+                    </div>
+                    <section class="pdp-related" id="modal-related-section" hidden>
+                        <div class="section-header">
+                            <h3 class="section-label">More in the Shop</h3>
+                            <span class="section-count" id="modal-related-count"></span>
+                        </div>
+                        <div class="product-grid product-grid-compact" id="modal-related"></div>
+                    </section>
+                </div>
             </div>
         </div>
     </div>
@@ -250,27 +308,31 @@
         </div>
     </div>
 
-    <script src="store-shared.js?v=20261116b"></script>
+    <script src="store-shared.js?v=20261208-store6"></script>
     <script>
     (async function() {
         try {
-            const [featuredResp, fpvgateResp, componentsResp, newestResp] = await Promise.all([
+            const [featuredResp, fpvgateResp, componentsResp, miscResp, newestResp] = await Promise.all([
                 storeFetch(STORE_API + '/products?featured=1&sort=newest'),
                 storeFetch(STORE_API + '/products?category=fpvgate'),
                 storeFetch(STORE_API + '/products?category=components'),
+                storeFetch(STORE_API + '/products?category=misc'),
                 storeFetch(STORE_API + '/products?sort=newest')
             ]);
 
-            renderFeaturedHero(await featuredResp.json());
+            var featuredList = await featuredResp.json();
+            renderFeaturedHero(featuredList);
+
             var newest = await newestResp.json();
+            window._allShopProducts = newest;
             var featuredStrip = document.getElementById('featured-strip');
             window._featured = newest.slice(0, 8);
-            if (window._featured.length) {
+            if (window._featured.length && featuredStrip) {
                 featuredStrip.innerHTML = window._featured.map(function(p, pi) {
-                    return '<div class="strip-card" onclick="openProductModal(' + pi + ', \'_featured\')" style="cursor:pointer"><div class="strip-card-img">' + (p.image ? '<img src="' + p.image + '" alt="' + escHtml(p.name) + '">' : '<div class="strip-card-placeholder"><span>No Image</span></div>') + '</div><div class="strip-card-info"><span class="strip-card-name">' + escHtml(p.name) + '</span><span class="strip-card-price">' + (p.variants?.length ? 'From ' : '') + '&pound;' + p.price.toFixed(2) + '</span></div></div>';
+                    var pre = typeof isPreorder === 'function' && isPreorder(p);
+                    return '<div class="strip-card" onclick="openProductModal(' + pi + ', \'_featured\')" style="cursor:pointer"><div class="strip-card-img">' + (p.image ? '<img src="' + p.image + '" alt="' + escHtml(p.name) + '">' : '<div class="strip-card-placeholder"><span>No Image</span></div>') + '</div><div class="strip-card-info"><span class="strip-card-name">' + escHtml(p.name) + '</span><div class="strip-card-meta"><span class="strip-card-price">' + (p.variants?.length ? 'From ' : '') + '&pound;' + p.price.toFixed(2) + '</span>' + (pre ? '<span class="strip-card-tag">Pre-order</span>' : '') + '</div></div></div>';
                 }).join('');
-            } else {
-                document.getElementById('section-featured').hidden = true;
+                if (typeof enhanceStoreImages === 'function') enhanceStoreImages(featuredStrip);
             }
 
             function attachCards(grid, key) {
@@ -278,23 +340,29 @@
                     card.style.cursor = 'pointer';
                     card.addEventListener('click', function() { openProductModal(i, key); });
                 });
+                if (typeof enhanceStoreImages === 'function') enhanceStoreImages(grid);
             }
 
             var fpvgate = await fpvgateResp.json();
+            // Lead with featured hardware (e.g. C5MK AIO, Novacore AIO) then other hardware
+            fpvgate.sort(function(a, b) {
+                if (!!b.featured !== !!a.featured) return b.featured ? 1 : -1;
+                return (b.id === 'FPVGate-C5MK-AIO-0-7' ? 1 : 0) - (a.id === 'FPVGate-C5MK-AIO-0-7' ? 1 : 0);
+            });
             var fgrid = document.getElementById('fpvgate-grid');
             if (fpvgate.length) {
                 window._fpvgate = fpvgate;
-                fgrid.innerHTML = fpvgate.slice(0, 4).map(function(p, pi) { return renderProductCard(p, pi); }).join('');
+                fgrid.innerHTML = fpvgate.slice(0, 6).map(function(p, pi) { return renderProductCard(p, pi, '_fpvgate'); }).join('');
                 attachCards(fgrid, '_fpvgate');
             } else {
                 fgrid.innerHTML = '<div class="loading-products" style="text-align:center;padding:40px;color:var(--text-secondary);">No products yet.</div>';
             }
 
-            var components = await componentsResp.json();
+            var components = (await componentsResp.json()).concat(await miscResp.json());
             var cgrid = document.getElementById('components-grid');
             if (components.length) {
                 window._components = components;
-                cgrid.innerHTML = components.slice(0, 4).map(function(p, pi) { return renderProductCard(p, pi); }).join('');
+                cgrid.innerHTML = components.slice(0, 8).map(function(p, pi) { return renderProductCard(p, pi, '_components', { compact: true }); }).join('');
                 attachCards(cgrid, '_components');
             } else {
                 cgrid.innerHTML = '<div class="loading-products" style="text-align:center;padding:40px;color:var(--text-secondary);">No products yet.</div>';

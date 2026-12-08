@@ -33,7 +33,7 @@
     document.documentElement.setAttribute('data-theme','dark');}
     document.documentElement.classList.add('js');})();
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261117-full">
+    <link rel="stylesheet" href="styles.css?v=20261208-store6">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -80,7 +80,7 @@
             </a>
             <div class="nav-links">
                 <a href="index.html">Home</a>
-                <a href="shop.html">Shop</a>
+                <a href="shop.html" aria-current="page">Shop</a>
                 <a href="docs.html">Documentation</a>
                 <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
                 <a href="c5.html">C5 Radio</a>
@@ -98,24 +98,26 @@
         </div>
     </nav>
 
-    <div class="store-search-bar">
-        <div class="container">
-            <div class="search-input-wrapper">
-                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
-                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                </svg>
-                <input type="text" id="store-search" class="search-input" placeholder="Search all products..." autocomplete="off">
-            </div>
-        </div>
-    </div>
-
     <section class="store-hero">
         <div class="container">
-            <h1>Components</h1>
-            <p class="subtitle">Individual parts for building and customizing your setup</p>
-            <div class="breadcrumbs">
-                <a href="shop.html">Shop</a> / <span>Components</span>
+            <div class="store-header-top">
+                <div class="store-header-copy">
+                    <h1>Components</h1>
+                    <p class="subtitle">Microcontroller boards and modules for self-built timers.</p>
+                </div>
+                <div class="search-input-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="store-search" class="search-input" placeholder="Search all products..." autocomplete="off" aria-label="Search all products">
+                </div>
             </div>
+            <nav class="store-category-nav" aria-label="Shop categories">
+                <a href="shop.html" class="store-category-tab">All Products</a>
+                <a href="shop-fpvgate.html" class="store-category-tab">FPVGate Hardware</a>
+                <a href="shop-components.html" class="store-category-tab" aria-current="page">Components</a>
+                <a href="shop-misc.html" class="store-category-tab">Tools &amp; Accessories</a>
+            </nav>
         </div>
     </section>
 
@@ -132,7 +134,9 @@
 
     <section class="recently-viewed-section" style="display:none">
         <div class="container">
-            <h2 class="section-label">Recently Viewed</h2>
+            <div class="section-header">
+                <h2 class="section-label">Recently Viewed</h2>
+            </div>
             <div class="horizontal-strip" id="recently-viewed"></div>
         </div>
     </section>
@@ -141,16 +145,25 @@
         <div class="container">
             <div class="store-info-grid">
                 <div class="store-info-card">
-                    <h3>Shipping</h3>
-                    <p>UK shipping available. Orders ship within 3-5 business days. Tracking provided via email once shipped.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <h3>Dispatch &amp; Tracking</h3>
+                    <p>In-stock orders normally dispatch within 3&ndash;5 business days, with tracking emailed once shipped. <a href="shipping.html">Shipping policy</a>.</p>
                 </div>
                 <div class="store-info-card">
-                    <h3>Open Source</h3>
-                    <p>FPVGate firmware is free and open source. Hardware schematics available on <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank">GitHub</a>.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <h3>Open-Source Firmware</h3>
+                    <p>FPVGate firmware is free and open source. Update any timer over USB-C with the <a href="flasher.html">Web Flasher</a> or browse <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>.</p>
                 </div>
                 <div class="store-info-card">
-                    <h3>Support</h3>
-                    <p>Need help? Check the <a href="docs.html">documentation</a> or open an <a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank">issue on GitHub</a>.</p>
+                    <div class="store-info-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <h3>Need Order Help?</h3>
+                    <p>Check the <a href="docs.html">documentation</a> for setup guides, or open an <a href="support.html">order support ticket</a>.</p>
                 </div>
             </div>
         </div>
@@ -194,16 +207,45 @@
     </div>
 </footer>
 
-    <div class="product-modal-overlay" id="product-modal" onclick="if(event.target===this)closeProductModal()">
+    <!-- Dedicated Full-Page Product View -->
+    <div class="product-modal-overlay" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
         <div class="product-modal">
-            <button class="product-modal-close" onclick="closeProductModal()">&times;</button>
-            <div class="product-modal-image" id="modal-image"></div>
-            <div class="product-modal-body">
-                <h2 id="modal-name"></h2>
-                <div class="modal-price" id="modal-price"></div>
-                <div class="modal-description" id="modal-description"></div>
-                <div class="modal-stock" id="modal-stock"></div>
-                <div class="modal-actions" id="modal-actions"></div>
+            <div class="product-modal-scroll">
+                <div class="container pdp-container">
+                    <div class="product-modal-bar">
+                        <button class="pdp-back-btn" type="button" onclick="closeProductModal()">&larr; Back to Shop</button>
+                        <span class="product-modal-category" id="modal-category">FPVGate Shop</span>
+                    </div>
+                    <div class="product-modal-hero">
+                        <div class="product-modal-gallery">
+                            <div class="product-modal-image" id="modal-image"></div>
+                            <div class="modal-thumbs" id="modal-thumbs" hidden></div>
+                        </div>
+                        <div class="product-modal-summary">
+                            <p class="eyebrow pdp-eyebrow" id="modal-eyebrow"></p>
+                            <h2 id="modal-name"></h2>
+                            <div class="modal-price" id="modal-price"></div>
+                            <p class="modal-lead" id="modal-lead"></p>
+                            <div class="modal-stock" id="modal-stock"></div>
+                            <div class="modal-actions" id="modal-actions"></div>
+                            <div class="pdp-chips" id="modal-chips" hidden></div>
+                        </div>
+                    </div>
+                    <div class="pdp-tabs" id="modal-tabs" role="tablist" hidden></div>
+                    <div class="product-modal-details-section" id="modal-details-section" hidden>
+                        <div class="pdp-detail-grid">
+                            <div class="modal-description" id="modal-description"></div>
+                            <aside class="pdp-aside" id="modal-aside" hidden></aside>
+                        </div>
+                    </div>
+                    <section class="pdp-related" id="modal-related-section" hidden>
+                        <div class="section-header">
+                            <h3 class="section-label">More in the Shop</h3>
+                            <span class="section-count" id="modal-related-count"></span>
+                        </div>
+                        <div class="product-grid product-grid-compact" id="modal-related"></div>
+                    </section>
+                </div>
             </div>
         </div>
     </div>
@@ -229,7 +271,7 @@
         </div>
     </div>
 
-    <script src="store-shared.js?v=20261116a"></script>
+    <script src="store-shared.js?v=20261208-store6"></script>
     <script>
     (async function() {
         const grid = document.getElementById('product-grid');
@@ -241,8 +283,9 @@
                 return;
             }
             window._products = products;
-            grid.innerHTML = products.map((p, pi) => renderProductCard(p, pi)).join('');
+            grid.innerHTML = products.map((p, pi) => renderProductCard(p, pi, '_products')).join('');
             grid.querySelectorAll('.product-card').forEach((card, i) => { card.addEventListener('click', () => openProductModal(i, '_products')); });
+            if (typeof enhanceStoreImages === 'function') enhanceStoreImages(grid);
         } catch (e) {
             grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--error-color);">Failed to load products. Please refresh.</div>';
         }
