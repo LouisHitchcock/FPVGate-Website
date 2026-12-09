@@ -137,7 +137,9 @@ async function shippoRequest(token, endpoint, method = 'GET', body = null) {
 
     if (!response.ok) {
         const error = await response.text();
-        throw new Error(`Shippo API error (${response.status}): ${error}`);
+        throw Object.assign(new Error(`Shippo API error (${response.status}): ${error}`), {
+            httpStatus: response.status
+        });
     }
 
     return response.json();
@@ -248,7 +250,9 @@ export async function purchaseLabel(token, rateObjectId, requestedLabelFileType 
     });
 
     if (transaction.status !== 'SUCCESS') {
-        throw new Error(`Label purchase failed: ${JSON.stringify(transaction.messages)}`);
+        throw Object.assign(new Error(`Label purchase failed: ${JSON.stringify(transaction.messages)}`), {
+            transactionStatus: transaction.status
+        });
     }
 
     return {

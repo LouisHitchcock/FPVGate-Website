@@ -257,7 +257,7 @@ async function handleStoreRequest(request, env) {
 
                 const orderMatch = url.pathname.match(/^\/api\/orders\/(\d+)$/);
                 if (orderMatch && request.method === 'GET') {
-                    return await handleGetOrder(orderMatch[1], env, corsHeaders);
+                    return await handleGetOrder(orderMatch[1], env, corsHeaders, url.searchParams.has('shippingHistory'));
                 }
                 if (orderMatch && request.method === 'PUT') {
                     return await handleUpdateOrder(orderMatch[1], request, env, corsHeaders);
@@ -1408,10 +1408,19 @@ async function handleArchiveOrder(orderId, request, env, corsHeaders) {
     return jsonResponse({ success: true, archived: !!archived }, corsHeaders);
 }
 
-async function handleGetOrder(orderId, env, corsHeaders) {
+async function handleGetOrder(orderId, env, corsHeaders, includeShippingHistory) {
     const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
     if (!order) return jsonResponse({ error: 'Order not found' }, corsHeaders, 404);
-    return jsonResponse(parseOrderJson(order), corsHeaders);
+    const detail = parseOrderJson(order);
+    if (includeShippingHistory) {
+        const history = await env.DB.prepare(`
+            SELECT previous_tracking_number, previous_label_url, created_at, transaction_id IS NULL AS pending
+            FROM order_reshipments WHERE order_id = ? ORDER BY rowid DESC
+        `).bind(orderId).all();
+        detail.shipping_history = history.results.filter(shipment => !shipment.pending);
+        detail.reship_pending = history.results.some(shipment => shipment.pending);
+    }
+    return jsonResponse(detail, corsHeaders);
 }
 
 async function handleUpdateOrder(orderId, request, env, corsHeaders) {
@@ -1476,15 +1485,40 @@ function validParcelWeight(weight) {
     return Number.isSafeInteger(weight) && weight > 0 && weight <= 1000000;
 }
 
+function canReship(order) {
+    return ['label_created', 'shipped', 'completed'].includes(order.status)
+        && Boolean(order.tracking_number || order.label_url);
+}
+
+async function reshipVersion(order) {
+    const snapshot = JSON.stringify([
+        order.id, order.updated_at, order.shipping_address, order.items,
+        order.status, order.tracking_number, order.label_url
+    ]);
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snapshot));
+    return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const RESHIP_PENDING_MESSAGE = 'A reship label purchase is pending or needs verification. Check Shippo before buying another label.';
+
 async function handleGetOrderRates(orderId, request, env, corsHeaders) {
     const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
     if (!order) return jsonResponse({ error: 'Order not found' }, corsHeaders, 404);
 
+    const body = await request.json().catch(() => null);
+    const reship = body?.reship === true;
+    if (reship && !canReship(order)) {
+        return jsonResponse({ error: 'This order cannot be reshipped' }, corsHeaders, 409);
+    }
+    if (reship && await env.DB.prepare(
+        'SELECT 1 FROM order_reshipments WHERE order_id = ? AND transaction_id IS NULL'
+    ).bind(orderId).first()) {
+        return jsonResponse({ error: RESHIP_PENDING_MESSAGE }, corsHeaders, 409);
+    }
     const shippingAddress = JSON.parse(order.shipping_address);
     const orderItems = tryParseJson(order.items) || [];
     let parcel = null;
     if (order.order_type === 'distributor_stock') {
-        const body = await request.json().catch(() => null);
         const weight = body?.parcelWeight ?? order.parcel_weight_g;
         if (!validParcelWeight(weight)) {
             return jsonResponse({ error: 'Enter the packed parcel weight in whole grams' }, corsHeaders, 400);
@@ -1495,10 +1529,10 @@ async function handleGetOrderRates(orderId, request, env, corsHeaders) {
     try {
         const shipment = await getShippingRates(env.SHIPPO_API_TOKEN, shippingAddress, parcel, orderItems, env.EORI_NUMBER || '');
 
-        if (parcel) {
+        if (!reship && parcel) {
             await env.DB.prepare("UPDATE orders SET shippo_shipment_id = ?, parcel_weight_g = ?, updated_at = datetime('now') WHERE id = ?")
                 .bind(shipment.object_id, parcel.weight, orderId).run();
-        } else {
+        } else if (!reship) {
             await env.DB.prepare(
                 'UPDATE orders SET shippo_shipment_id = ?, updated_at = datetime(\'now\') WHERE id = ?'
             ).bind(shipment.object_id, orderId).run();
@@ -1514,7 +1548,13 @@ async function handleGetOrderRates(orderId, request, env, corsHeaders) {
             durationTerms: rate.duration_terms || ''
         }));
 
-        return jsonResponse({ rates, shipmentId: shipment.object_id }, corsHeaders);
+        return jsonResponse({
+            rates, shipmentId: shipment.object_id,
+            ...(reship ? {
+                reshipVersion: await reshipVersion(order),
+                parcelWeight: parcel?.weight
+            } : {})
+        }, corsHeaders);
     } catch (error) {
         return jsonResponse({ error: `Failed to get rates: ${error.message}` }, corsHeaders, 500);
     }
@@ -1524,26 +1564,73 @@ async function handleCreateLabel(orderId, request, env, corsHeaders) {
     const order = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
     if (!order) return jsonResponse({ error: 'Order not found' }, corsHeaders, 404);
 
-    if (order.label_url) {
+    const body = await request.json();
+    const reship = body?.reship === true;
+    if (order.label_url && !reship) {
         return jsonResponse({ error: 'Label already created', labelUrl: order.label_url, trackingNumber: order.tracking_number }, corsHeaders, 400);
     }
 
-    const body = await request.json();
-    if (!body.rateId) return jsonResponse({ error: 'rateId is required' }, corsHeaders, 400);
+    if (!body?.rateId) return jsonResponse({ error: 'rateId is required' }, corsHeaders, 400);
 
+    if (reship) {
+        if (typeof body.shipmentId !== 'string' || !body.shipmentId
+            || (order.order_type === 'distributor_stock' && !validParcelWeight(body.parcelWeight))) {
+            return jsonResponse({ error: 'Get fresh reship rates before purchasing a label' }, corsHeaders, 400);
+        }
+        if (!canReship(order) || body.reshipVersion !== await reshipVersion(order)) {
+            return jsonResponse({ error: 'The order changed. Reload it and get fresh reship rates.' }, corsHeaders, 409);
+        }
+        const claim = await env.DB.prepare(`
+            INSERT OR IGNORE INTO order_reshipments
+                (rate_id, order_id, previous_tracking_number, previous_label_url, previous_transaction_id)
+            SELECT ?, id, tracking_number, label_url, shippo_transaction_id FROM orders
+            WHERE id = ? AND updated_at IS ? AND shipping_address = ? AND items = ?
+                AND status = ? AND tracking_number IS ? AND label_url IS ?
+        `).bind(body.rateId, orderId, order.updated_at, order.shipping_address, order.items,
+            order.status, order.tracking_number, order.label_url).run();
+        if (!claim.meta.changes) {
+            return jsonResponse({ error: 'The order or quote already changed, or a reship label purchase is pending. Reload the order.' }, corsHeaders, 409);
+        }
+    }
+
+    let label;
     try {
         const labelFileType = resolveShippoLabelFileType(env, body.labelFileType);
-        const label = await purchaseLabel(env.SHIPPO_API_TOKEN, body.rateId, labelFileType);
+        label = await purchaseLabel(env.SHIPPO_API_TOKEN, body.rateId, labelFileType);
+    } catch (error) {
+        if (reship) {
+            if (error.transactionStatus !== 'ERROR' && ![400, 401, 403, 404, 422].includes(error.httpStatus)) {
+                return jsonResponse({ error: RESHIP_PENDING_MESSAGE }, corsHeaders, 502);
+            }
+            await env.DB.prepare('DELETE FROM order_reshipments WHERE rate_id = ? AND order_id = ?')
+                .bind(body.rateId, orderId).run();
+        }
+        return jsonResponse({ error: `Label creation failed: ${error.message}` }, corsHeaders, 500);
+    }
 
-        await env.DB.prepare(`
+    try {
+        const update = env.DB.prepare(`
             UPDATE orders SET tracking_number = ?, shippo_transaction_id = ?, label_url = ?,
-                status = 'label_created', updated_at = datetime('now') WHERE id = ?
-        `).bind(label.trackingNumber, label.transactionId, label.labelUrl, orderId).run();
+                ${reship ? 'shippo_shipment_id = ?, parcel_weight_g = COALESCE(?, parcel_weight_g),' : ''}
+                status = CASE WHEN status IN ('cancelled', 'refunded') THEN status ELSE 'label_created' END,
+                updated_at = datetime('now') WHERE id = ?
+        `).bind(label.trackingNumber, label.transactionId, label.labelUrl,
+            ...(reship ? [body.shipmentId, order.order_type === 'distributor_stock' ? body.parcelWeight : null] : []),
+            orderId);
+        if (reship) {
+            await env.DB.batch([
+                update,
+                env.DB.prepare('UPDATE order_reshipments SET transaction_id = ? WHERE rate_id = ? AND order_id = ?')
+                    .bind(label.transactionId, body.rateId, orderId)
+            ]);
+        } else {
+            await update.run();
+        }
 
         // Send tracking number email
         try {
             const updatedOrder = await env.DB.prepare('SELECT * FROM orders WHERE id = ?').bind(orderId).first();
-            if (updatedOrder && updatedOrder.customer_email) {
+            if (updatedOrder?.customer_email && !['cancelled', 'refunded'].includes(updatedOrder.status)) {
                 const emailData = normalizeOrder(updatedOrder);
                 emailData.trackingUrl = label.trackingUrlProvider || '';
                 const email = trackingNumberEmail(emailData);
@@ -1555,6 +1642,7 @@ async function handleCreateLabel(orderId, request, env, corsHeaders) {
 
         return jsonResponse({ success: true, trackingNumber: label.trackingNumber, labelUrl: label.labelUrl, labelFileType: label.labelFileType, transactionId: label.transactionId }, corsHeaders);
     } catch (error) {
+        if (reship) return jsonResponse({ error: RESHIP_PENDING_MESSAGE }, corsHeaders, 502);
         return jsonResponse({ error: `Label creation failed: ${error.message}` }, corsHeaders, 500);
     }
 }
@@ -1692,7 +1780,11 @@ async function handleShippoWebhook(request, env, corsHeaders) {
     // Find the order or return by tracking number
     const order = await env.DB.prepare('SELECT id, status FROM orders WHERE tracking_number = ?').bind(trackingNumber).first();
     const ret = await env.DB.prepare('SELECT id, order_id, status FROM returns WHERE tracking_number = ?').bind(trackingNumber).first();
-    const orderId = order ? order.id : (ret ? ret.order_id : null);
+    const previous = !order && !ret ? await env.DB.prepare(`
+        SELECT order_id FROM order_reshipments
+        WHERE previous_tracking_number = ? AND transaction_id IS NOT NULL ORDER BY rowid DESC LIMIT 1
+    `).bind(trackingNumber).first() : null;
+    const orderId = order?.id ?? ret?.order_id ?? previous?.order_id ?? null;
 
     // Clear existing events for this tracking number and re-insert full history
     await env.DB.prepare('DELETE FROM tracking_events WHERE tracking_number = ?').bind(trackingNumber).run();
@@ -1721,7 +1813,8 @@ async function handleShippoWebhook(request, env, corsHeaders) {
 
     // Auto-complete order when delivered
     if (order && data.tracking_status?.status === 'DELIVERED' && order.status === 'shipped') {
-        await env.DB.prepare("UPDATE orders SET status = 'completed', updated_at = datetime('now') WHERE id = ?").bind(orderId).run();
+        await env.DB.prepare("UPDATE orders SET status = 'completed', updated_at = datetime('now') WHERE id = ? AND tracking_number = ? AND status = 'shipped'")
+            .bind(orderId, trackingNumber).run();
         console.log(`Order ${orderId} auto-completed (tracking DELIVERED)`);
     }
 

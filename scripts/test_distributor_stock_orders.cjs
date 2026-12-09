@@ -14,6 +14,7 @@ test('distributor orders count wholesale sales and use packed weight for private
     db.exec(fs.readFileSync('store/migrations/0001_email_log.sql', 'utf8'));
     db.exec(fs.readFileSync('store/migrations/0011_date_order_numbers.sql', 'utf8'));
     db.exec(fs.readFileSync('store/migrations/0013_distributor_stock_orders.sql', 'utf8'));
+    db.exec(fs.readFileSync('store/migrations/0015_order_reshipments.sql', 'utf8'));
     db.exec("INSERT INTO inventory (product_id, product_name, price, weight, stock_quantity, unit_cost) VALUES ('c5mk', 'C5MK AIO', 37.99, 100, 20, 14)");
     const documents = new Map();
     const env = {
@@ -78,6 +79,12 @@ test('distributor orders count wholesale sales and use packed weight for private
     assert.equal(download.headers.get('Cache-Control'), 'private, no-store');
     assert.equal(await download.text(), '%PDF-test');
 
+    let reshipping = false;
+    let purchaseCount = 0;
+    let releasePurchase;
+    let signalPurchase;
+    const purchaseStarted = new Promise(resolve => { signalPurchase = resolve; });
+    const purchaseCanFinish = new Promise(resolve => { releasePurchase = resolve; });
     t.mock.method(globalThis, 'fetch', async (url, options) => {
         const body = JSON.parse(options.body);
         if (url === 'https://api.resend.com/emails') return Response.json({ id: 'tracking-email' });
@@ -89,11 +96,19 @@ test('distributor orders count wholesale sales and use packed weight for private
         if (url.includes('/shipments')) {
             assert.equal(body.parcels[0].weight, 1800);
             assert.equal(body.address_to.company, 'Example Distributor');
-            return Response.json({ object_id: 'shipment', rates: [{ object_id: 'rate' }] });
+            return Response.json({ object_id: reshipping ? 'reship-shipment' : 'shipment',
+                rates: [{ object_id: reshipping ? 'reship-rate' : 'rate' }] });
         }
         assert.match(url, /\/transactions/);
-        assert.equal(body.rate, 'rate');
+        assert.equal(body.rate, reshipping ? 'reship-rate' : 'rate');
         assert.equal(body.label_file_type, 'PDF_4x6');
+        if (reshipping) {
+            purchaseCount++;
+            signalPurchase();
+            await purchaseCanFinish;
+            return Response.json({ status: 'SUCCESS', object_id: 'reship-transaction',
+                tracking_number: 'TEST-RESHIP', label_url: 'https://shipping.test/reship-label' });
+        }
         return Response.json({ status: 'SUCCESS', object_id: 'transaction', tracking_number: 'TEST', label_url: 'https://shipping.test/label' });
     });
     const rates = await (await call(orderPath + '/rates', 'POST', { parcelWeight: 1800 })).json();
@@ -102,6 +117,42 @@ test('distributor orders count wholesale sales and use packed weight for private
     const order = await (await call(orderPath)).json();
     assert.equal(order.parcel_weight_g, 1800);
     assert.equal(order.tracking_number, 'TEST');
+    const stockBeforeReship = db.prepare('SELECT stock_quantity FROM inventory').get().stock_quantity;
+
+    reshipping = true;
+    assert.equal((await call(orderPath + '/label', 'POST', { rateId: 'reship-rate' })).status, 400);
+    const quote = await (await call(orderPath + '/rates', 'POST', { reship: true })).json();
+    const purchase = {
+        reship: true, rateId: quote.rates[0].objectId, reshipVersion: quote.reshipVersion,
+        shipmentId: quote.shipmentId, parcelWeight: quote.parcelWeight
+    };
+    assert.equal((await call(orderPath + '/label', 'POST', { ...purchase, reshipVersion: 'stale' })).status, 409);
+    const pendingPurchase = call(orderPath + '/label', 'POST', purchase);
+    await purchaseStarted;
+    try {
+        assert.equal((await call(orderPath + '/label', 'POST', purchase)).status, 409);
+        const pending = await (await call(orderPath + '?shippingHistory=1')).json();
+        assert.equal(pending.reship_pending, true);
+        assert.equal(pending.tracking_number, 'TEST');
+    } finally {
+        releasePurchase();
+    }
+    assert.equal((await pendingPurchase).status, 200);
+    assert.equal((await call(orderPath + '/label', 'POST', purchase)).status, 409);
+    assert.equal(purchaseCount, 1);
+    const reshipped = await (await call(orderPath + '?shippingHistory=1')).json();
+    assert.equal(reshipped.status, 'label_created');
+    assert.equal(reshipped.tracking_number, 'TEST-RESHIP');
+    assert.equal(reshipped.label_url, 'https://shipping.test/reship-label');
+    assert.equal(reshipped.shippo_shipment_id, 'reship-shipment');
+    assert.equal(reshipped.shipping_history[0].previous_tracking_number, 'TEST');
+    assert.equal(reshipped.shipping_history[0].previous_label_url, 'https://shipping.test/label');
+    assert.equal(reshipped.reship_pending, false);
+    assert.equal(reshipped.total, order.total);
+    assert.equal(reshipped.invoice_number, order.invoice_number);
+    assert.equal(db.prepare('SELECT stock_quantity FROM inventory').get().stock_quantity, stockBeforeReship);
+
     assert.equal((await call(orderPath + '/cancel', 'POST')).status, 200);
+    assert.equal((await call(orderPath + '/rates', 'POST', { reship: true })).status, 409);
     assert.equal(db.prepare('SELECT stock_quantity FROM inventory').get().stock_quantity, 20);
 });

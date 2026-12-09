@@ -127,7 +127,7 @@ let distributorOrderRequestId = null;
 async function addLabel(id){if(exampleReadOnly())return;const l=prompt('Enter label name (e.g. urgent, priority, vip, gift, wholesale, preorder, international, issue):');if(!l)return;const labels=[...currentDetailOrderLabels,l.trim().toLowerCase()];const unique=[...new Set(labels)];try{await storeApi(`/api/orders/${id}/labels`,'PUT',{labels:unique});openDetail(id);loadOrders()}catch(e){alert('Failed: '+e.message)}}
 async function removeLabel(id,label){if(exampleReadOnly())return;const labels=currentDetailOrderLabels.filter(l=>l!==label);try{await storeApi(`/api/orders/${id}/labels`,'PUT',{labels});openDetail(id);loadOrders()}catch(e){alert('Failed: '+e.message)}}
 async function archiveOrder(id,archive){if(exampleReadOnly())return;if(archive&&!confirm('Archive this order? It will be hidden from the main list.'))return;try{await storeApi(`/api/orders/${id}/archive`,'POST',{archived:archive});closeDetail();loadOrders()}catch(e){alert('Failed: '+e.message)}}
-async function openDetail(id){const p=document.getElementById('detail-panel'),ov=document.getElementById('detail-overlay'),c=document.getElementById('detail-content');p.style.removeProperty('background-color');p.classList.add('open');ov.classList.add('open');document.body.classList.add('no-scroll');c.innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';try{const o=await storeApi(`/api/orders/${id}`);const cm=await storeApi(`/api/orders/${id}/comments`);const rf=await storeApi(`/api/orders/${id}/refunds`);const tk=await storeApi(`/api/orders/${id}/tracking`);const rt=await storeApi(`/api/orders/${id}/return`);document.getElementById('detail-title').textContent=`Order #${o.invoice_number||o.id}`;c.innerHTML=renderDetail(o,cm.comments||[],rf.refunds||[],tk.events||[],rt.return||null);if(o.order_type==='distributor_stock')loadDistributorDocuments(o.id)}catch(e){c.innerHTML=`<div class="error-text">Failed: ${e.message}</div>`}}
+async function openDetail(id){const p=document.getElementById('detail-panel'),ov=document.getElementById('detail-overlay'),c=document.getElementById('detail-content');p.style.removeProperty('background-color');p.classList.add('open');ov.classList.add('open');document.body.classList.add('no-scroll');c.innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';try{const o=await storeApi(`/api/orders/${id}?shippingHistory=1`);if(o.error)throw new Error(o.error);const cm=await storeApi(`/api/orders/${id}/comments`);const rf=await storeApi(`/api/orders/${id}/refunds`);const tk=await storeApi(`/api/orders/${id}/tracking`);const rt=await storeApi(`/api/orders/${id}/return`);document.getElementById('detail-title').textContent=`Order #${o.invoice_number||o.id}`;c.innerHTML=renderDetail(o,cm.comments||[],rf.refunds||[],tk.events||[],rt.return||null);if(o.order_type==='distributor_stock')loadDistributorDocuments(o.id)}catch(e){c.innerHTML=`<div class="error-text">Failed: ${e.message}</div>`}}
 function closeDetail(){document.getElementById('detail-panel').classList.remove('open');document.getElementById('detail-overlay').classList.remove('open');document.body.classList.remove('no-scroll')}
 function renderDetail(o,comments,refunds,trackingEvents,returnData){const a=o.shipping_address||{},items=Array.isArray(o.items)?o.items:[],dt=new Date(o.created_at).toLocaleString('en-GB'),tr=refunds.reduce((s,r)=>s+r.amount,0);
 currentDetailOrderLabels=o.labels||[];currentDetailOrderId=o.id;
@@ -135,7 +135,14 @@ let h=`<div class="detail-section"><h3>Order Info</h3><div class="detail-row"><s
 h+=`<div class=\"detail-section\"><h3>Shipping Address</h3><div style=\"font-size:14px;line-height:1.6\">${escHtml(a.name||o.customer_name)}<br>${a.company?escHtml(a.company)+'<br>':''}${escHtml(a.address1||'')}<br>${a.address2?escHtml(a.address2)+'<br>':''}${escHtml(a.city||'')}${a.province?', '+escHtml(a.province):''}<br>${escHtml(a.postalCode||'')}<br>${escHtml(a.country||'')}${a.phone?'<br>'+escHtml(a.phone):''}</div><div style=\"margin-top:10px\"><button class=\"btn btn-sm btn-secondary\" onclick=\"editOrderInfo(${o.id})\">Edit Order Info</button></div></div>`;
 h+=`<div class="detail-section"><h3>Items</h3>${items.map(i=>`<div class="item-row"><span>${escHtml(i.name)} x${i.quantity}${i.preorderQuantity?` <span class="order-label" style="background:${labelColor('preorder')}">Pre-order x${i.preorderQuantity}, ships ${formatShipDate(i.preorderShipDate)}</span>`:''}</span><span>&pound;${parseFloat(i.totalPrice||i.price*i.quantity).toFixed(2)}</span></div>`).join('')}${(o.discount_code||Number(o.discount_amount)>0)?`<div class="item-row" style="color:#2f855a;border-top:1px solid #e2e8f0;margin-top:8px;padding-top:8px"><span>Discount${o.discount_code?` (${escHtml(o.discount_code)})`:""}</span><span>-&pound;${parseFloat(o.discount_amount||0).toFixed(2)}</span></div>`:""}<div class="item-row" style="border-top:1px solid #e2e8f0;margin-top:8px;padding-top:8px"><span>Shipping</span><span>&pound;${parseFloat(o.shipping_fees||0).toFixed(2)}</span></div><div class="item-row" style="font-weight:700;font-size:16px"><span>Total</span><span>&pound;${parseFloat(o.total).toFixed(2)}</span></div>${tr>0?`<div class="item-row" style="color:#e53e3e"><span>Total Refunded</span><span>-&pound;${tr.toFixed(2)}</span></div>`:''}</div>`;
 if(o.order_type==='distributor_stock')h+=renderDistributorOrderDetails(o);
-if(o.label_url||o.tracking_number){h+=`<div class="detail-section"><h3>Shipping Label</h3><div class="detail-row"><span class="label">Tracking</span><span class="value">${escHtml(o.tracking_number||'N/A')} <button class="btn btn-sm btn-secondary" onclick="setManualTracking(${o.id})" style="padding:2px 8px;font-size:11px;margin-left:8px">Edit</button></span></div>`;if(o.label_url)h+=`<div style="margin-top:8px"><a href="${escHtml(o.label_url)}" target="_blank" rel="noopener noreferrer" class="label-link">View / Print Label</a></div>`;h+=`</div>`}
+if(o.label_url||o.tracking_number){
+    h+=`<div class="detail-section"><h3>Shipping Label</h3>
+        <div class="detail-row"><span class="label">Tracking</span><span class="value">${escHtml(o.tracking_number||'N/A')}
+        <button class="btn btn-sm btn-secondary" onclick="setManualTracking(${o.id})" style="padding:2px 8px;font-size:11px;margin-left:8px">Edit</button></span></div>
+        ${o.label_url ? `<div style="margin-top:8px"><a href="${escHtml(o.label_url)}" target="_blank" rel="noopener noreferrer" class="label-link">View / Print Label</a></div>` : ''}
+    </div>`;
+}
+h+=renderReshipDetails(o);
 if(trackingEvents&&trackingEvents.length>0){h+=`<div class="detail-section"><h3>Tracking Timeline</h3><div class="tracking-timeline">`;trackingEvents.forEach((evt,i)=>{const isLast=i===trackingEvents.length-1;const statusCls={'DELIVERED':'tracking-delivered','TRANSIT':'tracking-transit','PRE_TRANSIT':'tracking-pre','RETURNED':'tracking-returned','FAILURE':'tracking-failure'}[evt.status]||'tracking-unknown';const loc=[evt.location_city,evt.location_state,evt.location_country].filter(Boolean).join(', ');const evtDate=evt.status_date?new Date(evt.status_date).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';h+=`<div class="tracking-event${isLast?' tracking-latest':''}"><div class="tracking-dot ${statusCls}"></div><div class="tracking-line"></div><div class="tracking-info"><div class="tracking-status-row"><span class="tracking-badge ${statusCls}">${escHtml(evt.status)}</span><span class="tracking-date">${evtDate}</span></div><div class="tracking-details">${escHtml(evt.status_details||evt.substatus_text||'')}</div>${loc?`<div class="tracking-location">${escHtml(loc)}</div>`:''}</div></div>`});h+=`</div></div>`}
 if(refunds.length>0){h+=`<div class="detail-section"><h3>Refund History</h3>`;refunds.forEach(r=>{const rd=new Date(r.created_at).toLocaleString('en-GB');h+=`<div class="detail-row"><span class="label">&pound;${r.amount.toFixed(2)}${r.comment?' - '+escHtml(r.comment):''}</span><span class="value" style="font-size:12px;color:#a0aec0">${rd}</span></div>`});h+=`</div>`}
 h+=`<div class="detail-section"><h3>Comments</h3><div class="comment-list" id="cl-${o.id}">`;if(comments.length===0)h+='<div style="color:#a0aec0;font-size:13px">No comments yet</div>';comments.forEach(c=>{const cd=new Date(c.created_at).toLocaleString('en-GB');h+=`<div class="comment-item">${escHtml(c.comment)}<div class="comment-date">${cd}</div></div>`});h+=`</div><div class="comment-input-row"><input type="text" id="ci-${o.id}" placeholder="Add a comment..." onkeypress="if(event.key==='Enter')addComment(${o.id})"><button class="btn btn-sm btn-primary" onclick="addComment(${o.id})">Post</button></div></div>`;
@@ -150,13 +157,17 @@ async function addComment(id){if(exampleReadOnly())return;const i=document.getEl
 function toggleRefund(id){document.getElementById(`rf-${id}`).classList.toggle('open')}
 async function submitRefund(id){if(exampleReadOnly())return;const amt=parseFloat(document.getElementById(`ra-${id}`).value);const cmt=document.getElementById(`rr-${id}`).value.trim();const err=document.getElementById(`re-${id}`);err.textContent='';if(!amt||amt<=0){err.textContent='Enter a valid amount';return}try{const r=await storeApi(`/api/orders/${id}/refund`,'POST',{amount:amt,comment:cmt});if(r.error){err.textContent=r.error;return}openDetail(id);loadOrders()}catch(e){err.textContent='Failed: '+e.message}}
 async function confirmCancel(id,distributor=false){if(exampleReadOnly())return;if(!confirm(distributor?'Cancel this distributor order and remove it from sales analytics?':'Are you sure you want to cancel this order? This will issue a full refund and restore inventory.'))return;try{const r=await storeApi(`/api/orders/${id}/cancel`,'POST');if(r.error){alert(r.error);return}closeDetail();loadOrders()}catch(e){alert('Failed: '+e.message)}}
-async function fetchRates(id, button) {
+async function fetchRates(id, button, reship = false) {
     if(exampleReadOnly())return;
     const container = document.getElementById('rates-container');
     const weightInput = document.getElementById(`distributor-label-weight-${id}`);
     if(weightInput && !weightInput.reportValidity())return;
-    const options = weightInput ? {parcelWeight:weightInput.valueAsNumber} : null;
+    const options = reship || weightInput ? {
+        ...(reship ? {reship: true} : {}),
+        ...(weightInput ? {parcelWeight: weightInput.valueAsNumber} : {})
+    } : null;
     container.innerHTML='<div class="loading"><div class="spinner"></div>Fetching rates...</div>';
+    if(reship)container.scrollIntoView({block:'nearest'});
     if(button)button.disabled=true;
     if(weightInput)weightInput.disabled=true;
     try{
@@ -166,15 +177,22 @@ async function fetchRates(id, button) {
             container.textContent='No rates available.';
             return;
         }
-        container.innerHTML='<div class="detail-section" style="margin-top:20px"><h3>Select Shipping Service</h3></div>';
+        container.innerHTML=`<div class="detail-section" style="margin-top:20px"><h3>${reship?'Select Reship Service':'Select Shipping Service'}</h3></div>`;
         const services = container.firstElementChild;
         result.rates.forEach(rate=>{
-            const option = document.createElement('div');
+            const option = document.createElement(reship ? 'button' : 'div');
+            if(reship)option.type='button';
             option.className='rate-option';
             option.innerHTML=`<div><div class="rate-name">${escHtml(rate.provider)} - ${escHtml(rate.serviceName)}</div>
                 <div class="rate-days">${rate.estimatedDays ? rate.estimatedDays+' day(s)' : ''} ${escHtml(rate.durationTerms)}</div></div>
                 <div class="rate-price">${formatReturnRate(rate)}</div>`;
-            option.addEventListener('click',()=>purchaseLabel(id,rate.objectId));
+            option.addEventListener('click',()=>{
+                if(reship && !confirm(`Buy new postage for ${formatReturnRate(rate)} using FPVGate's Shippo account? The new tracking number will be emailed to the customer.`))return;
+                purchaseLabel(id,rate.objectId,reship ? {
+                    reship:true, reshipVersion:result.reshipVersion,
+                    shipmentId:result.shipmentId, parcelWeight:result.parcelWeight
+                } : {});
+            });
             services.append(option);
         });
     }catch(error){
@@ -184,7 +202,46 @@ async function fetchRates(id, button) {
         if(weightInput)weightInput.disabled=false;
     }
 }
-async function purchaseLabel(id,rateId){if(exampleReadOnly())return;const c=document.getElementById('rates-container');c.innerHTML='<div class=\"loading\"><div class=\"spinner\"></div>Purchasing label...</div>';try{const d=await storeApi(`/api/orders/${id}/label`,'POST',{rateId,labelFileType:'PDF_4x6'});if(d.error){c.innerHTML=`<div class=\"error-text\">${escHtml(d.error)}</div>`;return}c.innerHTML=`<div class=\"detail-section\" style=\"margin-top:20px\"><h3 class=\"success-text\">4x6 Label Created</h3><div class=\"detail-row\"><span class=\"label\">Tracking</span><span class=\"value\">${escHtml(d.trackingNumber)}</span></div><div style=\"margin-top:12px\"><a href=\"${escHtml(d.labelUrl)}\" target=\"_blank\" class=\"btn btn-primary\">View / Print 4x6 Label</a></div></div>`;loadOrders()}catch(e){c.innerHTML=`<div class=\"error-text\">Failed: ${e.message}</div>`}}
+
+function renderReshipDetails(order) {
+    const history = order.shipping_history || [];
+    const previous = history.length ? `<div class="detail-section"><h3>Previous Shipments</h3>
+        ${history.map(shipment => `<div class="detail-row">
+            <span class="label">${escHtml(shipment.previous_tracking_number || 'Tracking unavailable')}</span>
+            ${shipment.previous_label_url ? `<a class="label-link" href="${escHtml(shipment.previous_label_url)}" target="_blank" rel="noopener">View Previous Label</a>` : ''}
+        </div>`).join('')}</div>` : '';
+    if(order.reship_pending) {
+        return previous + '<p class="error-text">A reship label purchase is pending or needs verification. Check Shippo before buying another label.</p>';
+    }
+    if(!['label_created','shipped','completed'].includes(order.status) || !(order.label_url || order.tracking_number))return previous;
+    return previous + `<div class="action-bar">
+        <button class="btn btn-secondary" onclick="fetchRates(${order.id},this,true)">Reship Order</button>
+    </div>`;
+}
+async function purchaseLabel(id, rateId, reshipOptions = {}) {
+    if(exampleReadOnly())return;
+    const container = document.getElementById('rates-container');
+    container.innerHTML='<div class="loading"><div class="spinner"></div>Purchasing label...</div>';
+    try {
+        const label = await storeApi('/api/orders/'+id+'/label','POST',{
+            rateId, labelFileType:'PDF_4x6', ...reshipOptions
+        });
+        if(label.error)throw new Error(label.error);
+        if(reshipOptions.reship) {
+            if(container.isConnected)await openDetail(id);
+            loadOrders();
+            return;
+        }
+        container.innerHTML=`<div class="detail-section" style="margin-top:20px">
+            <h3 class="success-text">4x6 Label Created</h3>
+            <div class="detail-row"><span class="label">Tracking</span><span class="value">${escHtml(label.trackingNumber)}</span></div>
+            <div style="margin-top:12px"><a href="${escHtml(label.labelUrl)}" target="_blank" rel="noopener" class="btn btn-primary">View / Print 4x6 Label</a></div>
+        </div>`;
+        loadOrders();
+    } catch(error) {
+        container.textContent = error.message;
+    }
+}
 async function updateStatus(id,s){if(exampleReadOnly())return;try{await storeApi(`/api/orders/${id}/status`,'PUT',{status:s});closeDetail();loadOrders()}catch(e){alert('Failed: '+e.message)}}
 async function setManualTracking(id){if(exampleReadOnly())return;const tn=prompt('Enter tracking number:');if(!tn)return;const trimmed=tn.trim();if(!trimmed)return;try{await storeApi(`/api/orders/${id}/status`,'PUT',{status:'label_created',trackingNumber:trimmed});openDetail(id);loadOrders()}catch(e){alert('Failed: '+e.message)}}
 function openEditOrderModal(order){const a=order.shipping_address||{};document.getElementById('edit-order-id').value=order.id;document.getElementById('edit-order-customer-name').value=order.customer_name||a.name||'';document.getElementById('edit-order-customer-email').value=order.customer_email||a.email||'';document.getElementById('edit-order-phone').value=a.phone||order.phone||'';document.getElementById('edit-order-company').value=a.company||'';document.getElementById('edit-order-address1').value=a.address1||a.street1||'';document.getElementById('edit-order-address2').value=a.address2||a.street2||'';document.getElementById('edit-order-city').value=a.city||'';document.getElementById('edit-order-province').value=a.province||a.state||'';document.getElementById('edit-order-postal-code').value=a.postalCode||a.zip||'';document.getElementById('edit-order-country').value=(a.country||a.countryCode||'GB').toUpperCase();document.getElementById('edit-order-error').textContent='';const submitBtn=document.getElementById('edit-order-submit');submitBtn.disabled=false;submitBtn.textContent='Save Changes';document.getElementById('edit-order-modal').classList.add('open');window.setTimeout(()=>document.getElementById('edit-order-customer-name').focus(),0)}
@@ -370,7 +427,7 @@ function getReviewProductDimensions(product){if(!product)return null;const lengt
 function getReviewProductOptionsHtml(selectedProductId){if(!reviewOrderProducts.length)return'<option value="">No active products available</option>';let html='<option value="">Select product</option>';reviewOrderProducts.forEach((product)=>{const productId=String(product.product_id||'');const selected=productId===selectedProductId?' selected':'';const weight=Math.round(parseReviewProductWeight(product.weight));html+=`<option value="${escHtml(productId)}"${selected}>${escHtml(product.product_name||productId)} (${weight}g)</option>`});return html}
 function renderDistributorOrderDetails(order) {
     const id = order.id;
-    const canQuote = !order.label_url && !order.tracking_number && !['cancelled','refunded'].includes(order.status);
+    const canQuote = ['new','label_created','shipped','completed'].includes(order.status) && !order.reship_pending;
     return `<div class="detail-section">
         <h3>Distributor Stock Order</h3>
         ${canQuote ? `<label for="distributor-label-weight-${id}">Packed parcel weight (g)</label>
