@@ -92,25 +92,81 @@ export async function sendApiKeyEmail(env, { to, src, projectName, apiKey }, fet
   }
   const from = env.FROM_EMAIL || 'FPVGate <noreply@fpvgate.xyz>';
   const subject = `Your FPVGate Firmware API key (${src})`;
-  const html = `
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:24px;color:#1a202c">
-      <h2 style="margin-top:0;color:#1a202c">FPVGate Firmware API Key Approved</h2>
-      <p>Hi,</p>
-      <p>Your Firmware API key request for <strong>${escHtml(projectName)}</strong> has been approved.</p>
-      <div style="background:#f7fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:16px 0">
-        <div style="font-size:12px;color:#718096;text-transform:uppercase;letter-spacing:.05em">Tool ID (src)</div>
-        <div style="font-family:monospace;font-size:15px;font-weight:600;margin:4px 0 12px">${escHtml(src)}</div>
-        <div style="font-size:12px;color:#718096;text-transform:uppercase;letter-spacing:.05em">API Key</div>
-        <div style="font-family:monospace;font-size:14px;font-weight:600;word-break:break-all;margin-top:4px">${escHtml(apiKey)}</div>
-      </div>
-      <p>Pass your <code>src</code> and <code>key</code> when downloading firmware parts (or send <code>X-API-Key</code> header):</p>
-      <pre style="background:#1a202c;color:#edf2f7;padding:12px;border-radius:6px;overflow-x:auto;font-size:12px">GET https://api.fpvgate.xyz/firmware
-GET https://api.fpvgate.xyz/firmware/c5mk
-GET &lt;part.url&gt;?src=${escHtml(src)}&amp;key=${escHtml(apiKey)}</pre>
-      <p style="font-size:13px;color:#4a5568">Full documentation: <a href="${SITE}/firmware/API.md">${SITE}/firmware/API.md</a>. Please keep this key tied to your tool and cache downloaded binaries for offline field use.</p>
-      <p style="font-size:13px;color:#718096;margin-top:24px">&mdash; FPVGate</p>
-    </div>
-  `.trim();
+  const html = `<!DOCTYPE html>
+<html>
+<head></head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 14px; color: #2d3748; margin: 0; padding: 0; background-color: #f5f7fa;">
+    <center>
+        <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f5f7fa; padding: 20px 0;">
+            <tr>
+                <td align="center">
+                    <table width="600" cellpadding="0" cellspacing="0" style="background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <tr>
+                            <td style="background: #0b1120; padding: 30px 40px; text-align: center;">
+                                <h1 style="color: #00d4ff; margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 1px;">FPVGate</h1>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 30px 40px 10px;">
+                                <h2 style="margin: 0 0 10px; font-size: 20px; color: #1a202c;">Firmware API Key Approved</h2>
+                                <p style="margin: 0; color: #4a5568; line-height: 1.6;">
+                                    Your developer API key for <strong style="color: #1a202c;">${escHtml(projectName)}</strong> is active and ready to use with <strong>api.fpvgate.xyz</strong>.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 15px 40px;">
+                                <table width="100%" cellpadding="0" cellspacing="0" style="background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+                                    <tr>
+                                        <td style="padding: 15px; border-bottom: 1px solid #e2e8f0;">
+                                            <span style="color: #718096; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Tool ID (src)</span><br />
+                                            <strong style="font-size: 16px; color: #1a202c; font-family: monospace;">${escHtml(src)}</strong>
+                                        </td>
+                                        <td align="right" style="padding: 15px; border-bottom: 1px solid #e2e8f0;">
+                                            <span style="color: #718096; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">Status</span><br />
+                                            <strong style="font-size: 15px; color: #2f855a;">Active</strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="2" style="padding: 15px;">
+                                            <span style="color: #718096; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">API Key</span><br />
+                                            <strong style="font-size: 14px; color: #1a202c; font-family: monospace; word-break: break-all;">${escHtml(apiKey)}</strong>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 40px 25px;">
+                                <h3 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; color: #718096; margin: 0 0 10px; font-weight: 600;">Quick Usage</h3>
+                                <p style="margin: 0 0 10px; color: #4a5568; line-height: 1.5;">
+                                    Include <code style="background: #edf2f7; padding: 2px 5px; border-radius: 3px;">src</code> and <code style="background: #edf2f7; padding: 2px 5px; border-radius: 3px;">key</code> on download requests (or pass an <code style="background: #edf2f7; padding: 2px 5px; border-radius: 3px;">X-API-Key</code> header):
+                                </p>
+                                <div style="background: #0b1120; color: #e2e8f0; padding: 14px 16px; border-radius: 6px; font-family: monospace; font-size: 12px; line-height: 1.6; overflow-x: auto;">
+                                    GET https://api.fpvgate.xyz/firmware<br />
+                                    GET https://api.fpvgate.xyz/firmware/c5mk<br />
+                                    GET &lt;part.url&gt;?src=${escHtml(src)}&amp;key=${escHtml(apiKey)}
+                                </div>
+                                <p style="margin: 14px 0 0; font-size: 13px; color: #718096; line-height: 1.5;">
+                                    Read the full reference at <a href="${SITE}/firmware/API.md" style="color: #00a3cc; text-decoration: none;">fpvgate.xyz/firmware/API.md</a>. Please keep this key tied to your tool and cache downloaded binaries for offline field use.
+                                </p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="background: #f7fafc; padding: 25px 40px; text-align: center; border-top: 1px solid #e2e8f0;">
+                                <p style="margin: 0; color: #a0aec0; font-size: 12px;">
+                                    Need help? Visit <a href="https://fpvgate.xyz/docs.html" style="color: #00d4ff; text-decoration: none;">our documentation</a> or open an <a href="https://github.com/LouisHitchcock/FPVGate/issues" style="color: #00d4ff; text-decoration: none;">issue on GitHub</a>.
+                                </p>
+                                <p style="margin: 10px 0 0; color: #cbd5e0; font-size: 11px;">Made with care for the FPV community</p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </center>
+</body>
+</html>`;
 
   try {
     const res = await fetchImpl('https://api.resend.com/emails', {
