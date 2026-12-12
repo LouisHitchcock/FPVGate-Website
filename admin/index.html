@@ -308,8 +308,21 @@
 <div class="table-responsive"><table id="fwapi-source-table"><thead><tr><th>Tool</th><th>Downloads</th><th>Unique Users</th><th>Started</th><th>Completed</th><th>Failed</th><th>Last Seen</th></tr></thead><tbody></tbody></table></div>
 </div>
 <div class="card">
-<h2>Developer API Keys &amp; Requests</h2>
-<p style="color:#a0aec0;margin-top:0">Third-party tools require an approved key (<code>?src=&lt;tool&gt;&amp;key=&lt;key&gt;</code> or <code>X-API-Key</code>). Built-in <code>gate-ota</code> is exempt. Public request form: <a href="../firmware-api-key.html" target="_blank" rel="noopener">/firmware-api-key</a>.</p>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px">
+<div>
+<h2 style="margin-bottom:4px">Developer API Keys &amp; Requests</h2>
+<p style="color:#a0aec0;margin:0">Third-party tools require an approved key (<code>?src=&lt;tool&gt;&amp;key=&lt;key&gt;</code> or <code>X-API-Key</code>). Built-in <code>gate-ota</code> is exempt. Public request form: <a href="../firmware-api-key.html" target="_blank" rel="noopener">/firmware-api-key</a>.</p>
+</div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:#f7fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;font-size:13px">
+<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#2d3748">
+<input type="checkbox" id="fwapi-toggle-auto-approve" onchange="updateFirmwareApiSettings()"> Auto Approve
+</label>
+<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#2d3748">
+<input type="checkbox" id="fwapi-toggle-email-enabled" checked onchange="updateFirmwareApiSettings()"> Resend Email
+</label>
+<span id="fwapi-settings-status" style="font-size:12px;color:#718096"></span>
+</div>
+</div>
 <div id="fl-key-issued" style="display:none;background:#ebf8ff;border:1px solid #90cdf4;color:#1a365d;padding:12px 14px;border-radius:8px;margin-bottom:14px"></div>
 <div id="fl-keys-error" class="error-text" style="margin-bottom:10px"></div>
 <form id="fl-create-key-form" onsubmit="createFirmwareApiKey(event)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
@@ -743,7 +756,7 @@
 <script src="script.js?v=20261209-reship"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
-<script src="firmware-keys.js?v=20261212b"></script>
+<script src="firmware-keys.js?v=20261212c"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
 <script src="discounts.js?v=20261208-discounts"></script>

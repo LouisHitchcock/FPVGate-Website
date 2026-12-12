@@ -15,6 +15,8 @@ import {
   handleAdminListKeys,
   handleAdminKeyAction,
   handleAdminFirmwareAnalytics,
+  handleAdminGetSettings,
+  handleAdminUpdateSettings,
 } from '../analytics/firmware-keys.js';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
@@ -335,4 +337,60 @@ test('developer API key lifecycle: exempt gate-ota, request, approve+email, enfo
   assert.equal(analytics.by_board.find(b => b.board === 'fpvgateaio').target, 's3');
   assert.ok(analytics.daily.length >= 1);
   assert.ok(analytics.recent.length >= 2);
+});
+
+test('auto_approve and email_enabled toggles control automatic approval and Resend emails', async () => {
+  const { binding } = database();
+  const env = { DB: binding, RESEND_API_KEY: 're_test_key' };
+
+  // Defaults: auto_approve=false, email_enabled=true
+  const def = await (await handleAdminGetSettings(env, { corsHeaders: {} })).json();
+  assert.deepEqual(def, { auto_approve: false, email_enabled: true });
+
+  // Enable auto_approve
+  const upd = await (await handleAdminUpdateSettings(
+    new Request(ORIGIN + '/admin/firmware-api/settings', {
+      method: 'POST', body: JSON.stringify({ auto_approve: true, email_enabled: true }),
+    }),
+    env, { corsHeaders: {} })).json();
+  assert.equal(upd.auto_approve, true);
+  assert.equal(upd.email_enabled, true);
+
+  // Incoming request is auto-approved and emailed immediately (without exposing raw key in HTTP body)
+  const sent = [];
+  const autoResp = await handleKeyRequest(
+    new Request(ORIGIN + '/firmware/keys/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ src: 'auto-tool', project_name: 'Auto Tool', email: 'dev@example.com' }),
+    }),
+    env, null, {
+      hashIP: deps.hashIP,
+      corsHeaders: {},
+      fetchImpl: async (url, opts) => {
+        if (String(url).includes('resend')) sent.push(JSON.parse(opts.body));
+        return new Response(JSON.stringify({ id: 'em_auto' }), { status: 200 });
+      },
+    });
+  assert.equal(autoResp.status, 201);
+  const autoData = await autoResp.json();
+  assert.equal(autoData.status, 'active');
+  assert.equal(autoData.emailed, true);
+  assert.equal(autoData.key, undefined);
+  assert.equal(sent.length, 1);
+
+  // Disable Resend Email: auto_approve falls back to pending so developer isn't locked out
+  await handleAdminUpdateSettings(
+    new Request(ORIGIN + '/admin/firmware-api/settings', {
+      method: 'POST', body: JSON.stringify({ auto_approve: true, email_enabled: false }),
+    }),
+    env, { corsHeaders: {} });
+  const fallbackResp = await handleKeyRequest(
+    new Request(ORIGIN + '/firmware/keys/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ src: 'no-email-tool', project_name: 'No Email Tool', email: 'dev2@example.com' }),
+    }),
+    env, null, { hashIP: deps.hashIP, corsHeaders: {}, fetchImpl: async () => new Response('ok') });
+  assert.equal((await fallbackResp.json()).status, 'pending');
 });

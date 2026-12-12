@@ -18,6 +18,50 @@ const URL_RE = /^https?:\/\/\S{3,300}$/i;
 export const EXEMPT_SOURCES = new Set(['gate-ota']);
 const RESERVED_SOURCES = new Set(['gate-ota', 'web-flasher', 'unknown', 'admin', 'system', 'fpvgate']);
 
+export async function getFirmwareApiSettings(env) {
+  const settings = { auto_approve: false, email_enabled: true };
+  if (!env?.DB) return settings;
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT key, value FROM firmware_api_settings WHERE key IN ('auto_approve', 'email_enabled')`
+    ).all();
+    for (const row of results || []) {
+      if (row.key === 'auto_approve') settings.auto_approve = row.value === '1' || row.value === 'true';
+      if (row.key === 'email_enabled') settings.email_enabled = row.value !== '0' && row.value !== 'false';
+    }
+  } catch (_) {
+    // Table may not exist yet before migration
+  }
+  return settings;
+}
+
+export async function handleAdminGetSettings(env, { corsHeaders }) {
+  const settings = await getFirmwareApiSettings(env);
+  return json(200, settings, corsHeaders);
+}
+
+export async function handleAdminUpdateSettings(request, env, { corsHeaders }) {
+  let body;
+  try {
+    body = await request.json();
+  } catch (_) {
+    return json(400, { error: 'Invalid JSON body' }, corsHeaders);
+  }
+  const current = await getFirmwareApiSettings(env);
+  const next = {
+    auto_approve: typeof body.auto_approve === 'boolean' ? body.auto_approve : current.auto_approve,
+    email_enabled: typeof body.email_enabled === 'boolean' ? body.email_enabled : current.email_enabled,
+  };
+  const now = new Date().toISOString();
+  for (const [k, v] of Object.entries(next)) {
+    await env.DB.prepare(
+      `INSERT INTO firmware_api_settings (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+    ).bind(k, v ? '1' : '0', now).run();
+  }
+  return json(200, { ok: true, ...next }, corsHeaders);
+}
+
 const json = (status, body, headers) => new Response(JSON.stringify(body, null, 2), {
   status,
   headers: { ...headers, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
@@ -248,24 +292,59 @@ export async function handleKeyRequest(request, env, ctx, { hashIP, corsHeaders,
 
   const now = new Date().toISOString();
   const ipHash = hashIP ? await hashIP(request.headers.get('CF-Connecting-IP')) : null;
+  const settings = await getFirmwareApiSettings(env);
+  const canAutoApprove = settings.auto_approve && settings.email_enabled && Boolean(env?.RESEND_API_KEY);
+
+  let autoKey = null;
+  let keyHash = null;
+  let keyPrefix = null;
+  if (canAutoApprove) {
+    autoKey = generateApiKey();
+    keyHash = await hashApiKey(autoKey);
+    keyPrefix = autoKey.slice(0, 12);
+  }
+
+  let status = canAutoApprove ? 'active' : 'pending';
+  let emailed = false;
+  if (canAutoApprove) {
+    const emailResult = await sendApiKeyEmail(
+      env, { to: email, src, projectName, apiKey: autoKey }, fetchImpl
+    );
+    if (emailResult.sent) {
+      emailed = true;
+    } else {
+      // Fall back to pending if email failed so the developer isn't locked out.
+      status = 'pending';
+      keyHash = null;
+      keyPrefix = null;
+    }
+  }
 
   if (existing) {
     if (existing.status === 'rejected') {
       await env.DB.prepare(
         `UPDATE firmware_api_keys
          SET project_name = ?, contact_email = ?, project_url = ?, notes = ?,
-             status = 'pending', created_at = ?, request_ip_hash = ?
+             status = ?, key_hash = ?, key_prefix = ?, created_at = ?,
+             approved_at = ?, revoked_at = NULL, request_ip_hash = ?
          WHERE id = ?`
-      ).bind(projectName, email, projectUrl || null, notes || null, now, ipHash, existing.id).run();
+      ).bind(
+        projectName, email, projectUrl || null, notes || null,
+        status, keyHash, keyPrefix, now,
+        status === 'active' ? now : null, ipHash, existing.id
+      ).run();
     } else {
       return json(409, { error: `Tool ID "${src}" is already registered or pending review.` }, corsHeaders);
     }
   } else {
     await env.DB.prepare(
       `INSERT INTO firmware_api_keys
-       (src, project_name, contact_email, project_url, notes, status, created_at, request_ip_hash)
-       VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)`
-    ).bind(src, projectName, email, projectUrl || null, notes || null, now, ipHash).run();
+       (src, project_name, contact_email, project_url, notes, status, key_hash, key_prefix, created_at, approved_at, request_ip_hash)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      src, projectName, email, projectUrl || null, notes || null,
+      status, keyHash, keyPrefix, now, status === 'active' ? now : null, ipHash
+    ).run();
   }
 
   const notify = notifyDiscordRequest(env, { src, projectName, email, projectUrl }, fetchImpl);
@@ -273,9 +352,12 @@ export async function handleKeyRequest(request, env, ctx, { hashIP, corsHeaders,
 
   return json(201, {
     ok: true,
-    status: 'pending',
+    status,
     src,
-    message: 'Request received. Once approved, your API key will be emailed to you.',
+    emailed,
+    message: status === 'active'
+      ? 'Approved! Your API key has been emailed to you.'
+      : 'Request received. Once approved, your API key will be emailed to you.',
   }, corsHeaders);
 }
 
@@ -354,10 +436,12 @@ export async function handleAdminCreateKey(request, env, { corsHeaders, fetchImp
      VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?, ?)`
   ).bind(src, projectName || src, email || '', projectUrl || null, notes || null, keyHash, keyPrefix, now, now).run();
 
+  const settings = await getFirmwareApiSettings(env);
   const row = await env.DB.prepare(`SELECT id FROM firmware_api_keys WHERE src = ? LIMIT 1`).bind(src).first();
-  const emailResult = sendEmail
+  const shouldEmail = sendEmail && settings.email_enabled;
+  const emailResult = shouldEmail
     ? await sendApiKeyEmail(env, { to: email, src, projectName: projectName || src, apiKey: rawKey }, fetchImpl)
-    : { sent: false, reason: 'not requested' };
+    : { sent: false, reason: !settings.email_enabled ? 'email sending disabled' : 'not requested' };
 
   return json(201, {
     ok: true,
@@ -400,16 +484,17 @@ export async function handleAdminKeyAction(id, action, request, env, { corsHeade
        WHERE id = ?`
     ).bind(keyHash, keyPrefix, now, keyId).run();
 
-    let sendEmail = true;
+    const settings = await getFirmwareApiSettings(env);
+    let sendEmail = settings.email_enabled;
     try {
       const body = await request.json();
-      if (body && body.send_email === false) sendEmail = false;
+      if (body && typeof body.send_email === 'boolean') sendEmail = body.send_email && settings.email_enabled;
     } catch (_) {
       // empty body is fine
     }
     const emailResult = sendEmail && row.contact_email
       ? await sendApiKeyEmail(env, { to: row.contact_email, src: row.src, projectName: row.project_name, apiKey: rawKey }, fetchImpl)
-      : { sent: false, reason: 'not requested' };
+      : { sent: false, reason: !settings.email_enabled ? 'email sending disabled' : 'not requested' };
 
     return json(200, {
       ok: true,

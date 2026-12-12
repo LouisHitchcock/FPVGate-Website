@@ -260,7 +260,7 @@
             `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'reject','${escHtml(k.src)}')">Reject</button>`;
         } else if (k.status === 'active') {
           actions =
-            `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'rotate','${escHtml(k.src)}')">Rotate</button> ` +
+            `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'rotate','${escHtml(k.src)}')">Rotate &amp; Email</button> ` +
             `<button type="button" class="btn btn-sm btn-danger" onclick="firmwareKeyAction(${k.id},'revoke','${escHtml(k.src)}')">Revoke</button>`;
         }
         return `<tr>
@@ -286,6 +286,44 @@
     void loadFirmwareApiSection();
   };
 
+  async function loadFirmwareApiSettings() {
+    const autoEl = document.getElementById('fwapi-toggle-auto-approve');
+    const emailEl = document.getElementById('fwapi-toggle-email-enabled');
+    if (!autoEl && !emailEl) return;
+    try {
+      const s = await keysApi('/admin/firmware-api/settings');
+      if (autoEl) autoEl.checked = Boolean(s.auto_approve);
+      if (emailEl) emailEl.checked = s.email_enabled !== false;
+    } catch (_) {
+      // non-fatal
+    }
+  }
+
+  window.updateFirmwareApiSettings = async function () {
+    if (exampleReadOnly()) return;
+    const autoEl = document.getElementById('fwapi-toggle-auto-approve');
+    const emailEl = document.getElementById('fwapi-toggle-email-enabled');
+    const statusEl = document.getElementById('fwapi-settings-status');
+    const payload = {
+      auto_approve: Boolean(autoEl && autoEl.checked),
+      email_enabled: Boolean(emailEl && emailEl.checked),
+    };
+    if (statusEl) statusEl.textContent = 'Saving...';
+    try {
+      const saved = await keysApi('/admin/firmware-api/settings', 'POST', payload);
+      if (autoEl) autoEl.checked = Boolean(saved.auto_approve);
+      if (emailEl) emailEl.checked = saved.email_enabled !== false;
+      if (statusEl) {
+        statusEl.textContent = saved.auto_approve && !saved.email_enabled
+          ? 'Saved (auto-approve needs Resend Email on)'
+          : 'Saved';
+        setTimeout(() => { if (statusEl.textContent.startsWith('Saved')) statusEl.textContent = ''; }, 3000);
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = 'Save failed: ' + err.message;
+    }
+  };
+
   window.loadFirmwareApiSection = async function () {
     const ld = document.getElementById('fwapi-loading');
     const ct = document.getElementById('fwapi-content');
@@ -298,6 +336,7 @@
       const [analytics] = await Promise.all([
         keysApi('/admin/firmware-api/analytics' + q),
         loadFirmwareApiKeys(),
+        loadFirmwareApiSettings(),
       ]);
       renderAnalytics(analytics);
       if (ld) ld.style.display = 'none';
