@@ -273,6 +273,21 @@
 <div class="table-responsive"><table id="fl-api-table"><thead><tr><th>Tool</th><th>Downloads</th><th>Users</th><th>Flashes Started</th><th>Completed</th><th>Failed</th></tr></thead><tbody></tbody></table></div>
 <p id="fl-api-versions" style="color:#a0aec0"></p>
 </div>
+<div class="card">
+<h2>Firmware API Developer Keys &amp; Requests</h2>
+<p style="color:#a0aec0;margin-top:0">Third-party tools require an approved key (<code>?src=&lt;tool&gt;&amp;key=&lt;key&gt;</code> or <code>X-API-Key</code>). Built-in <code>gate-ota</code> is exempt. Developers can request keys at <a href="../firmware-api-key.html" target="_blank" rel="noopener">/firmware-api-key.html</a>.</p>
+<div id="fl-key-issued" style="display:none;background:#ebf8ff;border:1px solid #90cdf4;color:#1a365d;padding:12px 14px;border-radius:8px;margin-bottom:14px"></div>
+<div id="fl-keys-error" class="error-text" style="margin-bottom:10px"></div>
+<form id="fl-create-key-form" onsubmit="createFirmwareApiKey(event)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+<input name="src" type="text" required placeholder="Tool ID (e.g. c5mk-android)" pattern="[a-z0-9][a-z0-9_-]{0,31}" style="padding:7px 10px;border:1px solid #cbd5e0;border-radius:6px;min-width:160px">
+<input name="project_name" type="text" required placeholder="Project name" style="padding:7px 10px;border:1px solid #cbd5e0;border-radius:6px;min-width:160px">
+<input name="email" type="email" placeholder="Developer email (optional)" style="padding:7px 10px;border:1px solid #cbd5e0;border-radius:6px;min-width:190px">
+<input name="project_url" type="url" placeholder="Project URL (optional)" style="padding:7px 10px;border:1px solid #cbd5e0;border-radius:6px;min-width:180px">
+<label style="display:inline-flex;align-items:center;gap:5px;font-size:13px"><input name="send_email" type="checkbox" checked> Email key</label>
+<button type="submit" class="btn btn-sm btn-primary">+ Issue Key</button>
+</form>
+<div class="table-responsive"><table id="fl-keys-table"><thead><tr><th>Tool ID (src)</th><th>Project</th><th>Email</th><th>Status</th><th>Downloads</th><th>Last Used</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+</div>
 </div>
 </div>
 
@@ -684,6 +699,7 @@
 <script src="script.js?v=20261209-reship"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
+<script src="firmware-keys.js?v=20261212"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
 <script src="discounts.js?v=20261208-discounts"></script>

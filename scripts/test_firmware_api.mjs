@@ -8,11 +8,19 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { handleIndex, handleDownload, resolvePart, parseDownloadPath } from '../analytics/firmware-download.js';
+import {
+  verifyDownloadKey,
+  touchKeyUsage,
+  handleKeyRequest,
+  handleAdminListKeys,
+  handleAdminKeyAction,
+} from '../analytics/firmware-keys.js';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const dir = fs.mkdtempSync('firmware-source-');
-execFileSync(python, ['scripts/build_firmware_index.py', '--out', dir + '/api-source.json']);
+execFileSync(python, ['scripts/build_firmware_index.py', '--out', dir + '/api-source.json', '--c5mk-out', dir + '/c5mk-api-source.json']);
 const source = JSON.parse(fs.readFileSync(dir + '/api-source.json', 'utf8'));
+const c5mkSource = JSON.parse(fs.readFileSync(dir + '/c5mk-api-source.json', 'utf8'));
 fs.rmSync(dir, { recursive: true });
 
 function database() {
@@ -26,8 +34,9 @@ function database() {
     prepare(sql) {
       return { bind(...args) {
         return { run: async () => db.prepare(sql).run(...args),
+                 first: async () => db.prepare(sql).get(...args) || null,
                  all: async () => ({ results: db.prepare(sql).all(...args) }) };
-      } };
+      }, all: async () => ({ results: db.prepare(sql).all() }) };
     }
   };
   return { db, binding };
@@ -150,7 +159,7 @@ test('a failed insert still serves the file; a missing source or file is an erro
 
 test('admin stats split downloads and reported outcomes by tool', async () => {
   const { db, binding } = database();
-  const worker = fs.readFileSync('analytics/worker.js', 'utf8');
+  const worker = fs.readFileSync('analytics/worker.js', 'utf8').replace(/\r\n/g, '\n');
   const fn = worker.slice(worker.indexOf('async function getFirmwareApiStats'));
   const getFirmwareApiStats = new Function(fn.slice(0, fn.indexOf('\n}\n') + 2) + '\nreturn getFirmwareApiStats;')();
   const add = db.prepare('INSERT INTO analytics_events(event_name, board, version, ip_hash, timestamp, event_data) VALUES (?,?,?,?,?,?)');
@@ -167,4 +176,150 @@ test('admin stats split downloads and reported outcomes by tool', async () => {
     { source: 'unknown', downloads: 1, started: 0, completed: 0, failed: 0, users: 1 }]);
   assert.deepEqual(stats.by_version.map(r => ({ ...r })), [{ version: 'v1.9.0', count: 2 }, { version: 'v1.8.4', count: 1 }]);
   assert.equal((await getFirmwareApiStats(binding, null)).by_source[1].downloads, 2);
+});
+
+test('c5mk index and counted downloads expose c5mkaio, c5zero and xiaoc5', async () => {
+  assert.equal(c5mkSource.schema, 1);
+  assert.equal(c5mkSource.latest, 'v1.3.0');
+  const boards = c5mkSource.versions['v1.3.0'].boards;
+  assert.deepEqual(Object.keys(boards).sort(), ['c5mkaio', 'c5zero', 'xiaoc5']);
+  assert.equal(boards.c5zero.chip, 'esp32c5');
+  assert.deepEqual(boards.c5zero.parts.map(p => [p.file, p.offset_hex]), [
+    ['bootloader.bin', '0x2000'], ['partitions.bin', '0x8000'],
+    ['ota_data_initial.bin', '0xf000'], ['firmware.bin', '0x20000']]);
+
+  const c5Deps = { ...deps, loadSource: async () => c5mkSource, dlPrefix: '/dl/c5mk' };
+  const idxResp = await handleIndex(request('/firmware/c5mk'), c5Deps);
+  assert.equal(idxResp.status, 200);
+  const idx = await idxResp.json();
+  assert.doesNotMatch(JSON.stringify(idx), /"path"|fpvgate\.xyz\/firmware\/c5\/[^"]*\.bin/);
+  assert.equal(idx.download, `${ORIGIN}/dl/c5mk/<version>/<board>/<file>?src=<your tool>`);
+  assert.equal(idx.versions['v1.3.0'].boards.c5zero.parts[3].url,
+    `${ORIGIN}/dl/c5mk/v1.3.0/c5zero/firmware.bin`);
+
+  const { db, binding } = database();
+  const waits = [];
+  const dlResp = await handleDownload(
+    request('/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=c5mk-android&cv=1.0.0', { 'CF-Connecting-IP': '5.6.7.8' }),
+    { DB: binding }, { waitUntil: p => waits.push(p) }, c5Deps);
+  await Promise.all(waits);
+  assert.equal(dlResp.status, 200);
+  assert.equal(dlResp.headers.get('X-Firmware-SHA256'), boards.c5zero.parts[3].sha256);
+  const body = Buffer.from(await dlResp.arrayBuffer());
+  assert.ok(body.equals(fs.readFileSync('./firmware/c5/c5mk-v1.3.0/mk-zero/firmware.bin')));
+  assert.deepEqual(rows(db), [{ event_name: 'firmware_download', board: 'c5zero', version: 'v1.3.0',
+    ip_hash: 'h-5.6.7.8', event_data: '{"source":"c5mk-android","client_version":"1.0.0"}' }]);
+
+  const badResp = await handleDownload(request('/dl/c5mk/v1.3.0/c5zero/firmware.bin'),
+    { DB: binding }, null, c5Deps);
+  assert.equal(badResp.status, 400);
+});
+
+test('developer API key lifecycle: exempt gate-ota, request, approve+email, enforce, revoke', async () => {
+  const { db, binding } = database();
+  const env = { DB: binding, RESEND_API_KEY: 're_test_key' };
+  const keyDeps = {
+    ...deps,
+    loadSource: async () => c5mkSource,
+    dlPrefix: '/dl/c5mk',
+    verifyKey: (src, key) => verifyDownloadKey(env, src, key),
+    touchKey: (keyId) => touchKeyUsage(env, keyId),
+  };
+
+  // 1. gate-ota stays exempt without a key
+  const otaResp = await handleDownload(
+    request('/dl/v1.9.0/fpvgateaio/firmware.bin?src=gate-ota'),
+    env, null, { ...deps, verifyKey: (src, key) => verifyDownloadKey(env, src, key) });
+  assert.equal(otaResp.status, 200);
+
+  // 2. Third-party tool without key gets 401
+  const noKey = await handleDownload(
+    request('/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=c5mk-android'),
+    env, null, keyDeps);
+  assert.equal(noKey.status, 401);
+
+  // 3. Developer submits public request
+  const reqBody = {
+    src: 'c5mk-android',
+    project_name: 'C5MK Android',
+    email: 'mathieu@example.com',
+    project_url: 'https://github.com/example/c5mk-android',
+    notes: 'Unofficial Android companion app',
+  };
+  const submit = await handleKeyRequest(
+    new Request(ORIGIN + '/firmware/keys/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': '9.8.7.6' },
+      body: JSON.stringify(reqBody),
+    }),
+    env, null, { hashIP: deps.hashIP, corsHeaders: {}, fetchImpl: async () => new Response('ok') });
+  assert.equal(submit.status, 201);
+
+  // Duplicate pending request is rejected with 409
+  const dup = await handleKeyRequest(
+    new Request(ORIGIN + '/firmware/keys/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody),
+    }),
+    env, null, { hashIP: deps.hashIP, corsHeaders: {}, fetchImpl: async () => new Response('ok') });
+  assert.equal(dup.status, 409);
+
+  // 4. Admin lists pending requests and approves (mocking Resend email)
+  const listed = await (await handleAdminListKeys(env, { corsHeaders: {} })).json();
+  assert.equal(listed.keys.length, 1);
+  assert.equal(listed.keys[0].status, 'pending');
+  const keyId = listed.keys[0].id;
+
+  const sentEmails = [];
+  const approveResp = await handleAdminKeyAction(
+    String(keyId), 'approve',
+    new Request(ORIGIN + `/admin/firmware-keys/${keyId}/approve`, { method: 'POST', body: '{}' }),
+    env,
+    {
+      corsHeaders: {},
+      fetchImpl: async (url, opts) => {
+        sentEmails.push({ url, body: JSON.parse(opts.body) });
+        return new Response(JSON.stringify({ id: 'email_123' }), { status: 200 });
+      },
+    });
+  assert.equal(approveResp.status, 200);
+  const approved = await approveResp.json();
+  assert.match(approved.key, /^fgk_[0-9a-f]{48}$/);
+  assert.equal(approved.emailed, true);
+  assert.equal(sentEmails.length, 1);
+  assert.equal(sentEmails[0].body.to, 'mathieu@example.com');
+  assert.ok(sentEmails[0].body.html.includes(approved.key));
+
+  // 5. Download with ?key= succeeds and updates last_used_at
+  const okQuery = await handleDownload(
+    request(`/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=c5mk-android&key=${approved.key}`),
+    env, null, keyDeps);
+  assert.equal(okQuery.status, 200);
+
+  // 6. Download with X-API-Key header also succeeds
+  const okHeader = await handleDownload(
+    request('/dl/c5mk/v1.3.0/c5zero/bootloader.bin?src=c5mk-android', { 'X-API-Key': approved.key }),
+    env, null, keyDeps);
+  assert.equal(okHeader.status, 200);
+
+  // 7. Key cannot be used with a different src
+  const wrongSrc = await handleDownload(
+    request(`/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=other-tool&key=${approved.key}`),
+    env, null, keyDeps);
+  assert.equal(wrongSrc.status, 403);
+
+  const usedRow = db.prepare('SELECT last_used_at FROM firmware_api_keys WHERE id = ?').get(keyId);
+  assert.ok(usedRow.last_used_at);
+
+  // 8. Revoking immediately blocks downloads
+  const revResp = await handleAdminKeyAction(
+    String(keyId), 'revoke',
+    new Request(ORIGIN + `/admin/firmware-keys/${keyId}/revoke`, { method: 'POST' }),
+    env, { corsHeaders: {} });
+  assert.equal(revResp.status, 200);
+  const blocked = await handleDownload(
+    request(`/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=c5mk-android&key=${approved.key}`),
+    env, null, keyDeps);
+  assert.equal(blocked.status, 403);
 });

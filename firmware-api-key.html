@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request a Firmware API Key | FPVGate</title>
+  <meta name="description" content="Request a free developer API key to download official FPVGate (ESP32-S3) and C5MK (ESP32-C5) firmware binaries from api.fpvgate.xyz.">
+  <link rel="icon" type="image/png" href="images/Logo%20Small.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <style>
+    .key-page { max-width: 680px; margin: 48px auto 72px; padding: 0 20px; }
+    .key-card {
+      background: var(--card-bg, #161b22);
+      border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .key-card h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    .key-card p.lead { margin: 0 0 24px; opacity: 0.85; line-height: 1.55; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    .field input, .field textarea {
+      width: 100%; box-sizing: border-box; padding: 11px 13px; border-radius: 8px;
+      border: 1px solid var(--border-color, rgba(255,255,255,0.18));
+      background: var(--bg-color, #0d1117); color: inherit; font: inherit;
+    }
+    .field input:focus, .field textarea:focus { outline: 2px solid #4299e1; border-color: transparent; }
+    .field small { display: block; margin-top: 5px; opacity: 0.72; font-size: 0.83rem; }
+    .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    .submit-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+      border: 0; border-radius: 8px; background: #2b6cb0; color: #fff;
+      font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .submit-btn:hover { background: #2c5282; }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .status-box { margin-top: 18px; padding: 14px 16px; border-radius: 8px; display: none; line-height: 1.5; }
+    .status-box.ok { display: block; background: rgba(72,187,120,0.15); border: 1px solid rgba(72,187,120,0.5); }
+    .status-box.err { display: block; background: rgba(245,101,101,0.15); border: 1px solid rgba(245,101,101,0.5); }
+    .back-links { margin-top: 22px; font-size: 0.9rem; opacity: 0.85; display: flex; gap: 18px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main class="key-page">
+    <div class="key-card">
+      <h1>Request a Firmware API Key</h1>
+      <p class="lead">
+        Third-party flashers, plugins, mobile apps and scripts can pull official
+        <strong>FPVGate (ESP32-S3)</strong> and <strong>FPVGate C5MK (ESP32-C5)</strong>
+        binaries with verified offsets and SHA-256 checksums directly from
+        <code>https://api.fpvgate.xyz</code>. Keys are free &mdash; once approved,
+        your key will be emailed to you.
+      </p>
+
+      <form id="key-request-form" novalidate>
+        <div class="field">
+          <label for="src">Tool ID (<code>src</code>) *</label>
+          <input id="src" name="src" type="text" required maxlength="32"
+                 pattern="[a-z0-9][a-z0-9_-]{0,31}" autocomplete="off"
+                 placeholder="e.g. rotorhazard or c5mk-android">
+          <small>1&ndash;32 lowercase letters, digits, <code>-</code> or <code>_</code>. Sent on every download request as <code>?src=...</code>.</small>
+        </div>
+
+        <div class="field">
+          <label for="project_name">Project / App Name *</label>
+          <input id="project_name" name="project_name" type="text" required minlength="2" maxlength="80"
+                 placeholder="e.g. FPVGate C5MK Android Companion">
+        </div>
+
+        <div class="field">
+          <label for="email">Developer Email *</label>
+          <input id="email" name="email" type="email" required maxlength="160"
+                 placeholder="you@example.com">
+          <small>Your approved API key will be sent here.</small>
+        </div>
+
+        <div class="field">
+          <label for="project_url">Project / GitHub URL</label>
+          <input id="project_url" name="project_url" type="url" maxlength="300"
+                 placeholder="https://github.com/...">
+        </div>
+
+        <div class="field">
+          <label for="notes">Short Description</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="500"
+                    placeholder="Briefly describe what your tool does (S3, C5MK, or both)."></textarea>
+        </div>
+
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button id="submit-btn" class="submit-btn" type="submit">Request API Key</button>
+        <div id="status-box" class="status-box" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="back-links">
+        <a href="firmware/API.md">Firmware API Docs</a>
+        <a href="flasher.html">Web Flasher</a>
+        <a href="index.html">Back to FPVGate</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = 'https://api.fpvgate.xyz/firmware/keys/request';
+    const form = document.getElementById('key-request-form');
+    const srcInput = document.getElementById('src');
+    const btn = document.getElementById('submit-btn');
+    const statusBox = document.getElementById('status-box');
+
+    srcInput.addEventListener('input', () => {
+      srcInput.value = srcInput.value.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    });
+
+    function showStatus(ok, text) {
+      statusBox.className = 'status-box ' + (ok ? 'ok' : 'err');
+      statusBox.textContent = text;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      btn.disabled = true;
+      statusBox.className = 'status-box';
+      try {
+        const payload = {
+          src: form.src.value.trim(),
+          project_name: form.project_name.value.trim(),
+          email: form.email.value.trim(),
+          project_url: form.project_url.value.trim(),
+          notes: form.notes.value.trim(),
+          website: form.website.value,
+        };
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          showStatus(false, data.error || 'Could not submit request. Please check your details and try again.');
+          return;
+        }
+        form.reset();
+        showStatus(true, data.message || 'Request received! Once approved, your API key will be emailed to you.');
+      } catch (_) {
+        showStatus(false, 'Network error contacting api.fpvgate.xyz. Please try again shortly.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -69,6 +69,7 @@ def stage(output):
     subprocess.run([
         sys.executable, str(scripts / "build_firmware_index.py"),
         "--out", str(output / "firmware" / "api-source.json"),
+        "--c5mk-out", str(output / "firmware" / "c5mk-api-source.json"),
     ], cwd=ROOT, check=True)
     subprocess.run([
         sys.executable, str(scripts / "build_releases_list.py"),

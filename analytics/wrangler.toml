@@ -21,6 +21,10 @@ bucket_name = "fpvgate-downloads"
 
 # Secrets (set via `wrangler secret put`):
 # ADMIN_TOKEN - Token for admin portal authentication (shared with store worker)
+# JWT_SECRET - JWT signing secret for admin portal authentication
+# RESEND_API_KEY - Optional: sends approved Firmware API keys by email via Resend
+# FROM_EMAIL - Optional: sender address (defaults to FPVGate <noreply@fpvgate.xyz>)
+# DISCORD_WEBHOOK_URL - Optional: notifies Discord when a developer requests an API key
 
 [triggers]
 crons = ["37 3 * * *"]

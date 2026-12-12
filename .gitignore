@@ -11,3 +11,4 @@ store-config.js
 
 # Built on deploy by scripts/build_firmware_index.py
 firmware/api-source.json
+firmware/c5mk-api-source.json

@@ -2,8 +2,16 @@
 // This receives analytics events from the website and stores them in D1
 
 import { runAnalyticsRetention } from './retention.js';
-import { handleIndex, handleDownload, fetchSiteFile } from './firmware-download.js';
+import { handleIndex, handleDownload, fetchSiteFile, fetchC5mkSource } from './firmware-download.js';
 import { loadFirmwareSource, fetchR2Part } from './r2-releases.js';
+import {
+  verifyDownloadKey,
+  touchKeyUsage,
+  handleKeyRequest,
+  handleAdminListKeys,
+  handleAdminCreateKey,
+  handleAdminKeyAction,
+} from './firmware-keys.js';
 
 export default {
   async scheduled(controller, env, context) {
@@ -14,7 +22,7 @@ export default {
     const corsHeaders = {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key',
     };
 
     // Handle CORS preflight
@@ -26,13 +34,59 @@ export default {
 
     try {
       // Firmware API for tools (firmware/API.md): the index, and counted downloads
-        if (['/firmware', '/v1/releases'].includes(url.pathname) && request.method === 'GET') {
-          return handleIndex(request, { loadSource: () => loadFirmwareSource(env.FIRMWARE_RELEASES), corsHeaders });
+      if (['/firmware', '/v1/releases'].includes(url.pathname) && request.method === 'GET') {
+        return handleIndex(request, { loadSource: () => loadFirmwareSource(env.FIRMWARE_RELEASES), corsHeaders });
+      }
+      if (['/firmware/c5mk', '/v1/c5mk/releases'].includes(url.pathname) && request.method === 'GET') {
+        return handleIndex(request, { loadSource: fetchC5mkSource, corsHeaders, dlPrefix: '/dl/c5mk' });
+      }
+      if (url.pathname.startsWith('/dl/c5mk/') && (request.method === 'GET' || request.method === 'HEAD')) {
+        return handleDownload(request, env, ctx,
+            { loadSource: fetchC5mkSource, fetchFile: fetchSiteFile, hashIP, corsHeaders, dlPrefix: '/dl/c5mk',
+              verifyKey: (src, key) => verifyDownloadKey(env, src, key),
+              touchKey: (keyId) => touchKeyUsage(env, keyId) });
       }
       if (url.pathname.startsWith('/dl/') && (request.method === 'GET' || request.method === 'HEAD')) {
         return handleDownload(request, env, ctx,
             { loadSource: () => loadFirmwareSource(env.FIRMWARE_RELEASES), fetchFile: fetchSiteFile,
-              fetchR2: (key, method) => fetchR2Part(env.FIRMWARE_RELEASES, key, method), hashIP, corsHeaders });
+              fetchR2: (key, method) => fetchR2Part(env.FIRMWARE_RELEASES, key, method), hashIP, corsHeaders,
+              verifyKey: (src, key) => verifyDownloadKey(env, src, key),
+              touchKey: (keyId) => touchKeyUsage(env, keyId) });
+      }
+      if (url.pathname === '/firmware/keys/request' && request.method === 'POST') {
+        return handleKeyRequest(request, env, ctx, { hashIP, corsHeaders });
+      }
+      if (url.pathname === '/admin/firmware-keys' || url.pathname.startsWith('/admin/firmware-keys/')) {
+        const authHeader = request.headers.get('Authorization');
+        const token = authHeader ? authHeader.replace('Bearer ', '') : '';
+        let authorized = false;
+        if (token.includes('.') && env.JWT_SECRET) {
+          const payload = await verifyJWT(token, env.JWT_SECRET);
+          if (payload) authorized = true;
+        }
+        if (!authorized && env.ADMIN_TOKEN && token === env.ADMIN_TOKEN) {
+          authorized = true;
+        }
+        if (!authorized) {
+          return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+            status: 401,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          });
+        }
+        if (url.pathname === '/admin/firmware-keys' && request.method === 'GET') {
+          return handleAdminListKeys(env, { corsHeaders });
+        }
+        if (url.pathname === '/admin/firmware-keys' && request.method === 'POST') {
+          return handleAdminCreateKey(request, env, { corsHeaders });
+        }
+        const actionMatch = /^\/admin\/firmware-keys\/(\d+)\/(approve|reject|revoke|rotate)$/.exec(url.pathname);
+        if (actionMatch && request.method === 'POST') {
+          return handleAdminKeyAction(actionMatch[1], actionMatch[2], request, env, { corsHeaders });
+        }
+        return new Response(JSON.stringify({ error: 'Not found' }), {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
 
       // POST /track - Track an event

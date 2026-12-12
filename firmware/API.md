@@ -10,12 +10,15 @@ API = https://api.fpvgate.xyz
 ## The index
 
 ```
-GET $API/firmware
+GET $API/firmware        # FPVGate (ESP32-S3) stable releases
+GET $API/firmware/c5mk   # FPVGate C5MK (ESP32-C5) stable releases
 ```
 
+Aliases `/v1/releases` and `/v1/c5mk/releases` return the same JSON.
+
 It's rebuilt on every site deploy from the same board layouts the web flasher
-uses, and every offset is checked against the release's flash instructions.
-Only stable releases are listed.
+uses, and every offset is checked against the release's flash instructions
+(or `firmware/c5/manifest.json` for C5MK). Only stable releases are listed.
 
 ```json
 {
@@ -42,25 +45,33 @@ Only stable releases are listed.
 ```
 
 - Board keys match the IDs the web flasher uses (`fpvgateaio`, `esp32s3`,
-  `seeedxiaos3`, …).
+  `seeedxiaos3`, … for S3; `c5mkaio`, `c5zero`, `xiaoc5` for C5MK).
+- C5MK parts use `chip: "esp32c5"` and download URLs under
+  `$API/dl/c5mk/<version>/<board>/<file>?src=<your tool>`.
 - `schema` changes only when a change would break existing readers. Ignore
   fields you don't recognise.
 
 ## Downloading
 
-Fetch each part's `url` and add your tool's name:
+Third-party tools need a free API key tied to their `src` ID. Request one at
+[fpvgate.xyz/firmware-api-key.html](https://fpvgate.xyz/firmware-api-key.html)
+(approved keys are emailed to you).
+
+Fetch each part's `url` with your `src` and `key` (or pass `X-API-Key` header):
 
 ```
-<url>?src=rotorhazard&cv=1.2.0
+<url>?src=rotorhazard&key=fgk_...&cv=1.2.0
 ```
 
 | Parameter | Required | Meaning |
 | --- | --- | --- |
-| `src` | Yes | Your tool: lowercase letters, digits, `-` and `_`, up to 32 characters |
+| `src` | Yes | Your registered tool ID: lowercase letters, digits, `-` and `_`, up to 32 characters |
+| `key` | Yes* | Your issued API key (or send `X-API-Key: <key>` header). \*Built-in `gate-ota` is exempt. |
 | `cv` | No | Your tool's version |
 
-Without a valid `src`, the request gets `400` and no file. Responses are the
-file itself, with an `X-Firmware-SHA256` header. Other responses:
+Without a valid `src`, the request gets `400`. Missing `key` gets `401`; an
+invalid, revoked or mismatched key gets `403`. Responses are the file itself,
+with an `X-Firmware-SHA256` header. Other responses:
 
 | Status | Meaning |
 | --- | --- |

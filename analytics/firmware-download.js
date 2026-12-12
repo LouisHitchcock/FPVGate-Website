@@ -14,14 +14,16 @@ export const SITE = 'https://fpvgate.xyz';
 // Built on each site deploy by scripts/build_firmware_index.py. It carries the
 // site paths the Worker reads from; the public index served by /firmware doesn't.
 export const SOURCE_URL = SITE + '/firmware/api-source.json';
+export const C5MK_SOURCE_URL = SITE + '/firmware/c5mk-api-source.json';
 const COUNTED_FILE = 'firmware.bin';
 const SOURCE_RE = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 const CLIENT_VERSION_RE = /^[a-z0-9][a-z0-9._+-]{0,31}$/;
 
 const own = (object, key) => object != null && Object.prototype.hasOwnProperty.call(object, key);
 
-export function parseDownloadPath(pathname) {
-  const match = /^\/dl\/([^/]+)\/([^/]+)\/([^/]+)$/.exec(pathname);
+export function parseDownloadPath(pathname, prefix = '/dl') {
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(`^${escaped}/([^/]+)/([^/]+)/([^/]+)$`).exec(pathname);
   if (!match) return null;
   try {
     const [version, board, file] = match.slice(1).map(decodeURIComponent);
@@ -45,7 +47,7 @@ export function resolvePart(source, { version, board, file }) {
 
 // The public index: the source with every site path replaced by a counted URL on
 // whichever host this Worker answers on.
-export function publicIndex(source, origin) {
+export function publicIndex(source, origin, dlPrefix = '/dl') {
   const versions = {};
   for (const [version, entry] of Object.entries(source.versions)) {
     const boards = {};
@@ -54,13 +56,13 @@ export function publicIndex(source, origin) {
         ...info,
         parts: info.parts.map(({ path, r2_key, ...part }) => ({
           ...part,
-          url: `${origin}/dl/${encodeURIComponent(version)}/${encodeURIComponent(board)}/${encodeURIComponent(part.file)}`
+          url: `${origin}${dlPrefix}/${encodeURIComponent(version)}/${encodeURIComponent(board)}/${encodeURIComponent(part.file)}`
         }))
       };
     }
     versions[version] = { ...entry, boards };
   }
-  return { ...source, download: `${origin}/dl/<version>/<board>/<file>?src=<your tool>`, versions };
+  return { ...source, download: `${origin}${dlPrefix}/<version>/<board>/<file>?src=<your tool>`, versions };
 }
 
 const json = (status, body, headers, extra = {}) => new Response(JSON.stringify(body, null, 2), {
@@ -75,22 +77,32 @@ async function load(loadSource, corsHeaders) {
   }
 }
 
-export async function handleIndex(request, { loadSource, corsHeaders }) {
+export async function handleIndex(request, { loadSource, corsHeaders, dlPrefix = '/dl' }) {
   const { source, error } = await load(loadSource, corsHeaders);
   if (error) return error;
-  return json(200, publicIndex(source, new URL(request.url).origin), corsHeaders,
+  return json(200, publicIndex(source, new URL(request.url).origin, dlPrefix), corsHeaders,
               { 'Cache-Control': 'public, max-age=300' });
 }
 
-export async function handleDownload(request, env, ctx, { loadSource, fetchFile, fetchR2, hashIP, corsHeaders }) {
+export async function handleDownload(request, env, ctx, { loadSource, fetchFile, fetchR2, hashIP, corsHeaders, dlPrefix = '/dl', verifyKey, touchKey }) {
   const url = new URL(request.url);
-  const target = parseDownloadPath(url.pathname);
+  const target = parseDownloadPath(url.pathname, dlPrefix);
   if (!target) return json(404, { error: 'Use the part URLs from /firmware' }, corsHeaders);
 
   const tool = (url.searchParams.get('src') || '').trim().toLowerCase();
   if (!SOURCE_RE.test(tool)) {
     return json(400, { error: 'Name your tool with ?src=<tool>, e.g. ?src=rotorhazard '
       + '(lowercase letters, digits, - and _, up to 32 characters). See ' + SITE + '/firmware/API.md' }, corsHeaders);
+  }
+
+  let verifiedKeyId = null;
+  if (verifyKey) {
+    const rawKey = url.searchParams.get('key') || request.headers.get('X-API-Key') || '';
+    const access = await verifyKey(tool, rawKey);
+    if (!access.ok) {
+      return json(access.status || 403, { error: access.error }, corsHeaders);
+    }
+    verifiedKeyId = access.keyId || null;
   }
 
   const { source, error } = await load(loadSource, corsHeaders);
@@ -130,6 +142,11 @@ export async function handleDownload(request, env, ctx, { loadSource, fetchFile,
     if (ctx && ctx.waitUntil) ctx.waitUntil(pending); else await pending;
   }
 
+  if (verifiedKeyId && touchKey) {
+    const touched = touchKey(verifiedKeyId).catch(err => console.error('firmware_api_keys touch failed', err));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(touched); else await touched;
+  }
+
   const headers = {
     ...corsHeaders,
     'Content-Type': 'application/octet-stream',
@@ -143,10 +160,14 @@ export async function handleDownload(request, env, ctx, { loadSource, fetchFile,
 }
 
 // Read through Cloudflare's cache so downloads don't hit Pages every time.
-export async function fetchSource() {
-  const response = await fetch(SOURCE_URL, { cf: { cacheTtl: 300, cacheEverything: true } });
+export async function fetchSource(url = SOURCE_URL) {
+  const response = await fetch(url, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!response.ok) throw new Error('source ' + response.status);
   return response.json();
+}
+
+export function fetchC5mkSource() {
+  return fetchSource(C5MK_SOURCE_URL);
 }
 
 export function fetchSiteFile(url) {
