@@ -30,6 +30,7 @@
 <button class="nav-item" onclick="switchSection('livestats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>Live Stats<span class="live-indicator" style="margin-left:6px"><span class="live-dot"></span></span></button>
 <button class="nav-item" id="nav-flasherstats" onclick="switchSection('flasherstats',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>Flasher Stats</button>
 <button class="nav-item" id="nav-c5stats" onclick="switchSection('c5stats',this)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>C5 Flasher</button>
+<button class="nav-item" id="nav-firmwareapi" onclick="switchSection('firmwareapi',this)"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 11-7.778 7.778 5.5 5.5 0 017.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>Firmware API<span class="nav-badge" id="api-pending-badge" style="display:none"></span></button>
 <button class="nav-item" onclick="switchSection('analytics',this)"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Analytics</button>
 </div>
 <div class="nav-group" role="group" aria-labelledby="nav-inbox">
@@ -269,13 +270,46 @@
 <div class="table-responsive"><table id="fl-error-table"><thead><tr><th>Error Message</th><th>Board</th><th>Version</th><th>Count</th><th>Last Occurred</th></tr></thead><tbody></tbody></table></div>
 </div>
 <div class="card"><h2>Firmware API (RotorHazard and other tools)</h2>
-<p style="color:#a0aec0;margin-top:0">Downloads through the firmware API (firmware/API.md), counted once per flash, plus outcomes tools report. Not included in the web flasher figures above.</p>
+<p style="color:#a0aec0;margin-top:0">Downloads through the firmware API (firmware/API.md), counted once per flash, plus outcomes tools report. Not included in the web flasher figures above. Manage developer keys and view full API analytics in the <a href="#" onclick="switchSection('firmwareapi',document.getElementById('nav-firmwareapi'));return false">Firmware API</a> tab.</p>
 <div class="table-responsive"><table id="fl-api-table"><thead><tr><th>Tool</th><th>Downloads</th><th>Users</th><th>Flashes Started</th><th>Completed</th><th>Failed</th></tr></thead><tbody></tbody></table></div>
 <p id="fl-api-versions" style="color:#a0aec0"></p>
 </div>
+</div>
+</div>
+
+<div id="section-firmwareapi" class="section">
+<div class="page-header"><h2>Firmware API</h2><p>Third-party download analytics (S3 &amp; C5MK) and developer API key management for <code>api.fpvgate.xyz</code>.</p></div>
+<div class="controls">
+<div class="status-filters">
+<button class="filter-btn" onclick="setFirmwareApiDateFilter(7,this)">7 Days</button>
+<button class="filter-btn active" onclick="setFirmwareApiDateFilter(30,this)">30 Days</button>
+<button class="filter-btn" onclick="setFirmwareApiDateFilter(90,this)">90 Days</button>
+<button class="filter-btn" onclick="setFirmwareApiDateFilter(365,this)">1 Year</button>
+<button class="filter-btn" onclick="setFirmwareApiDateFilter('all',this)">All Time</button>
+</div>
+<button class="refresh-btn" onclick="loadFirmwareApiSection()">Refresh</button>
+</div>
+<div id="fwapi-loading" class="loading"><div class="spinner"></div>Loading Firmware API analytics...</div>
+<div id="fwapi-error" class="error-text" style="margin-bottom:10px"></div>
+<div id="fwapi-content" style="display:none">
+<div class="metrics-grid">
+<div class="metric-card" style="border-left-color:#4299e1"><h3>API Downloads</h3><div class="metric-value" id="fwapi-kpi-downloads">-</div><div class="metric-sub">Counted on firmware.bin</div></div>
+<div class="metric-card" style="border-left-color:#9f7aea"><h3>Unique Users</h3><div class="metric-value" id="fwapi-kpi-users">-</div><div class="metric-sub">Distinct IP hashes</div></div>
+<div class="metric-card" style="border-left-color:#48bb78"><h3>Active Keys</h3><div class="metric-value" id="fwapi-kpi-keys">-</div><div class="metric-sub" id="fwapi-kpi-pending-sub">-</div></div>
+<div class="metric-card" style="border-left-color:#ed8936"><h3>Reported Flash Rate</h3><div class="metric-value" id="fwapi-kpi-rate">-</div><div class="metric-sub" id="fwapi-kpi-outcomes-sub">-</div></div>
+</div>
+<div class="card"><h2>Daily API Downloads</h2><canvas id="fwapi-daily-chart" style="max-height:280px"></canvas></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px">
+<div class="card"><h2>Boards (S3 &amp; C5MK)</h2><canvas id="fwapi-board-chart" style="max-height:260px"></canvas></div>
+<div class="card"><h2>Firmware Versions</h2><canvas id="fwapi-version-chart" style="max-height:260px"></canvas></div>
+</div>
 <div class="card">
-<h2>Firmware API Developer Keys &amp; Requests</h2>
-<p style="color:#a0aec0;margin-top:0">Third-party tools require an approved key (<code>?src=&lt;tool&gt;&amp;key=&lt;key&gt;</code> or <code>X-API-Key</code>). Built-in <code>gate-ota</code> is exempt. Developers can request keys at <a href="../firmware-api-key.html" target="_blank" rel="noopener">/firmware-api-key.html</a>.</p>
+<h2>Usage by Tool (<code>src</code>)</h2>
+<div class="table-responsive"><table id="fwapi-source-table"><thead><tr><th>Tool</th><th>Downloads</th><th>Unique Users</th><th>Started</th><th>Completed</th><th>Failed</th><th>Last Seen</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<h2>Developer API Keys &amp; Requests</h2>
+<p style="color:#a0aec0;margin-top:0">Third-party tools require an approved key (<code>?src=&lt;tool&gt;&amp;key=&lt;key&gt;</code> or <code>X-API-Key</code>). Built-in <code>gate-ota</code> is exempt. Public request form: <a href="../firmware-api-key.html" target="_blank" rel="noopener">/firmware-api-key</a>.</p>
 <div id="fl-key-issued" style="display:none;background:#ebf8ff;border:1px solid #90cdf4;color:#1a365d;padding:12px 14px;border-radius:8px;margin-bottom:14px"></div>
 <div id="fl-keys-error" class="error-text" style="margin-bottom:10px"></div>
 <form id="fl-create-key-form" onsubmit="createFirmwareApiKey(event)" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
@@ -287,6 +321,16 @@
 <button type="submit" class="btn btn-sm btn-primary">+ Issue Key</button>
 </form>
 <div class="table-responsive"><table id="fl-keys-table"><thead><tr><th>Tool ID (src)</th><th>Project</th><th>Email</th><th>Status</th><th>Downloads</th><th>Last Used</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+<div class="card">
+<h2>Top Countries</h2>
+<div class="table-responsive"><table id="fwapi-country-table"><thead><tr><th>Country</th><th>Downloads</th><th>Unique Users</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="card">
+<h2>Recent API Activity</h2>
+<div class="table-responsive"><table id="fwapi-recent-table"><thead><tr><th>Time</th><th>Event</th><th>Tool</th><th>Board / Version</th><th>Country</th></tr></thead><tbody></tbody></table></div>
+</div>
 </div>
 </div>
 </div>
@@ -699,7 +743,7 @@
 <script src="script.js?v=20261209-reship"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
-<script src="firmware-keys.js?v=20261212"></script>
+<script src="firmware-keys.js?v=20261212b"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
 <script src="discounts.js?v=20261208-discounts"></script>

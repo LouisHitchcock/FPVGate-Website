@@ -11,6 +11,7 @@ import {
   handleAdminListKeys,
   handleAdminCreateKey,
   handleAdminKeyAction,
+  handleAdminFirmwareAnalytics,
 } from './firmware-keys.js';
 
 export default {
@@ -56,7 +57,8 @@ export default {
       if (url.pathname === '/firmware/keys/request' && request.method === 'POST') {
         return handleKeyRequest(request, env, ctx, { hashIP, corsHeaders });
       }
-      if (url.pathname === '/admin/firmware-keys' || url.pathname.startsWith('/admin/firmware-keys/')) {
+      if (url.pathname === '/admin/firmware-keys' || url.pathname.startsWith('/admin/firmware-keys/') ||
+          url.pathname === '/admin/firmware-api/analytics') {
         const authHeader = request.headers.get('Authorization');
         const token = authHeader ? authHeader.replace('Bearer ', '') : '';
         let authorized = false;
@@ -72,6 +74,9 @@ export default {
             status: 401,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
+        }
+        if (url.pathname === '/admin/firmware-api/analytics' && request.method === 'GET') {
+          return handleAdminFirmwareAnalytics(request, env, { corsHeaders });
         }
         if (url.pathname === '/admin/firmware-keys' && request.method === 'GET') {
           return handleAdminListKeys(env, { corsHeaders });

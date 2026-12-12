@@ -14,6 +14,7 @@ import {
   handleKeyRequest,
   handleAdminListKeys,
   handleAdminKeyAction,
+  handleAdminFirmwareAnalytics,
 } from '../analytics/firmware-keys.js';
 
 const python = process.platform === 'win32' ? 'python' : 'python3';
@@ -322,4 +323,16 @@ test('developer API key lifecycle: exempt gate-ota, request, approve+email, enfo
     request(`/dl/c5mk/v1.3.0/c5zero/firmware.bin?src=c5mk-android&key=${approved.key}`),
     env, null, keyDeps);
   assert.equal(blocked.status, 403);
+
+  // 9. Admin analytics endpoint returns real breakdowns across S3 + C5MK
+  const analyticsResp = await handleAdminFirmwareAnalytics(
+    request('/admin/firmware-api/analytics?days=30'), env, { corsHeaders: {} });
+  assert.equal(analyticsResp.status, 200);
+  const analytics = await analyticsResp.json();
+  assert.equal(analytics.summary.downloads, 2); // gate-ota + c5mk-android firmware.bin
+  assert.equal(analytics.summary.revoked_keys, 1);
+  assert.equal(analytics.by_board.find(b => b.board === 'c5zero').target, 'c5mk');
+  assert.equal(analytics.by_board.find(b => b.board === 'fpvgateaio').target, 's3');
+  assert.ok(analytics.daily.length >= 1);
+  assert.ok(analytics.recent.length >= 2);
 });

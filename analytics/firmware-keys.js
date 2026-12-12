@@ -441,3 +441,177 @@ export async function handleAdminKeyAction(id, action, request, env, { corsHeade
 
   return json(404, { error: 'Unknown action' }, corsHeaders);
 }
+
+const C5MK_BOARDS = new Set(['c5mkaio', 'c5zero', 'xiaoc5']);
+
+// Admin: GET /admin/firmware-api/analytics?days=30|7|90|365|all
+export async function handleAdminFirmwareAnalytics(request, env, { corsHeaders }) {
+  const url = new URL(request.url);
+  const rawDays = url.searchParams.get('days');
+  let days = 30;
+  if (rawDays === 'all') {
+    days = null;
+  } else if (rawDays !== null) {
+    const parsed = Number.parseInt(rawDays, 10);
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 3650) {
+      return json(400, { error: 'days must be all or an integer from 1 to 3650' }, corsHeaders);
+    }
+    days = parsed;
+  }
+
+  const cutoff = days ? new Date(Date.now() - days * 86400 * 1000).toISOString() : null;
+  const whereTime = cutoff ? ' AND timestamp >= ?' : '';
+  const bindArgs = cutoff ? [cutoff] : [];
+
+  const apiEvents = "event_name IN ('firmware_download','api_flash_started','api_flash_complete','api_flash_failed')";
+
+  const [
+    summaryRow,
+    dailyRes,
+    bySourceRes,
+    byBoardRes,
+    byVersionRes,
+    byCountryRes,
+    recentRes,
+    keyCountsRes,
+  ] = await Promise.all([
+    env.DB.prepare(
+      `SELECT
+         SUM(CASE WHEN event_name = 'firmware_download' THEN 1 ELSE 0 END) AS downloads,
+         COUNT(DISTINCT CASE WHEN event_name = 'firmware_download' THEN ip_hash END) AS unique_users,
+         SUM(CASE WHEN event_name = 'api_flash_started' THEN 1 ELSE 0 END) AS started,
+         SUM(CASE WHEN event_name = 'api_flash_complete' THEN 1 ELSE 0 END) AS completed,
+         SUM(CASE WHEN event_name = 'api_flash_failed' THEN 1 ELSE 0 END) AS failed
+       FROM analytics_events
+       WHERE ${apiEvents}${whereTime}`
+    ).bind(...bindArgs).first(),
+
+    env.DB.prepare(
+      `SELECT substr(timestamp, 1, 10) AS date,
+              SUM(CASE WHEN event_name = 'firmware_download' THEN 1 ELSE 0 END) AS downloads,
+              COUNT(DISTINCT CASE WHEN event_name = 'firmware_download' THEN ip_hash END) AS users,
+              SUM(CASE WHEN event_name = 'api_flash_complete' THEN 1 ELSE 0 END) AS completed,
+              SUM(CASE WHEN event_name = 'api_flash_failed' THEN 1 ELSE 0 END) AS failed
+       FROM analytics_events
+       WHERE ${apiEvents}${whereTime}
+       GROUP BY date
+       ORDER BY date ASC`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT COALESCE(json_extract(event_data, '$.source'), 'unknown') AS source,
+              SUM(CASE WHEN event_name = 'firmware_download' THEN 1 ELSE 0 END) AS downloads,
+              COUNT(DISTINCT CASE WHEN event_name = 'firmware_download' THEN ip_hash END) AS users,
+              SUM(CASE WHEN event_name = 'api_flash_started' THEN 1 ELSE 0 END) AS started,
+              SUM(CASE WHEN event_name = 'api_flash_complete' THEN 1 ELSE 0 END) AS completed,
+              SUM(CASE WHEN event_name = 'api_flash_failed' THEN 1 ELSE 0 END) AS failed,
+              MAX(timestamp) AS last_seen
+       FROM analytics_events
+       WHERE ${apiEvents}${whereTime}
+       GROUP BY source
+       ORDER BY downloads DESC, completed DESC`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT COALESCE(board, 'unknown') AS board,
+              COUNT(*) AS downloads,
+              COUNT(DISTINCT ip_hash) AS users
+       FROM analytics_events
+       WHERE event_name = 'firmware_download'${whereTime}
+       GROUP BY board
+       ORDER BY downloads DESC`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT COALESCE(version, 'unknown') AS version,
+              COUNT(*) AS downloads,
+              COUNT(DISTINCT ip_hash) AS users
+       FROM analytics_events
+       WHERE event_name = 'firmware_download'${whereTime}
+       GROUP BY version
+       ORDER BY downloads DESC`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT COALESCE(country, 'Unknown') AS country,
+              COUNT(*) AS downloads,
+              COUNT(DISTINCT ip_hash) AS users
+       FROM analytics_events
+       WHERE event_name = 'firmware_download'${whereTime}
+       GROUP BY country
+       ORDER BY downloads DESC
+       LIMIT 15`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT timestamp, event_name, board, version, country, error_message,
+              COALESCE(json_extract(event_data, '$.source'), 'unknown') AS source,
+              json_extract(event_data, '$.client_version') AS client_version
+       FROM analytics_events
+       WHERE ${apiEvents}${whereTime}
+       ORDER BY timestamp DESC
+       LIMIT 25`
+    ).bind(...bindArgs).all(),
+
+    env.DB.prepare(
+      `SELECT status, COUNT(*) AS count FROM firmware_api_keys GROUP BY status`
+    ).all().catch(() => ({ results: [] })),
+  ]);
+
+  const keyCounts = { active: 0, pending: 0, revoked: 0, rejected: 0 };
+  for (const row of keyCountsRes.results || []) {
+    keyCounts[row.status] = Number(row.count || 0);
+  }
+
+  const completed = Number(summaryRow?.completed || 0);
+  const failed = Number(summaryRow?.failed || 0);
+  const totalOutcomes = completed + failed;
+
+  return json(200, {
+    days,
+    summary: {
+      downloads: Number(summaryRow?.downloads || 0),
+      unique_users: Number(summaryRow?.unique_users || 0),
+      started: Number(summaryRow?.started || 0),
+      completed,
+      failed,
+      success_rate: totalOutcomes > 0 ? `${((completed / totalOutcomes) * 100).toFixed(1)}%` : 'N/A',
+      active_keys: keyCounts.active,
+      pending_requests: keyCounts.pending,
+      revoked_keys: keyCounts.revoked,
+    },
+    daily: (dailyRes.results || []).map(r => ({
+      date: r.date,
+      downloads: Number(r.downloads || 0),
+      users: Number(r.users || 0),
+      completed: Number(r.completed || 0),
+      failed: Number(r.failed || 0),
+    })),
+    by_source: (bySourceRes.results || []).map(r => ({
+      source: r.source,
+      downloads: Number(r.downloads || 0),
+      users: Number(r.users || 0),
+      started: Number(r.started || 0),
+      completed: Number(r.completed || 0),
+      failed: Number(r.failed || 0),
+      last_seen: r.last_seen,
+    })),
+    by_board: (byBoardRes.results || []).map(r => ({
+      board: r.board,
+      target: C5MK_BOARDS.has(r.board) ? 'c5mk' : 's3',
+      downloads: Number(r.downloads || 0),
+      users: Number(r.users || 0),
+    })),
+    by_version: (byVersionRes.results || []).map(r => ({
+      version: r.version,
+      downloads: Number(r.downloads || 0),
+      users: Number(r.users || 0),
+    })),
+    by_country: (byCountryRes.results || []).map(r => ({
+      country: r.country,
+      downloads: Number(r.downloads || 0),
+      users: Number(r.users || 0),
+    })),
+    recent: recentRes.results || [],
+  }, corsHeaders);
+}
