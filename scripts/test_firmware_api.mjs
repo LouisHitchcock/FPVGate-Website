@@ -39,7 +39,8 @@ function database() {
         return { run: async () => db.prepare(sql).run(...args),
                  first: async () => db.prepare(sql).get(...args) || null,
                  all: async () => ({ results: db.prepare(sql).all(...args) }) };
-      }, all: async () => ({ results: db.prepare(sql).all() }) };
+      }, first: async () => db.prepare(sql).get() || null,
+         all: async () => ({ results: db.prepare(sql).all() }) };
     }
   };
   return { db, binding };
@@ -393,4 +394,58 @@ test('auto_approve and email_enabled toggles control automatic approval and Rese
     }),
     env, null, { hashIP: deps.hashIP, corsHeaders: {}, fetchImpl: async () => new Response('ok') });
   assert.equal((await fallbackResp.json()).status, 'pending');
+});
+
+test('revoked keys can be archived/unarchived and Discord webhook tags user ID', async () => {
+  const { binding } = database();
+  const env = {
+    DB: binding,
+    DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/123456789012345678/test-token',
+    DISCORD_MENTION_USER_ID: '123456789012345678',
+  };
+
+  const discordCalls = [];
+  const reqResp = await handleKeyRequest(
+    new Request(ORIGIN + '/firmware/keys/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ src: 'tag-test', project_name: 'Tag Test', email: 'tag@example.com' }),
+    }),
+    env, null, {
+      hashIP: deps.hashIP,
+      corsHeaders: {},
+      fetchImpl: async (url, opts) => {
+        discordCalls.push({ url, body: JSON.parse(opts.body) });
+        return new Response(null, { status: 204 });
+      },
+    });
+  assert.equal(reqResp.status, 201);
+  assert.equal(discordCalls.length, 1);
+  assert.equal(discordCalls[0].body.content, '<@123456789012345678>');
+  assert.deepEqual(discordCalls[0].body.allowed_mentions, { parse: [], users: ['123456789012345678'] });
+  assert.equal(discordCalls[0].body.embeds[0].title, 'New Firmware API Key Request');
+
+  const list1 = await (await handleAdminListKeys(env, { corsHeaders: {} })).json();
+  const id = list1.keys[0].id;
+  // Cannot archive pending key
+  const badArch = await handleAdminKeyAction(String(id), 'archive', new Request(ORIGIN + '/x', { method: 'POST' }), env, { corsHeaders: {} });
+  assert.equal(badArch.status, 409);
+
+  // Revoke then archive
+  await handleAdminKeyAction(String(id), 'revoke', new Request(ORIGIN + '/x', { method: 'POST' }), env, { corsHeaders: {} });
+  const arch = await handleAdminKeyAction(String(id), 'archive', new Request(ORIGIN + '/x', { method: 'POST' }), env, { corsHeaders: {} });
+  assert.equal(arch.status, 200);
+
+  const mainList = await (await handleAdminListKeys(env, { corsHeaders: {}, showArchived: false })).json();
+  assert.equal(mainList.keys.length, 0);
+  assert.equal(mainList.archived_count, 1);
+
+  const archList = await (await handleAdminListKeys(env, { corsHeaders: {}, showArchived: true })).json();
+  assert.equal(archList.keys.length, 1);
+
+  // Unarchive restores to main list
+  await handleAdminKeyAction(String(id), 'unarchive', new Request(ORIGIN + '/x', { method: 'POST' }), env, { corsHeaders: {} });
+  const restored = await (await handleAdminListKeys(env, { corsHeaders: {}, showArchived: false })).json();
+  assert.equal(restored.keys.length, 1);
+  assert.equal(restored.archived_count, 0);
 });

@@ -1,6 +1,7 @@
 // Dedicated Firmware API tab: real usage analytics + developer API key management.
 (function () {
   let firmwareApiDays = 30;
+  let showArchivedKeys = false;
   const fwCharts = { daily: null, board: null, version: null };
 
   async function keysApi(path, method = 'GET', body = null) {
@@ -235,17 +236,29 @@
     }
   }
 
+  window.toggleArchivedFirmwareKeys = function () {
+    const el = document.getElementById('fwapi-show-archived');
+    showArchivedKeys = Boolean(el && el.checked);
+    void loadFirmwareApiKeys();
+  };
+
   window.loadFirmwareApiKeys = async function () {
     const tbody = document.querySelector('#fl-keys-table tbody');
     const errEl = document.getElementById('fl-keys-error');
+    const archLabel = document.getElementById('fwapi-archived-label');
     if (!tbody) return;
     if (errEl) errEl.textContent = '';
     try {
-      const data = await keysApi('/admin/firmware-keys');
+      const data = await keysApi('/admin/firmware-keys' + (showArchivedKeys ? '?archived=1' : ''));
       const keys = data.keys || [];
-      updatePendingBadge(keys.filter((k) => k.status === 'pending').length);
+      if (archLabel) archLabel.textContent = `Show Archived (${Number(data.archived_count || 0)})`;
+      if (!showArchivedKeys) {
+        updatePendingBadge(keys.filter((k) => k.status === 'pending').length);
+      }
       if (!keys.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#a0aec0">No developer API keys or requests yet</td></tr>';
+        tbody.innerHTML = showArchivedKeys
+          ? '<tr><td colspan="7" style="text-align:center;color:#a0aec0">No archived keys</td></tr>'
+          : '<tr><td colspan="7" style="text-align:center;color:#a0aec0">No developer API keys or requests yet</td></tr>';
         return;
       }
       tbody.innerHTML = keys.map((k) => {
@@ -254,7 +267,9 @@
           : escHtml(k.project_name);
         const notesLine = k.notes ? `<div style="font-size:11px;color:#718096;margin-top:2px">${escHtml(k.notes)}</div>` : '';
         let actions = '';
-        if (k.status === 'pending') {
+        if (k.archived_at) {
+          actions = `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'unarchive','${escHtml(k.src)}')">Unarchive</button>`;
+        } else if (k.status === 'pending') {
           actions =
             `<button type="button" class="btn btn-sm btn-primary" onclick="firmwareKeyAction(${k.id},'approve','${escHtml(k.src)}')">Approve &amp; Email</button> ` +
             `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'reject','${escHtml(k.src)}')">Reject</button>`;
@@ -262,6 +277,8 @@
           actions =
             `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'rotate','${escHtml(k.src)}')">Rotate &amp; Email</button> ` +
             `<button type="button" class="btn btn-sm btn-danger" onclick="firmwareKeyAction(${k.id},'revoke','${escHtml(k.src)}')">Revoke</button>`;
+        } else if (k.status === 'revoked' || k.status === 'rejected') {
+          actions = `<button type="button" class="btn btn-sm btn-secondary" onclick="firmwareKeyAction(${k.id},'archive','${escHtml(k.src)}')">Archive</button>`;
         }
         return `<tr>
           <td><strong><code>${escHtml(k.src)}</code></strong></td>
@@ -354,6 +371,8 @@
       reject: `Reject the API key request for "${src}"?`,
       rotate: `Rotate the API key for "${src}"? The previous key will stop working immediately.`,
       revoke: `Revoke the API key for "${src}"? Downloads using this key will immediately fail.`,
+      archive: `Archive "${src}"? It will move out of the main list into Archived.`,
+      unarchive: `Move "${src}" back to the main list?`,
     };
     if (!confirm(labels[action] || `Run ${action}?`)) return;
     try {

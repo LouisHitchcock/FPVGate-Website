@@ -233,18 +233,61 @@ export async function sendApiKeyEmail(env, { to, src, projectName, apiKey }, fet
   }
 }
 
-async function notifyDiscordRequest(env, { src, projectName, email, projectUrl }, fetchImpl = fetch) {
-  if (!env?.DISCORD_WEBHOOK_URL) return;
+export async function notifyDiscordRequest(env, { src, projectName, email, projectUrl, notes, status = 'pending' }, fetchImpl = fetch) {
+  const rawUrl = (env?.DISCORD_WEBHOOK_URL || '').trim();
+  if (!rawUrl) return { sent: false, reason: 'DISCORD_WEBHOOK_URL not configured' };
+  let webhook;
   try {
-    await fetchImpl(env.DISCORD_WEBHOOK_URL, {
+    webhook = new URL(rawUrl);
+    if (webhook.protocol !== 'https:' || webhook.hostname !== 'discord.com' || webhook.port ||
+        !/^\/api(?:\/v\d+)?\/webhooks\/\d+\/[\w.-]+\/?$/.test(webhook.pathname)) {
+      return { sent: false, reason: 'invalid webhook URL' };
+    }
+  } catch (_) {
+    return { sent: false, reason: 'invalid webhook URL' };
+  }
+
+  const userId = /^\d{15,22}$/.test(env?.DISCORD_MENTION_USER_ID || '') ? env.DISCORD_MENTION_USER_ID : null;
+  const roleId = /^\d{15,22}$/.test(env?.DISCORD_MENTION_ROLE_ID || '') ? env.DISCORD_MENTION_ROLE_ID : null;
+  const mentions = [];
+  if (userId) mentions.push(`<@${userId}>`);
+  if (roleId) mentions.push(`<@&${roleId}>`);
+
+  const fields = [
+    { name: 'Tool ID (src)', value: `\`${src}\``, inline: true },
+    { name: 'Project', value: projectName || src, inline: true },
+    { name: 'Status', value: status === 'active' ? 'Auto-approved' : 'Pending review', inline: true },
+    { name: 'Email', value: email || '-', inline: true },
+  ];
+  if (projectUrl) fields.push({ name: 'Project URL', value: projectUrl, inline: false });
+  if (notes) fields.push({ name: 'Notes', value: notes.slice(0, 300), inline: false });
+
+  try {
+    const res = await fetchImpl(webhook.toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        content: `New Firmware API key request: **${src}** (${projectName}) from ${email}${projectUrl ? ' — ' + projectUrl : ''}\nApprove in ${SITE}/admin/`,
+        ...(mentions.length ? { content: mentions.join(' ') } : {}),
+        allowed_mentions: {
+          parse: [],
+          ...(userId ? { users: [userId] } : {}),
+          ...(roleId ? { roles: [roleId] } : {}),
+        },
+        embeds: [{
+          title: status === 'active' ? 'Auto-Approved Firmware API Key' : 'New Firmware API Key Request',
+          description: status === 'active'
+            ? `Key was auto-approved and emailed. View in ${SITE}/admin/`
+            : `Open **Firmware API** in ${SITE}/admin/ to approve or reject.`,
+          color: status === 'active' ? 0x48bb78 : 0xed8936,
+          fields,
+          timestamp: new Date().toISOString(),
+        }],
       }),
     });
+    return { sent: res.ok };
   } catch (err) {
     console.error('Discord key request notification failed:', err);
+    return { sent: false, reason: err.message || 'network error' };
   }
 }
 
@@ -347,7 +390,7 @@ export async function handleKeyRequest(request, env, ctx, { hashIP, corsHeaders,
     ).run();
   }
 
-  const notify = notifyDiscordRequest(env, { src, projectName, email, projectUrl }, fetchImpl);
+  const notify = notifyDiscordRequest(env, { src, projectName, email, projectUrl, notes, status }, fetchImpl);
   if (ctx && ctx.waitUntil) ctx.waitUntil(notify); else await notify;
 
   return json(201, {
@@ -361,14 +404,20 @@ export async function handleKeyRequest(request, env, ctx, { hashIP, corsHeaders,
   }, corsHeaders);
 }
 
-// Admin: GET /admin/firmware-keys
-export async function handleAdminListKeys(env, { corsHeaders }) {
+// Admin: GET /admin/firmware-keys?archived=0|1
+export async function handleAdminListKeys(env, { corsHeaders, showArchived = false }) {
+  const filter = showArchived ? 'WHERE archived_at IS NOT NULL' : 'WHERE archived_at IS NULL';
   const { results: keys } = await env.DB.prepare(
     `SELECT id, src, project_name, contact_email, project_url, notes, status,
-            key_prefix, created_at, approved_at, revoked_at, last_used_at
+            key_prefix, created_at, approved_at, revoked_at, last_used_at, archived_at
      FROM firmware_api_keys
+     ${filter}
      ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'active' THEN 1 ELSE 2 END, created_at DESC`
   ).all();
+
+  const archivedRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS count FROM firmware_api_keys WHERE archived_at IS NOT NULL`
+  ).first().catch(() => ({ count: 0 }));
 
   let countsBySrc = {};
   try {
@@ -390,7 +439,11 @@ export async function handleAdminListKeys(env, { corsHeaders }) {
     ...k,
     downloads: countsBySrc[k.src] || 0,
   }));
-  return json(200, { keys: enriched, exempt_sources: [...EXEMPT_SOURCES] }, corsHeaders);
+  return json(200, {
+    keys: enriched,
+    archived_count: Number(archivedRow?.count || 0),
+    exempt_sources: [...EXEMPT_SOURCES],
+  }, corsHeaders);
 }
 
 // Admin: POST /admin/firmware-keys (issue a key directly)
@@ -522,6 +575,23 @@ export async function handleAdminKeyAction(id, action, request, env, { corsHeade
       `UPDATE firmware_api_keys SET status = 'revoked', key_hash = NULL, revoked_at = ? WHERE id = ?`
     ).bind(now, keyId).run();
     return json(200, { ok: true, id: keyId, src: row.src, status: 'revoked' }, corsHeaders);
+  }
+
+  if (action === 'archive') {
+    if (row.status !== 'revoked' && row.status !== 'rejected') {
+      return json(409, { error: 'Only revoked or rejected keys can be archived' }, corsHeaders);
+    }
+    await env.DB.prepare(
+      `UPDATE firmware_api_keys SET archived_at = ? WHERE id = ?`
+    ).bind(now, keyId).run();
+    return json(200, { ok: true, id: keyId, src: row.src, archived: true }, corsHeaders);
+  }
+
+  if (action === 'unarchive') {
+    await env.DB.prepare(
+      `UPDATE firmware_api_keys SET archived_at = NULL WHERE id = ?`
+    ).bind(keyId).run();
+    return json(200, { ok: true, id: keyId, src: row.src, archived: false }, corsHeaders);
   }
 
   return json(404, { error: 'Unknown action' }, corsHeaders);

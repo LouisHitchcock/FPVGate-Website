@@ -333,6 +333,12 @@
 <label style="display:inline-flex;align-items:center;gap:5px;font-size:13px"><input name="send_email" type="checkbox" checked> Email key</label>
 <button type="submit" class="btn btn-sm btn-primary">+ Issue Key</button>
 </form>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+<span style="font-size:12px;color:#718096">Revoked or rejected keys can be archived to keep this list tidy.</span>
+<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+<input type="checkbox" id="fwapi-show-archived" onchange="toggleArchivedFirmwareKeys()"> <span id="fwapi-archived-label">Show Archived (0)</span>
+</label>
+</div>
 <div class="table-responsive"><table id="fl-keys-table"><thead><tr><th>Tool ID (src)</th><th>Project</th><th>Email</th><th>Status</th><th>Downloads</th><th>Last Used</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
@@ -756,7 +762,7 @@
 <script src="script.js?v=20261209-reship"></script>
 <script src="shipping.js?v=20261130-tracking"></script>
 <script src="c5-analytics.js?v=20261116-c5"></script>
-<script src="firmware-keys.js?v=20261212c"></script>
+<script src="firmware-keys.js?v=20261212d"></script>
 <script src="support.js?v=20261117-full"></script>
 <script src="returns.js?v=20261117-full"></script>
 <script src="discounts.js?v=20261208-discounts"></script>

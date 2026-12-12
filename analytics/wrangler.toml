@@ -25,6 +25,8 @@ bucket_name = "fpvgate-downloads"
 # RESEND_API_KEY - Optional: sends approved Firmware API keys by email via Resend
 # FROM_EMAIL - Optional: sender address (defaults to FPVGate <noreply@fpvgate.xyz>)
 # DISCORD_WEBHOOK_URL - Optional: notifies Discord when a developer requests an API key
+# DISCORD_MENTION_USER_ID - Optional: Discord user ID to @mention on new API key requests
+# DISCORD_MENTION_ROLE_ID - Optional: Discord role ID to @mention on new API key requests
 
 [triggers]
 crons = ["37 3 * * *"]

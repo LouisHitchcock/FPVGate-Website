@@ -87,12 +87,13 @@ export default {
           return handleAdminUpdateSettings(request, env, { corsHeaders });
         }
         if (url.pathname === '/admin/firmware-keys' && request.method === 'GET') {
-          return handleAdminListKeys(env, { corsHeaders });
+          const showArchived = url.searchParams.get('archived') === '1';
+          return handleAdminListKeys(env, { corsHeaders, showArchived });
         }
         if (url.pathname === '/admin/firmware-keys' && request.method === 'POST') {
           return handleAdminCreateKey(request, env, { corsHeaders });
         }
-        const actionMatch = /^\/admin\/firmware-keys\/(\d+)\/(approve|reject|revoke|rotate)$/.exec(url.pathname);
+        const actionMatch = /^\/admin\/firmware-keys\/(\d+)\/(approve|reject|revoke|rotate|archive|unarchive)$/.exec(url.pathname);
         if (actionMatch && request.method === 'POST') {
           return handleAdminKeyAction(actionMatch[1], actionMatch[2], request, env, { corsHeaders });
         }
