@@ -1,0 +1,2134 @@
+# FPVGate developer documentation
+
+Source: https://fpvgate.xyz/llms.txt. Each section below is a separate document.
+
+
+---
+
+<!-- https://fpvgate.xyz/developers/quickstart.md -->
+
+# FPVGate Integration Quickstart
+
+Connect timing, scoring, overlay and race-control software to an FPVGate in a
+few minutes. This page covers the supported **Timing API v1** path; every
+route, field and error code is listed in the [API Reference](api-reference.md).
+
+- **Applies to:** FPVGate v1.9.1 and v1.9.0.
+- **Transport:** HTTP + JSON, WebSocket or Server-Sent Events, on the gate's
+  local network. There is no cloud service in between.
+- **Authentication:** none. Anything that can reach the gate can control it,
+  so keep it on a trusted network.
+
+---
+
+## 1. Find the gate
+
+Join the gate's hotspot (the gate is `192.168.4.1`), or put your computer on
+the same network as a station or Ethernet gate.
+
+To find gates automatically, broadcast the UDP payload `FPVGATE_DISCOVER_V1`
+to port `39491`. Each gate replies to the sender with a JSON object that
+includes `uid`, `gateId`, `gateName`, `bootId`, `version`, `board`, `nodesMax`,
+`rawMax`, `httpPort` and `wsPath`.
+
+```python
+import json, socket
+
+sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+sock.settimeout(1.5)
+sock.sendto(b"FPVGATE_DISCOVER_V1", ("255.255.255.255", 39491))
+
+try:
+    while True:
+        data, (ip, _) = sock.recvfrom(2048)
+        gate = json.loads(data)
+        print(ip, gate["gateName"], gate["gateId"], gate["wsPath"])
+except socket.timeout:
+    pass
+```
+
+## 2. Read the gate's capabilities
+
+`GET /api/v1/info` describes the receiver, slot count, thresholds, frequencies
+and race state. Call it before tuning or subscribing.
+
+```bash
+curl http://192.168.4.1/api/v1/info
+```
+
+Use `radio.rawMax` to pick the RSSI scale (`255` single-pilot, `1023` C5) and
+`radio.nodesMax` for the number of slots. Check `capabilities` before relying
+on optional features such as `raceControl` or `traces`.
+
+## 3. Stream passes over WebSocket
+
+Connect to `ws://<gate>/api/v1/ws`. The first frame is `hello`. By default the
+gate sends `rssi`, `enter`, `exit`, `pass`, `race` and `slot` events.
+
+Opening the stream starts a 15-second timing lease. Send `ping` at least every
+10 seconds while you are timing. At most four WebSocket clients are served at
+once.
+
+```javascript
+const gate = "192.168.4.1";
+let lastSeq = 0;
+let bootId = null;
+
+const ws = new WebSocket(`ws://${gate}/api/v1/ws`);
+
+ws.onmessage = ({ data }) => {
+  const msg = JSON.parse(data);
+  switch (msg.type) {
+    case "hello":
+      // A new bootId means the gate restarted and sequence numbers reset.
+      if (bootId !== null && msg.bootId !== bootId) lastSeq = 0;
+      bootId = msg.bootId;
+      ws.send(JSON.stringify({ op: "replay", since: lastSeq }));
+      break;
+    case "pass":
+      if (msg.seq <= lastSeq) break;       // already handled
+      lastSeq = msg.seq;
+      console.log(`slot ${msg.slot} passed at ${msg.us} us (peak ${msg.peak})`);
+      break;
+    case "replayEnd":
+      if (msg.truncated) console.warn("Some passes were older than the buffer");
+      break;
+    case "race":
+      console.log("race", msg.state, msg.elapsedMs);
+      break;
+  }
+};
+
+// Keep the timing lease alive.
+setInterval(() => {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ op: "ping", t: Date.now() }));
+}, 5000);
+```
+
+The same in Python, using the [`websockets`](https://pypi.org/project/websockets/)
+package:
+
+```python
+import asyncio, json, websockets
+
+async def main(gate="192.168.4.1"):
+    last_seq = 0
+    async with websockets.connect(f"ws://{gate}/api/v1/ws") as ws:
+        async def keepalive():
+            while True:
+                await ws.send(json.dumps({"op": "ping"}))
+                await asyncio.sleep(5)
+        asyncio.create_task(keepalive())
+
+        async for raw in ws:
+            msg = json.loads(raw)
+            if msg["type"] == "hello":
+                await ws.send(json.dumps({"op": "replay", "since": last_seq}))
+            elif msg["type"] == "pass" and msg["seq"] > last_seq:
+                last_seq = msg["seq"]
+                print(f"slot {msg['slot']} pass at {msg['us']} us")
+
+asyncio.run(main())
+```
+
+Reduce traffic with `subscribe`. For example, passes and race state only:
+
+```json
+{"op":"subscribe","events":["pass","race"],"rssiHz":0}
+```
+
+Prefer HTTP? `GET /api/v1/events` is a Server-Sent Events stream carrying the
+same event objects, and `GET /api/v1/clock` renews the lease for HTTP-only
+clients.
+
+## 4. Never miss a pass
+
+The gate keeps the latest 64 finalized passes, numbered by `seq`.
+
+1. Store the highest `seq` you have processed.
+2. On reconnect, send `{"op":"replay","since":<seq>}` over WebSocket, or call
+   `GET /api/v1/passes?since=<seq>` over HTTP.
+3. If `truncated` is `true`, the passes you asked for are no longer buffered.
+4. If `bootId` changes, the gate rebooted: start again from `since=0`.
+
+Pass timestamps (`us`) come from the gate's monotonic microsecond clock. Use
+`ping`/`pong` (`clientTs` and `gateUs`) to map them to your own clock.
+
+## 5. Tune slots
+
+Set frequencies, thresholds and pilot names for one or more slots. Changes
+live in RAM until reboot unless you send `"persist": true`.
+
+```bash
+curl -X POST http://192.168.4.1/api/v1/slots \
+  -H "Content-Type: application/json" \
+  -d '{"slots":[{"slot":0,"frequencyMhz":5658,"enter":72,"exit":68,"name":"Viper"}],"persist":false}'
+```
+
+`enter` must be greater than `exit`. Frequency `0` parks a slot. An invalid
+batch applies nothing.
+
+## 6. Control a race
+
+```bash
+curl -X POST http://192.168.4.1/api/v1/race/start
+curl      http://192.168.4.1/api/v1/race
+curl -X POST http://192.168.4.1/api/v1/race/stop
+```
+
+On a C5 gate, `start` returns `202` (queued) and `409` if the gate is busy.
+To test your integration without a quad, publish a synthetic pass:
+
+```bash
+curl -X POST http://192.168.4.1/api/v1/passes/test \
+  -H "Content-Type: application/json" -d '{"slot":0,"peak":120}'
+```
+
+## 7. Fetch saved results
+
+`GET /api/v1/race-results` returns up to four saved races per page, newest
+first. Follow `nextBefore` while `hasMore` is true.
+
+```python
+import requests
+
+gate, before, races = "http://192.168.4.1", None, []
+while True:
+    params = {"before": before} if before else {}
+    page = requests.get(f"{gate}/api/v1/race-results", params=params, timeout=5).json()
+    races += page["races"]
+    if not page["hasMore"]:
+        break
+    before = page["nextBefore"]
+
+for race in races:
+    for run in race["runs"]:
+        print(race["name"], run["name"], run["lapTimesMs"])
+```
+
+A `503` with `Retry-After: 1` means the history store is busy: wait and retry.
+
+---
+
+## Integration checklist
+
+- [ ] Discover gates over UDP, or let the user enter an address.
+- [ ] Read `/api/v1/info` and respect `nodesMax`, `rawMax` and `capabilities`.
+- [ ] Keep the lease alive with `ping` (WebSocket) or `/api/v1/clock` (HTTP).
+- [ ] Track `seq` and `bootId`, and replay after every reconnect.
+- [ ] Handle `409` (busy or race running) and `503` (temporarily unavailable).
+- [ ] Browser apps: CORS is open on every `/api` route in v1.9.1.
+
+## Next steps
+
+- [API Reference](api-reference.md): every HTTP, SSE and WebSocket route.
+- [Firmware Releases & OTA API](api-reference.md#14-firmware-releases-and-ota-updates):
+  fetch official binaries from `api.fpvgate.xyz` (no GitHub API required) and
+  flash over USB or OTA — [request a free API key](firmware-api-key.html).
+- [Development Guide](development-guide.md): build the firmware and web UI
+  from source.
+- Questions and integration showcases: [FPVGate Discord](https://discord.gg/XwammuWCCj)
+  and [GitHub Discussions](https://github.com/LouisHitchcock/FPVGate/discussions).
+
+
+---
+
+<!-- https://fpvgate.xyz/developers/api-reference.md -->
+
+# FPVGate API Reference
+
+Unified reference for every HTTP, SSE and WebSocket route exposed by FPVGate.
+This covers the **v1.9.1** firmware and the routes it inherited from **v1.9.0**.
+
+- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.1` and later) and v1.9.0.
+- **Source of truth:** the `v1.9.1` branch at `55d1afd` (11 December 2026).
+  Endpoints, parameters and response fields are taken from that source.
+- **Legacy status:** routes marked `v1.9.0` are present in both releases;
+  routes marked `v1.9.1` were added or changed in v1.9.1.
+- Build-flag routes are noted inline and are only present on builds that
+  enable them.
+
+---
+
+## Conventions
+
+| Item | Value |
+| --- | --- |
+| Base URL | `http://<gate>/` — hotspot `192.168.4.1`, fallback `192.168.8.1`, or the configured Ethernet/station address |
+| Authentication | None. The API is open to anything that can reach the gate. Do not expose it to an untrusted network. |
+| Request bodies | JSON (`application/json`) unless a route says otherwise. Form endpoints accept `application/x-www-form-urlencoded`. |
+| Response bodies | JSON unless stated. Errors vary between `{"status":"ERROR","message":"..."}` and `{"error":"..."}`. |
+| Slots | Zero-based. A C5 receiver exposes 8 slots; a single-pilot receiver exposes slot 0. |
+| Clock | Pass and edge timestamps ending in `Us`, and `us`, are the gate's monotonic microsecond clock. `bootId` changes on every boot. |
+| CORS (v1.9.1) | Every `/api` response and `OPTIONS` preflight carries `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS`, `Access-Control-Allow-Headers: *` and `Access-Control-Allow-Private-Network: true`. |
+| Version tags | `v1.9.0` = present in v1.9.0 and v1.9.1. `v1.9.1` = new or changed in v1.9.1. |
+
+> **Discovery not covered by a route:** send the UDP payload
+> `FPVGATE_DISCOVER_V1` to port `39491` on the local subnet. The gate replies
+> with `uid`, `gateId`, `gateName`, `bootId`, `version`, `board`, `nodesMax`,
+> `rawMax`, `httpPort` and `wsPath`.
+
+---
+
+## Route map
+
+| Area | Routes |
+| --- | --- |
+| Timing API v1 | `/api/v1/info`, `/clock`, `/events`, `/passes`, `/passes/test`, `/slots`, `/slots/{n}`, `/race`, `/race/countdown`, `/race/start`, `/race/stop`, `/race/clear`, `/event`, `/diagnostics`, `/traces`, `/traces/{timestamp}`, `/race-results`, `/ws` |
+| Live race / C5 | `/api/c5/race`, `/race/discard`, `/race/save`, `/race/recalculate`, `/race/setLaps`, `/api/c5/addLap`, `/discardLap`, `/deleteLap`, `/api/c5/trace`, `/trace.bin`, `/api/c5/firmware`, `/update`, `/monitor`, `/diagState`, `/diagPriority` |
+| Legacy timer | `/timer/start`, `/countdown`, `/stop`, `/lap`, `/addLap`, `/playbackStart`, `/playbackLap`, `/playbackStop`, `/clearLaps`, `/syncStatus`, `/ping`, `/testSlaveToMaster`, `/remoteLap`, `/rssiStart`, `/rssiStop`, `/distance` |
+| History / events | `/races`, `/races/download`, `/races/downloadOne`, `/races/save`, `/races/upload`, `/races/delete`, `/races/clear`, `/races/update`, `/races/updateLaps`, `/api/event`, `/api/marshal/rssi` |
+| Tracks | `/tracks`, `/tracks/create`, `/tracks/update`, `/tracks/delete`, `/tracks/select`, `/tracks/clear` |
+| Configuration / system | `/config`, `/status`, `/version`, `/api/system/info`, `/api/system/reboot`, `/reboot`, `/api/wifi` |
+| Logs / storage / diagnostics | `/api/debuglog`, `/api/log/recent`, `/api/log/status`, `/api/log/sd`, `/api/log/file`, `/storage/initsd`, `/storage/sdtest`, `/api/storage/sd-retry`, `/api/selftest`, `/api/spitest`, `/api/coredump`, `/api/coredump/summary`, `/api/coredump/erase`, `/api/usbnet/status`, `/api/usbnet/regs` |
+| LEDs / buzzer / calibration | `/led/*`, `/api/buzzer/test`, `/buzzer/volume`, `/calibration/start`, `/calibration/stop`, `/calibration/data` |
+| LED controllers (webhooks) | `/webhooks`, `/webhooks/add`, `/webhooks/update`, `/webhooks/remove`, `/webhooks/clear`, `/webhooks/enable`, `/webhooks/send`, `/webhooks/trigger/flash`, `/webhooks/trigger/off`, `/api/network/devices`, `/api/network/devices/scan` |
+| Legacy pass/RSSI bridge | `/api/rh/info`, `/api/rh/clock`, `/api/rh/testPass`, `/api/rh/node`, `/api/rh/events` |
+| Streams / static | `/events` (SSE), `/api/rh/events` (SSE), `/api/v1/ws` (WebSocket), `/api/v1/events` (SSE), `/`, `/status` aliases, `/vert-OSD`, `/handcamOverlay`, `/voice_*/*`, `/sounds_*/*`, `/update` |
+| Firmware & OTA | `/ota/start`, `/ota/upload`, `/update`, `/api/c5/firmware`, `/api/c5/update`, `https://api.fpvgate.xyz/firmware`, `/firmware/c5mk`, `/dl/{version}/{board}/{file}`, `/dl/c5mk/{version}/{board}/{file}`, `/track` |
+
+---
+
+## 1. Timing API v1 (v1.9.1)
+
+The v1 API is the supported surface for external timing and scoring tools. It
+is consistent across transports: the same event objects are sent on the
+WebSocket, on SSE and in HTTP replay.
+
+### 1.1 Discovery
+
+`GET /api/v1/info` returns the receiver, slot count, thresholds, frequencies,
+race state and capabilities. Use it before tuning or subscribing.
+
+```json
+{
+  "us": 123456789,
+  "bootId": 42,
+  "latestPassSeq": 17,
+  "schemaVersion": 1,
+  "gateId": "A1B2C3",
+  "uid": "a1b2c3d4e5f6",
+  "gateName": "FPVGate 1",
+  "hostname": "fpvgate.local",
+  "version": "1.9.1",
+  "board": "FPVGateC5MKAIO",
+  "capabilities": ["ws", "sse", "passes", "edges", "rssi", "replay",
+                   "volatileSlots", "raceResults", "raceControl",
+                   "eventDirector", "diagnostics", "traces"],
+  "radio": {
+    "type": "c5",
+    "id": 2,
+    "nodesMax": 8,
+    "rawMax": 1023,
+    "rssiMax": 255,
+    "maxRssiHz": 50,
+    "minMhz": 5180,
+    "maxMhz": 5917,
+    "parkMhz": 0,
+    "gain": { "value": 42, "min": 0, "max": 89 },
+    "filter": { "kind": "shared-median", "medianMs": 0 },
+    "maxSampleHz": 100
+  },
+  "slots": [
+    {
+      "slot": 0,
+      "frequencyMhz": 5658,
+      "enabled": true,
+      "enter": 72,
+      "exit": 68,
+      "name": "Viper",
+      "phonetic": "Viper",
+      "color": "#0080FF",
+      "racing": true,
+      "inside": false
+    }
+  ],
+  "race": { "state": "idle", "eventMode": false, "groupName": "", "activeStep": null }
+}
+```
+
+`radio.rawMax` selects the RSSI scale: `255` for a single-pilot receiver,
+`1023` for C5. `radio.filter.kind` is `shared-median`, `legacy-ema`,
+`novacore` or `rx5808`.
+
+### 1.2 Clock and keepalive
+
+`GET /api/v1/clock` returns `us`, `bootId` and `latestPassSeq`, and renews the
+15-second timing lease. Repeated `GET /api/v1/clock` calls are a valid
+keepalive for HTTP-only clients.
+
+### 1.3 Passes and replay
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/passes` | `since` (sequence number) | `latestSeq`, `bootId`, `truncated`, `passes[]` |
+
+The gate retains the latest 64 finalized passes. `truncated: true` means the
+requested sequence is older than the buffer. Only passes are replayable. A
+malformed `since` returns `400`.
+
+### 1.4 Slot tuning
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/slots` | `{"slots":[...],"gain":42,"persist":false}` | `200 {"ok":true}`, `400` invalid, `503` write failed |
+| `POST` | `/api/v1/slots/{n}` | Partial object for slot `n` | Same |
+
+A batch accepts 1–8 distinct slots on C5 or slot 0 on a single-pilot receiver.
+Supported fields per slot are `slot`, `frequencyMhz`, `enter`, `exit`, `name`,
+`phonetic`, `color` (`#RRGGBB`) and `racing`. Frequency `0` parks a slot.
+Thresholds are `0–255` and `enter` must be strictly greater than `exit`. Names
+are limited to 20 UTF-8 bytes. `gain` is C5-only, `0–89`.
+
+Writes default to a RAM overlay; reboot restores the saved profile. Set
+`persist: true` to save the effective settings. Invalid batches apply nothing.
+
+### 1.5 Synthetic passes
+
+`POST /api/v1/passes/test` with `{"slot":0,"peak":120}` publishes `enter`,
+`pass` and `exit` in that order. It takes a sequence number and appears in
+replay, but does not create a lap or modify saved results. Returns
+`200 {"ok":true}`, or `400` for an invalid slot or peak.
+
+### 1.6 Race state and control
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `GET` | `/api/v1/race` | `state`, `elapsedMs`, `maxLaps`, `timeLimitS`, `groupName`, `activeStep`, `heatStep`, `slots[]` |
+| `POST` | `/api/v1/race/countdown` | Requests the countdown cue |
+| `POST` | `/api/v1/race/start` | Starts the race; `202` on C5 (queued), `409` if busy |
+| `POST` | `/api/v1/race/stop` | Stops and saves through the normal path |
+| `POST` | `/api/v1/race/clear` | Clears the live lap table; a C5 race must be stopped and saved first |
+
+Each `slots[]` entry contains `slot`, `laps[]`, `bestLapMs` and `lastLapMs`.
+`state` is `idle`, `countdown`, `running` or `finished`.
+
+> These four POST routes are rewritten to the legacy `/timer/*` handlers, so
+their success bodies use the legacy shape (`{"status":"OK"}`), not
+`{"ok":true}`.
+
+### 1.7 Event Director document
+
+`GET /api/v1/event` returns:
+
+```json
+{ "schemaVersion": 1, "gateId": "A1B2C3", "event": { ... } }
+```
+
+`404` means no event is stored; `503` means event storage is busy.
+
+### 1.8 Diagnostics
+
+`GET /api/v1/diagnostics` returns:
+
+- `c5Online`, `c5Connected`, `c5Version`
+- `scanRateHz`, `scanRecords`, `sweepHz` (`null` when no scan is running)
+- `uartErrors.frame`, `uartErrors.parity`
+- `passCounts.latestSeq`, `passCounts.c5QueueFull`
+- `batteryV`, `vbatMv`, `heapFree`, `uptimeS`
+- `wifiRssi`, `ethLink`
+- `linkedClients.ws`, `linkedClients.sse`, `linkedClients.lease`
+
+### 1.9 Saved traces
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `GET` | `/api/v1/traces` | `{schemaVersion, gateId, traces[]}` |
+| `GET` | `/api/v1/traces/{timestamp}` | Trace for the saved race |
+
+Trace responses are `application/octet-stream` for v2 recordings and
+`application/json` for legacy recordings. Check `Content-Type` before
+decoding. The JSON form is:
+
+```json
+{ "timestamp": 1796169600, "intervalMs": 20, "sampleCount": 4500,
+  "truncated": false, "samples": [12, 14, 13] }
+```
+
+The live WebSocket remains the source for full-resolution C5 peaks and
+threshold edges.
+
+### 1.10 Saved race results
+
+`GET /api/v1/race-results` returns up to four saved races per page, newest
+first.
+
+```json
+{
+  "schemaVersion": 1,
+  "races": [{
+    "timestamp": 1796169600,
+    "name": "Heat 1",
+    "trackName": "Club track",
+    "runs": [{
+      "name": "Pilot A",
+      "callsign": "PilotA",
+      "slot": 0,
+      "frequencyMhz": 5658,
+      "gate1Ms": 1400,
+      "lapTimesMs": [8100, 7900]
+    }]
+  }],
+  "hasMore": false,
+  "nextBefore": 0,
+  "total": 1
+}
+```
+
+Follow `nextBefore` as an exclusive `before` query parameter while `hasMore`
+is true. A malformed cursor returns `400`; a busy history store returns `503`
+with `Retry-After: 1`.
+
+- `timestamp` is the saved race's Unix timestamp in seconds and its local
+  history key.
+- `slot` is zero-based when known. `slot` and `frequencyMhz` are `null` when
+  unknown.
+- `gate1Ms` is the first crossing's elapsed time, or `null` when there were no
+  crossings. `lapTimesMs` holds subsequent lap durations.
+- Pagination re-reads saved history on each request. Start a fresh walk to
+  pick up new or edited races.
+
+---
+
+## 2. WebSocket API (v1.9.1)
+
+Connect to `ws://<gate>/api/v1/ws`. The first text frame is `hello`:
+
+```json
+{
+  "type": "hello",
+  "us": 123456789,
+  "bootId": 42,
+  "latestPassSeq": 17,
+  "schemaVersion": 1,
+  "gateId": "A1B2C3",
+  "uid": "a1b2c3d4e5f6",
+  "gateName": "FPVGate 1",
+  "sampleHzMax": 100,
+  "capabilities": ["rssiBatch", "rssiReplay", "set_nodes", "identify", "health", "scan"],
+  "discoveryPort": 39491,
+  "nodesMax": 8,
+  "rawMax": 1023,
+  "rssiHz": 30,
+  "maxRssiHz": 50
+}
+```
+
+Commands use `op` or `cmd` interchangeably. An optional `id` is echoed on the
+acknowledgement or reply.
+
+### 2.1 Commands
+
+| Command | Fields | Reply |
+| --- | --- | --- |
+| `ping` | `t` (or `clientTs`) | `{"type":"pong","t":...,"clientTs":...,"us":...,"gateUs":...,"bootId":...,"latestPassSeq":...}` |
+| `subscribe` | `events[]`, `rssiHz` (0–50), `sampleHz` (0–100), `batchSize` | Acknowledgement; omitted fields keep their current value |
+| `replay` | `since` | Buffered `pass` events, then `{"type":"replayEnd","latestSeq":N,"truncated":bool}` |
+| `rssi_replay` | `since` | Buffered `rssiBatch` frames, then `{"type":"rssiReplayEnd","latestSeq":N,"truncated":bool}` |
+| `set_nodes` | `nodes[]`, optional `gain`, `persist` | `{"type":"set_nodes","ok":bool,"status":N}` |
+| `health` | — | `{"type":"health",...}` with C5 status, scan rate, link state, battery, heap, uptime |
+| `identify` | `on` (bool) | Acknowledgement; pulses LEDs and chirps the buzzer for 15 s |
+| `race_state` | `state` = `countdown` / `running` / `finished` / `idle` | Acknowledgement; cues local hardware |
+| `lap_fx` | optional `lapMs`, `slot`, `color` (`#RRGGBB`) | Acknowledgement; flashes lap LEDs (using `color`, else the `slot`'s pilot colour, else white) |
+| `scan` | `mode`, `startMhz`, `stopMhz`, `stepMhz` | Scan acknowledgement; see §2.5 |
+
+The default subscription includes `rssi`, `enter`, `exit`, `pass`, `race`
+and `slot`, with RSSI at 30 Hz. Add `effect` to the `events` array to opt in
+to accepted cue requests. At most four WebSocket clients are served at once.
+Send a `ping` at least every 10 s while using the gate for external timing;
+opening the stream starts a 15-second lease.
+
+`set_nodes` accepts one entry per slot (`nodesMax` entries). Each entry may set
+`slot` (defaults to the array index), `frequencyMhz` (or `freqMhz`), `enabled`,
+`enter`, `exit`, `name`, `phonetic`, `color` (`#RRGGBB`) and `racing` — the
+same slot fields as `POST /api/v1/slots`. `enabled: false` or frequency `0`
+parks a slot. Settings are volatile unless `persist: true`. Antenna and dBm
+fields are not available.
+
+### 2.2 Event objects
+
+| Event | Fields |
+| --- | --- |
+| `rssi` | `us`, `rssi[]`, `raw[]`, `peakAge[]`, `inMask` |
+| `enter` | `bootId`, `slot`, `frequencyMhz`, `us`, `rssi`, `raw`, `threshold` |
+| `exit` | Same as `enter`, plus `peak` and `rawPeak` |
+| `pass` | `bootId`, `seq`, `slot`, `frequencyMhz`, `us`, `levelUs`, `enterUs`, `exitUs`, `peak`, `rawPeak`, `node`, `freqMhz`, `peakUs`, `floorRaw` |
+| `race` | `state`, `us`, `elapsedMs`, `groupName`, `activeStep` |
+| `slot` | `slot`, `frequencyMhz`, `enabled`, `enter`, `exit`, `name`, `phonetic`, `color`, `racing`, `inside`, `gain`, `persisted` |
+| `effect` | Accepted `identify`, `race_state` and `lap_fx` cue requests |
+
+For C5, `raw` is the highest admitted 10-bit sample and `rssi` is
+`raw / 4` rounded down. A pass commits after 300 ms below exit; re-entry in
+that interval can produce more edges for the same pass. `us` is the midpoint
+of the full-resolution peak and `levelUs` the midpoint at the 0–255 scale.
+
+### 2.3 Sampled RSSI stream
+
+`subscribe` with `sampleHz: 50` or `sampleHz: 100` enables `rssiBatch`
+frames. At 100 Hz, `batchSize` may be 2–4 rows; at 50 Hz, two rows. Each
+frame contains `seq`, `seqStep`, `bootId`, `gateUs`, `dtUs`, `offsetUs[]`,
+`enabledMask[]`, `samples[][]`, `truncated` and `replay`.
+
+Add each row's `offsetUs` to `gateUs` for its timestamp. A row is a snapshot
+of the latest filtered receiver values; disabled slots report zero. Use
+`rawMax` to select the scale.
+
+`rssi_replay` returns up to 256 rows (about 2.6 s at 100 Hz). Resume from the
+last row's sequence computed from `seq` and `seqStep`.
+
+### 2.4 Spectrum scan (v1.9.1)
+
+Sweeps the band by retuning the C5's eight slots in batches, then restores the
+normal pilot slots. Requires the C5 receiver online and refuses to run while a
+race is active.
+
+```json
+{"cmd":"scan","mode":"once","startMhz":5180,"stopMhz":5917,"stepMhz":5,"id":7}
+```
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `mode` | `once` | `once`, `live` or `stop` |
+| `startMhz` | 5180 | Clamped to 5180 minimum |
+| `stopMhz` | 5917 | Clamped to 5917 maximum |
+| `stepMhz` | 5 | 1–50 MHz |
+
+Bins = `(stopMhz - startMhz) / stepMhz + 1`, maximum 160. Acknowledgement:
+`{"type":"scan","ok":true,"status":200,"mode":"once","startMhz":5180,"stopMhz":5917,"stepMhz":5,"bins":148}`.
+`503` = C5 not online, `409` = race running, `400` = invalid range or mode.
+
+Each completed sweep goes only to the requesting client:
+
+```json
+{"type":"scan","startMhz":5180,"stopMhz":5917,"stepMhz":5,"passMs":1430,"values":[12,14,13]}
+```
+
+`values[i]` is the RSSI at `startMhz + i * stepMhz`. A live scan stops if a
+race starts, the client disconnects or the receiver goes away.
+
+### 2.5 SSE equivalent (v1.9.1)
+
+`GET /api/v1/events` is an EventSource stream carrying the same named events
+(`hello`, `rssi`, `enter`, `exit`, `pass`, `race`, `slot`, `effect`). Parse
+each event's JSON data with the same decoder as the WebSocket. The SSE RSSI
+rate is 30 Hz.
+
+---
+
+## 3. Live race and C5 endpoints
+
+### 3.1 C5 race snapshot
+
+`GET /api/c5/race` (v1.9.0) returns the current or last C5 race:
+
+```json
+{
+  "running": true,
+  "racers": 3,
+  "multi": true,
+  "gateManaged": true,
+  "eventManaged": false,
+  "eventFailed": false,
+  "error": "",
+  "busy": false,
+  "timestamp": 1796169600,
+  "savedTimestamp": 0,
+  "saveFailed": false,
+  "practiceMode": false,
+  "practiceUnsaved": false,
+  "stopReason": "",
+  "finished": 0,
+  "pilots": [{
+    "slot": 0,
+    "frequency": 5658,
+    "name": "Pilot A",
+    "phonetic": "Pilot A",
+    "color": "#0080FF",
+    "totalLaps": 3,
+    "bestLapMs": 7900,
+    "best3Ms": 24100,
+    "laps": [8100, 7900, 8000],
+    "rawLaps": [8100, 7900, 8000],
+    "discarded": [1]
+  }]
+}
+```
+
+`rawLaps` and `discarded` are only present once a lap has been discarded;
+`discarded` lists indices into `rawLaps`.
+
+### 3.2 Race control
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/c5/race/discard` | — | `202` accepted, `409` busy/running, `404` no C5 race control (v1.9.1) |
+| `POST` | `/api/c5/race/save` | — | `202` accepted, `409` no unsaved practice session (v1.9.1) |
+| `POST` | `/api/c5/race/recalculate` | optional `pilot` | Rebuilds active laps from the live RSSI capture (v1.9.1) |
+| `POST` | `/api/c5/race/setLaps` | JSON `{minLapMs, pilots:[{slot,lapTimes[]}]}` | Replaces laps for active slots (v1.9.1) |
+
+`recalculate` returns `409` when no race is running or no live capture exists.
+`setLaps` is used by mid-race marshalling and returns `409` when no race is
+running or no active pilot was updated. `/api/c5/race/discard` discards a
+failed or unsaved race (the save escape hatch), while `/api/c5/discardLap`
+marks one lap. `/api/c5/race/save` saves the current practice session.
+
+### 3.3 Live lap editing
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/c5/addLap` | `pilot` = 0–7 | `{"status":"OK"}`; `400` missing pilot, `409` no running race (v1.9.0) |
+| `POST` | `/api/c5/discardLap` | `pilot`, `index`, optional `discard` (`0` restores) | `{"status":"OK"}`; `400`/`409` on error (v1.9.1) |
+| `POST` | `/api/c5/deleteLap` | `pilot`, `index`, optional `merge` | `{"status":"OK"}`; `400`/`409` on error (v1.9.0) |
+
+`discardLap` keeps the pass in the recording and marks it as discarded.
+`deleteLap` removes it; `merge=1` folds its time into the next lap.
+
+### 3.4 C5 timing trace
+
+These routes exist only on builds with `C5_TIMING_TRACE`.
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/c5/trace` | `node` (0–7), `ms` (1–180000) | `200 "Armed"`, `409` if busy/invalid/no PSRAM |
+| `DELETE` | `/api/c5/trace` | — | `200 "Stopped"` |
+| `GET` | `/api/c5/trace` | — | `active`, `full`, `count`, `firstUs`, `pilot`, `recordBytes` |
+| `GET` | `/api/c5/trace.bin` | — | `application/octet-stream` sample dump; `409` if the trace is still running |
+
+### 3.5 C5 firmware and link health
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/c5/firmware` | Raw application image body | `200 {board,version,size}`, `400` invalid image, `409` busy/race |
+| `POST` | `/api/c5/update` | — | `200 {"status":"OK"}`; `409` with `error` if offline, too old, wrong board, race running or update busy |
+| `GET` | `/api/c5/update` | optional `releaseRx` (bench) | `c5`, `image`, `link`, `releasedRx`, `sent`, `size`, `state`, `error` |
+| `GET` | `/api/c5/monitor` | — | Identity, link counters and on-demand health (v1.9.1) |
+| `GET` | `/api/c5/diagState` | — | `eventActive`, `eventError`, `eventLocked` (build flag `C5_UART_TRACE`) |
+| `POST` | `/api/c5/diagPriority` | `priority` | Sets UART diagnostic priority; `400`/`409` on error (build flag `C5_UART_TRACE`) |
+
+`/api/c5/update` `state` is one of `idle`, `starting`, `sending`,
+`finishing`, `restarting`, `done`, `failed`.
+
+`/api/c5/monitor` includes:
+
+- Identity/status: `enabled`, `present`, `online`, `hearsS3`,
+  `hearingKnown`, `state`, `scanMode`, `firmware`, `version`, `board`,
+  `serial`, `gain`, `enabledPilots`, `heartbeatAgeMs`
+- `link`: `rxBytes`, `txBytes`, `acceptedSamples`, `scanRecords`,
+  `sampleSequenceGaps`, `sampleQueueDrops`, `badRecords`, `badCrcs`,
+  `badLengths`, `badShapes`, `uartFifoOverflows`, `uartBufferFull`,
+  `uartFrameErrors`, `maxPollGapUs`, `deafEvents`, `echoLines`
+- `rssi[]`: per-slot RSSI
+- `health`: `supported`, `uptimeSec`, `freeHeap`, `minFreeHeap`,
+  `largestBlock`, `tempC`, `resetReason`, `cycles`, `abortedCycles`,
+  `radioTimeouts`, `radioIncomplete`, `uartBadLines`, `uartDriverErrors`,
+  `ageMs`
+
+---
+
+## 4. Legacy timer and synchronization endpoints
+
+These power the built-in UI and synchronization between linked gates. They
+remain available in v1.9.1.
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `OPTIONS` | `/timer/start`, `/countdown`, `/stop`, `/clearLaps`, `/remoteLap` | — | `204` with CORS headers |
+| `POST` | `/timer/start` | optional `timestamp` | `{"status":"OK"}`; on C5 `202 {"status":"OK","gateManaged":true}` or `409` |
+| `POST` | `/timer/countdown` | — | `{"status":"OK"}` |
+| `POST` | `/timer/stop` | — | `{"status":"OK"}`; on C5 `202 {"status":"OK","gateManaged":true}` |
+| `POST` | `/timer/lap` | — | Flashes the lap LED and returns `{"status":"OK"}` |
+| `POST` | `/timer/addLap` | JSON `{lapTime}` | Broadcasts a lap; `{"status":"OK"}` |
+| `POST` | `/timer/playbackStart` | — | Broadcasts `started`; `{"status":"OK"}` |
+| `POST` | `/timer/playbackLap` | JSON `{lapTime}` | Broadcasts a lap; `{"status":"OK"}` |
+| `POST` | `/timer/playbackStop` | — | Broadcasts `stopped`; `{"status":"OK"}` |
+| `POST` | `/timer/clearLaps` | — | Clears laps; on C5 `202`/`409` |
+| `GET` | `/timer/syncStatus` | — | `timerNumber`, `raceSyncMode`, `hostname` |
+| `GET` | `/timer/ping` | — | `status`, `hostname`, `raceSyncMode` |
+| `POST` | `/timer/testSlaveToMaster` | — | `status`, `raceSyncMode`, `masterHostname`, `testLapTime` |
+| `POST` | `/timer/remoteLap` | JSON `{lapTimeMs,pilotName,pilotPhonetic,pilotColor,slaveHostname}` | `{"status":"OK"}`; `409` on C5 |
+| `POST` | `/timer/rssiStart` | — | Starts the RSSI stream; `{"status":"OK"}` |
+| `POST` | `/timer/rssiStop` | — | Stops the RSSI stream; `{"status":"OK"}` |
+| `GET` | `/timer/distance` | — | `totalDistance`, `distanceRemaining`, `trackId`, `trackName`, `trackDistance` |
+
+---
+
+## 5. Race history and Event Director
+
+### 5.1 History
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/races` | optional `page`, `before` | History snapshot; paginated when `page` or `before` is present |
+| `GET` | `/races/download` | — | `application/octet-stream` attachment `races.json` |
+| `GET` | `/races/downloadOne` | `timestamp` | One saved race; `400` missing, `404` not found |
+| `POST` | `/races/save` | JSON race object | `{"status":"OK"}` or `{"status":"ERROR"}`; on C5 managed by the gate (`200`/`409`) |
+| `POST` | `/races/upload` | JSON full history | `{"status":"OK"}` or `{"status":"ERROR"}` |
+| `POST` | `/races/delete` | `timestamp` | `{"status":"OK"}`; `400` missing |
+| `POST` | `/races/clear` | — | `{"status":"OK"}` or `{"status":"ERROR"}` |
+| `POST` | `/races/update` | `timestamp`, `name`, `tag`, optional `totalDistance`, `notes` | `{"status":"OK"}`; `400` missing |
+| `POST` | `/races/updateLaps` | JSON `{timestamp,lapTimes[]}` or `{timestamp,pilots[]}` | `{"status":"OK"}`; `400` invalid |
+
+The `/races/save` race object accepts `timestamp`, `fastestLap`, `medianLap`,
+`best3LapsTotal`, `pilotName`, `pilotCallsign`, `frequency`, `band`,
+`channel`, `notes`, `name`, `tag`, `trackId`, `trackName`, `totalDistance`,
+`syncMode`, `lapTimes[]` and `pilots[]`. Each pilot may include `name`,
+`callsign`, `color`, `fastestLap`, `isLocal`, `slot`, `frequency`, `enter`,
+`exit`, `lapTimes[]` and `discardedPasses[]`.
+
+### 5.2 Event Director
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/event` | — | Raw event document; `404` no event, `503` storage busy |
+| `POST` | `/api/event` | Raw event JSON | `{"status":"OK","revision":N}`; `413` too large, `409` busy, `500` incomplete |
+
+`POST /api/event` is a streaming upload. Do not set a JSON content type and
+expect form parsing; send the document as the request body.
+
+### 5.3 Saved RSSI traces
+
+`GET /api/marshal/rssi`:
+
+- `?timestamp=<unix>` returns a saved trace (v2 binary octet-stream or legacy
+  JSON).
+- `?live` returns the live 8-channel recording as octet-stream; `409` when no
+  live capture exists, `404` when no samples are available yet.
+
+---
+
+## 6. Tracks
+
+| Method | Path | Parameters / Body | Response |
+| --- | --- | --- | --- |
+| `GET` | `/tracks` | — | Track list JSON |
+| `POST` | `/tracks/create` | JSON `{trackId,name,tags,distance,notes}` | `{"status":"OK"}` or `{"status":"ERROR"}` |
+| `POST` | `/tracks/update` | JSON `{trackId,name,tags,distance,notes}` | `{"status":"OK"}`; `400` missing `trackId` |
+| `POST` | `/tracks/delete` | `trackId` | `{"status":"OK"}` or `{"status":"ERROR"}`; `400` missing |
+| `POST` | `/tracks/select` | `trackId` (`0` deselects) | `{"status":"OK"}`; `404` not found, `400` missing |
+| `POST` | `/tracks/clear` | — | `{"status":"OK"}` or `{"status":"ERROR"}` |
+
+Track objects use `trackId`, `name`, `notes`, `tags` and `distance`.
+
+---
+
+## 7. Configuration, system and networking
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/config` | — | Full configuration JSON; `503` if a snapshot is unavailable |
+| `POST` | `/config` | Configuration JSON | `200 {"status":"OK"}`; `409` when switching receiver type mid-race |
+| `GET` | `/status` | — | `text/plain` heap, storage, chip, network and config dump |
+| `GET` | `/version` | — | `text/plain` firmware version string |
+| `GET` | `/api/system/info` | optional `resetHeapLow` | Build, memory, temperature, partitions and network details |
+| `POST` | `/api/system/reboot` | — | `{"status":"OK","message":"Rebooting"}`; reboot is deferred |
+| `POST` | `/reboot` | — | `{"status":"OK","message":"Rebooting..."}` |
+| `GET` | `/api/wifi` | — | `mode`, `ssid`, `ip`, `clients`, `rssi`, `connected`, optional `ethernet` |
+
+`POST /config` accepts the same object returned by `GET /config`. During a C5
+race, threshold, lap-limit, gain, channel and roster changes are accepted and
+persisted when the race stops; switching receiver hardware is refused with
+`409`.
+
+`/api/system/info` key groups:
+
+- App: `version`, `board`, `chip`, `chipRevision`, `flashSize`,
+  `sdkVersion`, `uptimeSec`, `tempC`
+- Memory: `heapFree`, `heapLow`, `heapLargest`, `psramSize`, `psramFree`,
+  `lowHeap`
+- Work: `busyRefusals`, `requestsNow`, `rhPasses`
+- Network: `ethSupported`, `ethernet`
+- Partitions: `app`, `filesystem`, `hasCoredumpPartition`
+
+---
+
+## 8. Logs, storage and diagnostics
+
+### 8.1 Logs
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/debuglog` | — | `{logs:[{seq,timestamp,message}]}`; `503` busy |
+| `GET` | `/api/log/recent` | — | `text/plain` ring buffer; `503` busy |
+| `GET` | `/api/log/status` | — | `sdAvailable`, `sdEnabled`, `boot`, `recoveredPrevious`, `unsaved`, `lost`, `savedBytes`, `writeFailures`, `lastWriteAgoMs`, `fileBytes`, `oldFileBytes` |
+| `POST` | `/api/log/sd` | `enabled=0|1` | `{sdEnabled:bool}`; `400` missing, `409` no SD, `500` write failed |
+| `GET` | `/api/log/file` | `part=0|1` | `text/plain` log download; `404` no log |
+
+### 8.2 Storage
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `POST` | `/storage/initsd` | `{"status":"OK","message":"SD card initialized"}` or `500` |
+| `GET` | `/storage/sdtest` | `text/plain` directory and file listing |
+| `POST` | `/api/storage/sd-retry` | `{"state":"pending"}` (`202`), `mounted` (`200`), `busy` (`409`), `unsupported` (`501`) — v1.9.1 |
+| `GET` | `/api/storage/sd-retry` | `{"state":"idle|pending|mounted|failed|busy"}` — v1.9.1 |
+
+### 8.3 Self-test and hardware
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/selftest` | — | `{tests:[{name,status,passed,details,duration}], c5:{serial,firmware,board}}` |
+| `GET` | `/api/spitest` | — | `{passed,spread,min,max,channels:[{label,freq,rssi}]}`; `409` in C5 mode, `500` no RX5808 |
+| `GET` | `/api/coredump/summary` | — | `present`, `size`, `cause`, `pc`, `task`, `backtrace`, `btCorrupted`, `resetReason`, `elfSha256`, `summary`, `vaddr` |
+| `GET` | `/api/coredump` | — | Raw core dump download; `404` none, `500` read error |
+| `POST` | `/api/coredump/erase` | — | Erases the stored core dump |
+| `GET` | `/api/usbnet/status` | optional `repair` | USB networking counters and heap state |
+| `GET` | `/api/usbnet/regs` | — | USB register and transfer counters |
+
+`/api/selftest` status values are `PASS`, `FAIL` and `SKIP`. Tests are
+runtime-gated, so a board without a feature reports `SKIP` rather than
+disappearing.
+
+---
+
+## 9. LEDs, buzzer and calibration
+
+All LED endpoints accept form parameters and return `{"status":"OK"}` on
+success or `400` on an invalid value.
+
+| Method | Path | Parameter | Meaning |
+| --- | --- | --- | --- |
+| `POST` | `/led/color` | `color` (`RRGGBB`) | Base colour |
+| `POST` | `/led/mode` | `mode` | LED effect mode |
+| `POST` | `/led/brightness` | `brightness` | Brightness |
+| `POST` | `/led/preset` | `preset` | Apply a preset |
+| `POST` | `/led/override` | `enable` (`0`/`1`) | Manual override |
+| `POST` | `/led/error` | `code` | Error indication |
+| `POST` | `/led/speed` | `speed` | Effect speed |
+| `POST` | `/led/count` | `count` | RGB LED count (v1.9.1) |
+| `POST` | `/led/fadecolor` | `color` | Fade colour |
+| `POST` | `/led/strobecolor` | `color` | Strobe colour |
+| `POST` | `/led/racecolor` | `color` | Race colour |
+| `GET` | `/led/debug` | — | LED debug state |
+
+Buzzer and calibration:
+
+| Method | Path | Parameter | Response |
+| --- | --- | --- | --- |
+| `POST` | `/api/buzzer/test` | — | `200`, `409` while a race runs, `503` unavailable |
+| `POST` | `/buzzer/volume` | `volume` | `{"status":"OK"}` or `400` |
+| `POST` | `/calibration/start` | — | Starts calibration; `409` if unavailable |
+| `POST` | `/calibration/stop` | — | Stops calibration |
+| `GET` | `/calibration/data` | — | Current calibration samples |
+
+---
+
+## 10. LED controllers (webhooks)
+
+Controller management, per-controller names and event masks, and device
+discovery are v1.9.1 features. Each route addresses a remote LED controller
+by IP. Race events are sent when the "Light gates on race events" switch is
+on; manual effects work either way.
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/webhooks` | — | `enabled`, `webhooks[]`, `devices[]`, `network` |
+| `POST` | `/webhooks/add` | `ip`, optional `name`, `events` | `{"status":"OK","message":"Controller added"}`; `400`/`409` |
+| `POST` | `/webhooks/update` | `ip`, optional `name`, `events` | `{"status":"OK","message":"Controller updated"}`; `404` |
+| `POST` | `/webhooks/remove` | `ip` | `{"status":"OK","message":"Controller removed"}`; `404` |
+| `POST` | `/webhooks/clear` | — | `{"status":"OK","message":"All controllers removed"}` |
+| `POST` | `/webhooks/enable` | `enabled=1|0` | `{"status":"OK","message":"Race events on/off"}` |
+| `POST` | `/webhooks/send` | JSON `{ip,effect,color[r,g,b],brightness,speed}` | `202 {"status":"OK","queued":N}`; `404`/`409` |
+| `POST` | `/webhooks/trigger/flash` | optional `ip` | `{"status":"OK","message":"Sent","queued":N}` |
+| `POST` | `/webhooks/trigger/off` | optional `ip` | Same as flash |
+
+`events` is a bit mask. `ip` may be `all` for `/webhooks/send` and the manual
+triggers.
+
+Device discovery:
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `POST` | `/api/network/devices/scan` | `202 {"status":"OK","message":"Searching"}`; `409` during a race, `503` if it cannot start |
+| `GET` | `/api/network/devices` | `state` (`idle`/`scanning`/`done`), `ageMs`, `devices[]`, `network` |
+
+Each found device may include `ip`, `mac`, `name`, `service`, `hotspot`,
+`mdns`, `web` and `added`.
+
+---
+
+## 11. Legacy pass/RSSI bridge
+
+These routes are a compatibility bridge for clients that expect the older
+pass/RSSI shape. They are independent of the v1 API and remain available in
+v1.9.1.
+
+| Method | Path | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `/api/rh/info` | — | `api` (`2`), `version`, `board`, `radio`, `rssiMax`, `rawMax`, `filter`, `minMhz`, `maxMhz`, `nodes[]`, `us` |
+| `GET` | `/api/rh/clock` | — | `{"us":N}`; also renews the bridge lease |
+| `POST` | `/api/rh/testPass` | `node` | `{"status":"OK"}`; `400` bad node, `409` bridge not linked, `503` queue full |
+| `POST` | `/api/rh/node` | JSON `{node,frequency,enter,exit}` | Stored slot as `{node,frequency,enter,exit}`; `400` bad node |
+
+`/api/rh/events` is an SSE stream:
+
+| Event | Payload |
+| --- | --- |
+| `rhPass` | `node`, `us`, `peak`, optional `rawPeak`, optional `levelUs` |
+| `rhRssi` | `rssi[]`, `raw[]` (C5), `us`, `peakAge[]`, `levelPeakAge[]` (C5), `in` |
+
+The bridge sends passes and RSSI only while a client has renewed the lease via
+`/api/rh/clock`.
+
+---
+
+## 12. Legacy SSE stream `/events`
+
+`GET /events` is an EventSource stream used by the built-in UI.
+
+| Event | Payload |
+| --- | --- |
+| default (`message`) | Initial `start` payload with an event ID and a 1 s reconnect hint |
+| `lap` | Lap time in milliseconds as a number |
+| `rssi` | Single-pilot RSSI as a number |
+| `raceState` | `started`, `stopped`, `cleared` |
+| `slaveLap` | `lapTimeMs`, `pilotName`, `pilotPhonetic`, `pilotColor`, `slaveHostname` |
+| `c5Rssi` | `rssi[]`, `freq[]`, `in[]`, link counters, `on`, `hears`, `state`, `gain`, etc. |
+| `c5Timing` | `tuneToTuningUs`, `tuningToReadyUs`, `readyToFirstSampleUs`, `tuneToFirstSampleUs` |
+| `c5Lap` | `pilot`, `lap`, `lapTimeMs`, `racer`, `countedLap`, `countedMs` |
+| `c5RssiFast` | `v[]` (0–1023 peaks) and `in` (bit mask) |
+| `configUpdated` | `updated` |
+| `c5RaceSync` | `sync` |
+| `keepalive` | Periodic ping with a timestamp |
+
+---
+
+## 13. Static files, audio and updater
+
+| Method | Path | Response |
+| --- | --- | --- |
+| `GET` | `/`, `/generate_204`, `/gen_204`, `/library/test/success.html`, `/hotspot-detect.html`, `/connectivity-check.html`, `/check_network_status.txt`, `/ncsi.txt`, `/fwlink`, `/connecttest.txt`, `/connecttest.txt.gz`, `/connecttest.txt/index.htm`, `/connecttest.txt/index.htm.gz` | Captive-portal page |
+| `GET` | `/vert-OSD` | `vert-osd.html` |
+| `GET` | `/handcamOverlay` | `handcamOverlay.html` |
+| `GET` | `/voice_default_en/*`, `/voice_rachel_en/*`, `/voice_adam_en/*`, `/voice_antoni_en/*`, `/voice_matilda_en/*`, `/voice_german_de/*`, `/voice_spanish_es/*`, `/voice_french_fr/*`, `/voice_en/*`, `/voice_de/*`, `/voice_es/*`, `/voice_fr/*`, `/sounds_default/*`, `/sounds_rachel/*`, `/sounds_adam/*`, `/sounds_antoni/*`, `/sounds_matilda/*`, `/sounds/*` | `audio/mpeg` from SD or LittleFS |
+| `GET` | everything else | Static file from LittleFS, or `404` |
+| `*` | `/update` | Built-in web firmware/filesystem updater |
+
+The web updater is configured **not** to reboot automatically: a full update
+is a filesystem upload followed by a firmware upload, and the client calls
+`/api/system/reboot` or `/reboot` once both have landed. See §14 for the
+programmatic OTA and firmware release endpoints.
+
+---
+
+## 14. Firmware releases and OTA updates
+
+Third-party flashers, timer plugins and scripts can fetch official firmware
+binaries directly from `https://api.fpvgate.xyz` (without using the GitHub API)
+and flash them either over USB (`esptool` / WebSerial) or over the air to a
+running gate.
+
+### 14.1 Firmware Releases API (`https://api.fpvgate.xyz`)
+
+Base URL: `https://api.fpvgate.xyz`. Both the index and binary downloads send
+`Access-Control-Allow-Origin: *`, so browser-based web flashers can fetch
+directly cross-origin.
+
+| Method | URL | Parameters | Response |
+| --- | --- | --- | --- |
+| `GET` | `https://api.fpvgate.xyz/firmware` | — | FPVGate (ESP32-S3) stable release index (`schema: 1`); also at `/v1/releases` |
+| `GET` | `https://api.fpvgate.xyz/firmware/c5mk` | — | FPVGate C5MK (ESP32-C5) stable release index (`schema: 1`); also at `/v1/c5mk/releases` |
+| `GET` | `https://api.fpvgate.xyz/dl/{version}/{board}/{file}` | `src`, `key` (or `X-API-Key`), optional `cv` | Raw S3 `.bin` image with `X-Firmware-SHA256` header |
+| `GET` | `https://api.fpvgate.xyz/dl/c5mk/{version}/{board}/{file}` | `src`, `key` (or `X-API-Key`), optional `cv` | Raw C5MK `.bin` image with `X-Firmware-SHA256` header |
+| `POST` | `https://api.fpvgate.xyz/firmware/keys/request` | JSON `{src,project_name,email,project_url,notes}` | Requests a free developer API key (pending admin approval) |
+| `POST` | `https://api.fpvgate.xyz/track` | JSON flash telemetry | Optional flash-outcome reporting |
+
+#### Release index
+
+`GET https://api.fpvgate.xyz/firmware` (or `/v1/releases`) lists stable
+releases using the same board layouts and verified flash offsets as the
+official web flasher:
+
+```json
+{
+  "schema": 1,
+  "latest": "v1.9.0",
+  "download": "https://api.fpvgate.xyz/dl/<version>/<board>/<file>?src=<your tool>",
+  "versions": {
+    "v1.9.0": {
+      "release_notes": "https://fpvgate.xyz/firmware/v1.9.0/Release_Notes.txt",
+      "boards": {
+        "fpvgateaio": {
+          "name": "FPVGate AIO",
+          "chip": "esp32s3",
+          "parts": [
+            {
+              "file": "bootloader.bin",
+              "offset": 0,
+              "offset_hex": "0x0",
+              "size": 15104,
+              "sha256": "1776e4dd...f343",
+              "url": "https://api.fpvgate.xyz/dl/v1.9.0/fpvgateaio/bootloader.bin"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+- Board keys match the lowercase IDs used by the web flasher (`fpvgateaio`,
+  `esp32s3`, `seeedxiaos3`, `fpvgatesolo`, `xiaos3plus`, etc. for S3;
+  `c5mkaio`, `c5zero`, `xiaoc5` for C5MK) and match `board.toLowerCase()` from
+  `GET /api/v1/info` or `GET /api/system/info`.
+- C5MK entries use `chip: "esp32c5"` with offsets `0x2000` (`bootloader.bin`),
+  `0x8000` (`partitions.bin`), `0xf000` (`ota_data_initial.bin`), and `0x20000`
+  (`firmware.bin`), plus optional `app_version` and `uart` metadata.
+- `schema` only increments on breaking changes; ignore unrecognised fields.
+- Pre-release builds are indexed separately at
+  `https://fpvgate.xyz/preRelease/index.json` with binaries under
+  `https://fpvgate.xyz/preRelease/{tag}/{board}/`.
+
+#### Downloading binaries
+
+Third-party tools need a free developer API key tied to their `src` ID.
+Request one at [fpvgate.xyz/firmware-api-key.html](https://fpvgate.xyz/firmware-api-key.html)
+(or via `POST https://api.fpvgate.xyz/firmware/keys/request`). Append `src`
+and `key` (or send an `X-API-Key` header) to each part's `url`:
+
+```text
+https://api.fpvgate.xyz/dl/v1.9.0/fpvgateaio/firmware.bin?src=rotorhazard&key=fgk_...&cv=1.2.0
+```
+
+| Parameter | Required | Meaning |
+| --- | --- | --- |
+| `src` | Yes | Registered tool identifier: lowercase letters, digits, `-` and `_`, up to 32 characters |
+| `key` | Yes* | Issued developer API key (or `X-API-Key` header). \*Built-in `gate-ota` is exempt. |
+| `cv` | No | Client tool version |
+
+Requests without a valid `src` return `400`; missing `key` returns `401`;
+invalid, revoked or mismatched keys return `403`. `404` means the file is not
+in the index; `502` / `503` are transient. Responses include an
+`X-Firmware-SHA256` header — verify each file against its `sha256` from the
+index before flashing, and cache downloaded binaries for offline race-day use.
+
+#### Wired flashing (`esptool` / WebSerial)
+
+Write **every** part in `parts[]` at its listed `offset` in a single flash
+command. FPVGate is not a single merged binary: the `littlefs.bin` offset
+depends on flash size (`0x410000` on 8 MB boards, `0x610000` on 16 MB boards),
+and v1.9.0+ includes `boot_app0.bin` at `0xe000`.
+
+```bash
+esptool --chip esp32s3 write_flash -z \
+  0x0 bootloader.bin \
+  0x8000 partitions.bin \
+  0xe000 boot_app0.bin \
+  0x10000 firmware.bin \
+  0x410000 littlefs.bin
+```
+
+#### Optional flash reporting
+
+```json
+POST https://api.fpvgate.xyz/track
+Content-Type: application/json
+
+{
+  "event": "api_flash_complete",
+  "board": "fpvgateaio",
+  "version": "v1.9.0",
+  "event_data": { "source": "rotorhazard" }
+}
+```
+
+`event` is `api_flash_started`, `api_flash_complete` or `api_flash_failed`
+(with a short `error_message` excluding local paths/ports). Treat reporting as
+best-effort: never block or retry a flash if it fails.
+
+### 14.2 On-device OTA updates (ESP32-S3)
+
+To update a running gate over HTTP without USB, read its `board` from
+`GET /api/v1/info` (or `GET /api/system/info`), download `littlefs.bin` and
+`firmware.bin` for that board, and upload them via the built-in ElegantOTA
+routes:
+
+| Method | Path | Parameters / Body | Meaning |
+| --- | --- | --- | --- |
+| `GET` | `/ota/start` | `mode=fs` or `mode=firmware`, optional `hash` (MD5) | Prepares the target OTA partition |
+| `POST` | `/ota/upload` | `multipart/form-data` binary file | Streams the image to flash |
+| `POST` | `/api/system/reboot` | — | Reboots into the updated firmware |
+
+Upload order matters because auto-reboot is disabled:
+
+1. `GET /ota/start?mode=fs` → `POST /ota/upload` with `littlefs.bin`
+2. `GET /ota/start?mode=firmware` → `POST /ota/upload` with `firmware.bin`
+3. `POST /api/system/reboot`
+
+OTA cannot change the partition table (upgrades across partition-layout changes
+require a wired flash). For ESP32-C5 receiver firmware updates, use
+`POST /api/c5/firmware` and `POST /api/c5/update` (see §3.5).
+
+---
+
+## Appendix A. Error responses
+
+Most legacy routes use one of:
+
+```json
+{"status":"ERROR","message":"..."}
+```
+
+```json
+{"error":"..."}
+```
+
+v1 routes use HTTP status codes and either `{"ok":true}` or
+`{"error":"..."}`. Common codes:
+
+| Code | Meaning |
+| --- | --- |
+| `400` | Missing or invalid parameter/body |
+| `404` | No such race, trace, event, track or endpoint |
+| `409` | Busy, race running, unsaved race, wrong receiver mode, or update in progress |
+| `413` | Event document too large |
+| `500` | Internal write or read failure |
+| `501` | Feature not built on this board |
+| `503` | Temporary unavailability (history busy, snapshot unavailable, C5 offline) |
+
+## Appendix B. Build-flag routes
+
+| Flag | Routes |
+| --- | --- |
+| `C5_TIMING_TRACE` | `/api/c5/trace`, `/api/c5/trace.bin` |
+| `C5_UART_TRACE` | `/api/c5/diagState`, `/api/c5/diagPriority` |
+| `FPVGATE_USB_NET` | `/api/usbnet/status`, `/api/usbnet/regs` |
+| `HAS_SD_CARD_SUPPORT` | `/storage/initsd`, `/storage/sdtest`, `/api/storage/sd-retry` |
+| `FPVGATE_ETH_W5500` | `ethernet` object in `/api/system/info`, `/api/wifi` and `/status` |
+
+
+---
+
+<!-- https://fpvgate.xyz/developers/development-guide.md -->
+
+# FPVGate Development Guide
+
+Guide for building, modifying, and contributing to FPVGate.
+
+**Navigation:** [Home](https://github.com/LouisHitchcock/FPVGate/blob/main/README.md) | [Getting Started](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/GETTING_STARTED.md) | [User Guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/USER_GUIDE.md) | [Hardware Guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/HARDWARE_GUIDE.md) | [Features](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/FEATURES.md)
+
+---
+
+## Table of Contents
+
+1. [Development Setup](#development-setup)
+2. [Building from Source](#building-from-source)
+3. [Project Structure](#project-structure)
+4. [Firmware Development](#firmware-development)
+5. [Web Interface Development](#web-interface-development)
+6. [Testing](#testing)
+7. [Contributing](#contributing)
+8. [Release Process](#release-process)
+9. [Troubleshooting Build Issues](#troubleshooting-build-issues)
+
+---
+
+## Development Setup
+
+### Prerequisites
+
+**Required Tools:**
+
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **PlatformIO** | Latest | ESP32 firmware compilation |
+| **Python** | 3.7+ | Build scripts, TTS generation |
+| **Git** | 2.0+ | Version control |
+| **VS Code** | Latest | Recommended IDE |
+
+### Installing PlatformIO
+
+**Option 1: VS Code Extension (Recommended)**
+
+1. Install VS Code
+2. Open Extensions (Ctrl+Shift+X)
+3. Search "PlatformIO IDE"
+4. Click Install
+5. Restart VS Code
+
+**Option 2: CLI Only**
+
+```bash
+pip install platformio
+```
+
+### Installing Python Dependencies
+
+```bash
+cd FPVGate
+pip install -r requirements.txt
+```
+
+**Included Packages:**
+- `elevenlabs` - TTS generation
+- `esptool` - ESP32 flashing
+- `pyserial` - Serial communication
+
+### Cloning the Repository
+
+```bash
+git clone https://github.com/LouisHitchcock/FPVGate.git
+cd FPVGate
+```
+
+---
+
+## Building from Source
+
+### Quick Build
+
+**Using PlatformIO IDE (VS Code):**
+
+1. Open FPVGate folder in VS Code
+2. PlatformIO sidebar → PROJECT TASKS
+3. `esp32-s3-devkitc-1` → General → Build
+4. Wait for compilation (~2-3 minutes first time)
+
+**Using CLI:**
+
+```bash
+pio run -e esp32-s3-devkitc-1
+```
+
+### Uploading Firmware
+
+**With USB Connected:**
+
+```bash
+# Auto-detect port and upload
+pio run -e esp32-s3-devkitc-1 -t upload
+
+# Or specify port
+pio run -e esp32-s3-devkitc-1 -t upload --upload-port COM12
+```
+
+**Manual Upload (esptool):**
+
+```bash
+# Erase flash first (clean install)
+python -m esptool --port COM12 erase_flash
+
+# Upload firmware
+python -m esptool --port COM12 --baud 460800 write_flash 0x0 .pio/build/esp32-s3-devkitc-1/firmware.bin
+```
+
+### Build Targets
+
+**platformio.ini Environments:**
+
+```ini
+[env:esp32-s3-devkitc-1]
+platform = espressif32
+board = esp32-s3-devkitc-1
+framework = arduino
+```
+
+**Available Targets:**
+
+| Target | Description |
+|--------|-------------|
+| `build` | Compile firmware only |
+| `upload` | Compile and upload |
+| `uploadfs` | Upload filesystem (LittleFS) |
+| `monitor` | Open serial monitor |
+| `clean` | Clean build cache |
+| `erase` | Erase entire flash |
+
+### Building Filesystem
+
+**LittleFS contains:**
+- Web interface files (data/)
+- Configuration defaults
+- PiperTTS model
+
+**Build and Upload:**
+
+```bash
+# Build filesystem image
+pio run -e esp32-s3-devkitc-1 -t buildfs
+
+# Upload to ESP32
+pio run -e esp32-s3-devkitc-1 -t uploadfs
+```
+
+**Note:** Uploadfs erases `/config.json` and `/races.json` - backup first!
+
+---
+
+## Project Structure
+
+### Firmware Architecture
+
+```
+FPVGate/
+├── src/
+│   └── main.cpp                  # Entry point
+├── lib/                          # Custom libraries
+│   ├── CALIBRATION/
+│   │   ├── calibration.h
+│   │   └── calibration.cpp       # RSSI calibration logic
+│   ├── CONFIG/
+│   │   ├── config.h
+│   │   └── config.cpp            # Configuration management
+│   ├── FASTLED/
+│   │   ├── fastled_control.h
+│   │   └── fastled_control.cpp   # LED animations
+│   ├── FREQUENCY/
+│   │   ├── frequency.h
+│   │   └── frequency.cpp         # Band/channel/MHz conversion
+│   ├── RACEHISTORY/
+│   │   ├── racehistory.h
+│   │   └── racehistory.cpp       # Race storage, export/import
+│   ├── RACELOGIC/
+│   │   ├── racelogic.h
+│   │   └── racelogic.cpp         # Timing state machine
+│   ├── RX5808/
+│   │   ├── rx5808.h
+│   │   └── rx5808.cpp            # RX5808 SPI driver
+│   ├── SELFTEST/
+│   │   ├── selftest.h
+│   │   └── selftest.cpp          # Hardware diagnostics
+│   ├── TRANSPORT/
+│   │   ├── transport.h           # Transport abstraction
+│   │   └── transport.cpp
+│   ├── TTS/
+│   │   ├── tts.h
+│   │   └── tts.cpp               # Text-to-speech management
+│   ├── USB/
+│   │   ├── usb.h
+│   │   └── usb.cpp               # USB Serial CDC transport
+│   ├── LCD_UI/                    # Optional touchscreen UI (Waveshare LCD board only)
+│   │   ├── fpv_lcd_ui.h
+│   │   ├── fpv_lcd_ui.cpp         # LVGL touchscreen UI (ported from StarForgeOS)
+│   │   ├── lv_conf.h              # LVGL configuration
+│   │   ├── CST820.h/.cpp          # Capacitive touch driver
+│   │   └── spi_mutex.h            # SPI bus sharing (LCD + SD card)
+│   ├── WEBSERVER/
+│   │   ├── webserver.h
+│   │   └── webserver.cpp         # HTTP + WebSocket server
+│   └── WIFIMAN/
+│       ├── wifiman.h
+│       └── wifiman.cpp           # WiFi AP management
+├── data/                         # Web interface (uploaded to LittleFS)
+│   ├── index.html
+│   ├── style.css
+│   ├── script.js
+│   ├── usb-transport.js
+│   └── themes.css
+├── tools/                        # Python utilities
+│   ├── tts_generator.py
+│   ├── upload_to_sd.py
+│   └── ...
+├── platformio.ini                # PlatformIO config
+└── README.md
+```
+
+### Key Files
+
+#### main.cpp
+
+**Entry point** - Setup and main loop.
+
+**Key Functions:**
+- `setup()` - Initialize all subsystems
+- `loop()` - Main event loop
+
+**Subsystem Init Order:**
+1. Serial (debug output)
+2. LittleFS (filesystem)
+3. Config (load settings)
+4. RX5808 (SPI + frequency)
+5. FastLED (RGB LEDs)
+6. WiFi (Access Point)
+7. WebServer (HTTP + WebSocket)
+8. USB (Serial CDC)
+9. TTS (voice system)
+
+#### lib/RACELOGIC/racelogic.cpp
+
+**Core timing logic** - State machine for lap detection.
+
+**States:**
+- `IDLE` - Waiting for RSSI rise
+- `CROSSING` - In gate, watching for peak
+- `COOLDOWN` - Minimum lap time delay
+
+**Key Methods:**
+- `update()` - Called every loop (~100Hz)
+- `startRace()` - Begin countdown
+- `stopRace()` - End race, save
+- `addManualLap()` - Force lap at current time
+
+#### lib/WEBSERVER/webserver.cpp
+
+**HTTP + WebSocket server** - API endpoints and real-time events.
+
+**API Endpoints:** see [API_REFERENCE.md](api-reference.md) for the full,
+current route list, parameters and response shapes. The HTTP/SSE routes are
+registered in `lib/WEBSERVER/webserver.cpp`; the v1 timing API is in
+`lib/WEBSERVER/api_v1.cpp`.
+
+**WebSocket Events:**
+- `lap` - Lap detected
+- `raceStart` - Race starting
+- `raceStop` - Race stopped
+- `rssiUpdate` - RSSI value (calibration)
+
+#### lib/USB/usb.cpp
+
+**USB Serial CDC transport** - JSON command/event protocol.
+
+**Command Format:**
+```json
+{"method":"POST","path":"timer/start","data":{}}
+```
+
+**Event Format:**
+```json
+EVENT:{"type":"lap","data":{...}}
+```
+
+---
+
+## Firmware Development
+
+### Adding a New Feature
+
+**Example: Add "Fastest Lap Voice Callout"**
+
+#### Step 1: Update Core Logic
+
+**lib/RACELOGIC/racelogic.cpp:**
+
+```cpp
+void RaceLogic::addLap(unsigned long lapTime) {
+  // Existing code...
+  laps.push_back(lap);
+  
+  // NEW: Check if fastest lap
+  if (lapTime < fastestLap || fastestLap == 0) {
+    fastestLap = lapTime;
+    
+    // Trigger TTS announcement
+    TTS::announceMessage("Fastest lap!");
+  }
+  
+  // Broadcast event
+  TransportManager::broadcast(/* ... */);
+}
+```
+
+#### Step 2: Add API Endpoint (if needed)
+
+**lib/WEBSERVER/webserver.cpp:**
+
+```cpp
+server.on("/api/race/fastest", HTTP_GET, [](AsyncWebServerRequest *request) {
+  StaticJsonDocument<200> doc;
+  doc["fastest_lap"] = RaceLogic::getFastestLap();
+  doc["lap_number"] = RaceLogic::getFastestLapNumber();
+  
+  String response;
+  serializeJson(doc, response);
+  request->send(200, "application/json", response);
+});
+```
+
+#### Step 3: Update Frontend
+
+**data/script.js:**
+
+```javascript
+function handleLapEvent(data) {
+  // Existing lap handling...
+  
+  // Check if fastest lap
+  if (data.isFastestLap) {
+    showNotification(" Fastest Lap!");
+  }
+}
+```
+
+#### Step 4: Test
+
+1. Build and upload firmware
+2. Test in browser
+3. Verify voice announcement
+4. Check API response
+
+### Debugging Techniques
+
+#### Serial Monitor
+
+**Enable Debug Output:**
+
+```cpp
+// main.cpp
+#define DEBUG_MODE 1
+
+#ifdef DEBUG_MODE
+  Serial.println("RX5808 initialized");
+  Serial.printf("RSSI: %d\n", rssi);
+#endif
+```
+
+**View Output:**
+
+```bash
+pio device monitor -b 115200
+```
+
+#### LED Debugging
+
+**Use LEDs for status:**
+
+```cpp
+void showDebugStatus() {
+  if (wifiConnected) {
+    FastLED::showColor(CRGB::Green);
+  } else {
+    FastLED::showColor(CRGB::Red);
+  }
+  delay(500);
+  FastLED::clear();
+}
+```
+
+#### Remote Logging
+
+**Send debug messages to web clients:**
+
+```cpp
+void debugLog(String message) {
+  StaticJsonDocument<200> doc;
+  doc["type"] = "debug";
+  doc["message"] = message;
+  
+  String output;
+  serializeJson(doc, output);
+  TransportManager::broadcast(output);
+}
+```
+
+### Memory Optimization
+
+**Check Memory Usage:**
+
+```cpp
+void printMemoryStats() {
+  Serial.printf("Free heap: %d bytes\n", ESP.getFreeHeap());
+  Serial.printf("Largest free block: %d bytes\n", ESP.getMaxAllocHeap());
+  Serial.printf("Flash size: %d bytes\n", ESP.getFlashChipSize());
+}
+```
+
+**Optimize Techniques:**
+- Use `PROGMEM` for large const data
+- Minimize String usage (use char[])
+- Free unused memory promptly
+- Use `const` and `static` where possible
+
+---
+
+## Web Interface Development
+
+### Live Development Workflow
+
+**Option 1: Direct Edit on ESP32**
+
+1. Edit `data/` files locally
+2. Upload filesystem: `pio run -t uploadfs`
+3. Refresh browser
+
+**Option 2: Local HTTP Server (Faster Iteration)**
+
+1. Start local server:
+   ```bash
+   cd data/
+   python -m http.server 8000
+   ```
+
+2. Update API calls to point to ESP32:
+   ```javascript
+   const API_BASE = 'http://192.168.4.1';
+   ```
+
+3. Open `http://localhost:8000` in browser
+
+4. When done, revert API_BASE and upload to ESP32
+
+### Adding a New UI Component
+
+**Example: Add "Total Race Time" Display**
+
+#### Step 1: HTML Structure
+
+**data/index.html:**
+
+```html
+<div class="race-controls">
+  <!-- Existing controls -->
+  
+  <div class="stat-box">
+    <h3>Total Time</h3>
+    <p id="totalRaceTime">00:00:00</p>
+  </div>
+</div>
+```
+
+#### Step 2: Styling
+
+**data/style.css:**
+
+```css
+.stat-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.stat-box h3 {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.stat-box p {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--accent-color);
+}
+```
+
+#### Step 3: JavaScript Logic
+
+**data/script.js:**
+
+```javascript
+function updateTotalRaceTime() {
+  const totalMs = laps.reduce((sum, lap) => sum + lap.time, 0);
+  const formatted = formatTime(totalMs);
+  document.getElementById('totalRaceTime').textContent = formatted;
+}
+
+// Call on lap events
+function handleLap(data) {
+  // Existing code...
+  updateTotalRaceTime();
+}
+```
+
+### Theme Development
+
+**Adding a New Theme:**
+
+**data/themes.css:**
+
+```css
+/* Custom Dark Blue Theme */
+[data-theme="dark-blue"] {
+  --bg-primary: #0a1929;
+  --bg-secondary: #132f4c;
+  --card-bg: #1a3a52;
+  --text-primary: #e7ebf0;
+  --text-secondary: #b0bec5;
+  --accent-color: #3399ff;
+  --accent-hover: #2288ee;
+  --border-color: #2d4a63;
+  --success-color: #4caf50;
+  --warning-color: #ff9800;
+  --error-color: #f44336;
+}
+```
+
+**Update Theme Selector:**
+
+**data/script.js:**
+
+```javascript
+const themes = [
+  // Existing themes...
+  { value: 'dark-blue', label: 'Dark Blue' }
+];
+```
+
+---
+
+## Testing
+
+### Unit Tests (Future)
+
+**Framework:** PlatformIO Unit Testing
+
+**Example Test:**
+
+```cpp
+// test/test_frequency.cpp
+#include <unity.h>
+#include "frequency.h"
+
+void test_frequency_calculation() {
+  int freq = Frequency::calculate('R', 1);
+  TEST_ASSERT_EQUAL(5658, freq);
+}
+
+void test_invalid_band() {
+  int freq = Frequency::calculate('Z', 1);
+  TEST_ASSERT_EQUAL(-1, freq);
+}
+
+void setup() {
+  UNITY_BEGIN();
+  RUN_TEST(test_frequency_calculation);
+  RUN_TEST(test_invalid_band);
+  UNITY_END();
+}
+
+void loop() {}
+```
+
+**Run Tests:**
+
+```bash
+pio test -e esp32-s3-devkitc-1
+```
+
+### Integration Testing
+
+**Manual Test Checklist:**
+
+- [ ] WiFi AP starts and accepts connections
+- [ ] Web interface loads correctly
+- [ ] Race start/stop functions
+- [ ] Lap detection works (real VTx)
+- [ ] RSSI calibration accurate
+- [ ] LED animations smooth
+- [ ] Voice announcements play
+- [ ] Configuration saves/loads
+- [ ] Race history export/import
+- [ ] USB connection works (ESP32-S3)
+- [ ] Multi-client sync (WiFi + USB)
+
+### Hardware-in-Loop Testing
+
+**Automated RSSI Simulation:**
+
+```cpp
+// test/simulate_race.cpp
+void simulateRace() {
+  Serial.println("Simulating race...");
+  
+  // Simulate race start
+  RaceLogic::startRace();
+  delay(5000);
+  
+  // Simulate 5 laps with varying RSSI
+  for (int i = 0; i < 5; i++) {
+    // Simulate RSSI rise
+    for (int rssi = 80; rssi < 150; rssi += 5) {
+      RaceLogic::update(rssi);
+      delay(50);
+    }
+    
+    // Simulate RSSI fall
+    for (int rssi = 150; rssi > 80; rssi -= 5) {
+      RaceLogic::update(rssi);
+      delay(50);
+    }
+    
+    delay(2000); // Inter-lap delay
+  }
+  
+  RaceLogic::stopRace();
+  Serial.println("Simulation complete");
+}
+```
+
+---
+
+## Contributing
+
+### Contribution Workflow
+
+1. **Fork Repository**
+   ```bash
+   # Click "Fork" on GitHub
+   git clone https://github.com/YOUR_USERNAME/FPVGate.git
+   ```
+
+2. **Create Feature Branch**
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+
+3. **Make Changes**
+   - Write code
+   - Test thoroughly
+   - Update documentation
+
+4. **Commit Changes**
+   ```bash
+   git add .
+   git commit -m "Add: Brief description of change"
+   ```
+
+   **Commit Message Format:**
+   - `Add:` - New feature
+   - `Fix:` - Bug fix
+   - `Update:` - Modify existing feature
+   - `Docs:` - Documentation only
+   - `Refactor:` - Code restructure
+
+5. **Push to Fork**
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+
+6. **Create Pull Request**
+   - Go to original repository on GitHub
+   - Click "Pull Requests" → "New Pull Request"
+   - Select your fork and branch
+   - Describe changes
+   - Submit
+
+### Code Style Guidelines
+
+**C++ (Firmware):**
+
+```cpp
+// Use camelCase for variables
+int currentLapTime = 0;
+
+// Use PascalCase for classes
+class RaceLogic {
+  // Public first, then private
+  public:
+    void startRace();
+  
+  private:
+    int lapCount;
+};
+
+// Use UPPER_CASE for constants
+const int MAX_LAPS = 50;
+
+// Comment complex logic
+void calculateStatistics() {
+  // Sort laps by time for median calculation
+  std::sort(laps.begin(), laps.end());
+  
+  // Find middle value
+  int medianIndex = laps.size() / 2;
+  medianLap = laps[medianIndex];
+}
+```
+
+**JavaScript (Web Interface):**
+
+```javascript
+// Use camelCase for variables and functions
+let currentLapTime = 0;
+
+function startRace() {
+  // Clear existing state
+  clearLaps();
+  
+  // Send start command to ESP32
+  fetch('/timer/start', { method: 'POST' })
+    .then(response => response.json())
+    .then(data => console.log('Race started', data))
+    .catch(error => console.error('Error:', error));
+}
+
+// Use descriptive names
+function calculateMedianLapTime(laps) {
+  const sorted = [...laps].sort((a, b) => a.time - b.time);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0
+    ? (sorted[mid - 1].time + sorted[mid].time) / 2
+    : sorted[mid].time;
+}
+```
+
+### Documentation Standards
+
+**Code Documentation:**
+
+```cpp
+/**
+ * Calculate median lap time from array of laps
+ * 
+ * @param laps Vector of lap times in milliseconds
+ * @return Median lap time, or 0 if no laps
+ * 
+ * @note Excludes "Gate 1" from calculation
+ */
+unsigned long calculateMedianLap(std::vector<unsigned long>& laps) {
+  // Implementation...
+}
+```
+
+**README Updates:**
+
+- Add new features to feature list
+- Update wiring diagrams if hardware changes
+- Include screenshots for UI changes
+- Update version number
+
+---
+
+## Release Process
+
+### Version Numbering
+
+**Semantic Versioning:** `MAJOR.MINOR.PATCH`
+
+- **MAJOR:** Breaking changes
+- **MINOR:** New features (backward compatible)
+- **PATCH:** Bug fixes
+
+**Example:** `v1.2.1`
+
+### Creating a Release
+
+#### Step 1: Update Version
+
+**platformio.ini:**
+```ini
+build_flags = 
+  -D VERSION="1.3.0"
+```
+
+#### Step 2: Update CHANGELOG.md
+
+```markdown
+## [1.3.0] - 2024-12-04
+
+### Added
+- Fastest lap voice callout
+- Total race time display
+- New "Dark Blue" theme
+
+### Fixed
+- RSSI calibration edge case
+- LED flicker on startup
+- USB disconnect handling
+
+### Changed
+- Improved race history performance
+- Updated voice announcement timing
+```
+
+#### Step 3: Build Release Binaries
+
+**Firmware:**
+```bash
+pio run -e esp32-s3-devkitc-1
+cp .pio/build/esp32-s3-devkitc-1/firmware.bin release/fpvgate_v1.3.0_firmware.bin
+```
+
+**Filesystem:**
+```bash
+pio run -e esp32-s3-devkitc-1 -t buildfs
+cp .pio/build/esp32-s3-devkitc-1/littlefs.bin release/fpvgate_v1.3.0_filesystem.bin
+```
+
+#### Step 4: Create GitHub Release
+
+1. Go to GitHub repository
+2. Releases → "Draft a new release"
+3. Tag: `v1.3.0`
+4. Title: `FPVGate v1.3.0`
+5. Description: Copy from CHANGELOG
+6. Attach binaries:
+   - `fpvgate_v1.3.0_firmware.bin`
+   - `fpvgate_v1.3.0_filesystem.bin`
+   - `FPVGate-Setup-1.3.0.exe` (Windows)
+   - `FPVGate-1.3.0.dmg` (macOS)
+   - `FPVGate-1.3.0.AppImage` (Linux)
+7. Publish release
+
+#### Step 5: Announce
+
+- GitHub Discussions
+- Project README
+- Social media (if applicable)
+
+---
+
+## Troubleshooting Build Issues
+
+### PlatformIO Issues
+
+**Problem:** `Error: Could not find the package with 'espressif32' requirements`
+
+**Solution:**
+```bash
+pio platform install espressif32
+```
+
+**Problem:** `Error: Please upgrade PlatformIO`
+
+**Solution:**
+```bash
+pio upgrade
+```
+
+**Problem:** `Upload failed`
+
+**Solution:**
+- Check USB cable (data cable, not charge-only)
+- Hold BOOT button while uploading
+- Try different USB port
+- Manually specify port: `--upload-port COM12`
+
+### Compilation Errors
+
+**Problem:** `fatal error: WiFi.h: No such file or directory`
+
+**Solution:** Ensure `framework = arduino` in platformio.ini
+
+**Problem:** `undefined reference to 'FastLED'`
+
+**Solution:** Add to platformio.ini:
+```ini
+lib_deps = 
+  fastled/FastLED@^3.6.0
+```
+
+**Problem:** `region 'iram0_0_seg' overflowed`
+
+**Solution:** Enable PSRAM or reduce code size:
+```ini
+board_build.arduino.memory_type = qio_opi
+board_build.partitions = custom_8mb.csv
+```
+
+### Filesystem Upload Issues
+
+**Problem:** `Error: File system image not found`
+
+**Solution:**
+```bash
+pio run -t buildfs
+```
+
+**Problem:** `Upload failed: No such file or directory`
+
+**Solution:** Ensure ESP32 connected and in download mode
+
+---
+
+## Next Steps
+
+ **Ready to develop**   
+ **[User Guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/USER_GUIDE.md)** - Master the features first  
+ **[Hardware Guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/HARDWARE_GUIDE.md)** - Understand the hardware  
+ **[Features Guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/FEATURES.md)** - Learn the architecture
+
+---
+
+**Questions? [GitHub Discussions](https://github.com/LouisHitchcock/FPVGate/discussions) | [Report Issues](https://github.com/LouisHitchcock/FPVGate/issues)**

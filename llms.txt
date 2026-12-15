@@ -1,0 +1,17 @@
+# FPVGate
+
+> FPVGate is an open-source ESP32 lap timer for FPV drone racing. Each gate serves a local, unauthenticated HTTP/JSON, WebSocket and Server-Sent Events API (Timing API v1) for timing, scoring, overlay and race-control integrations. Docs cover firmware v1.9.1 and v1.9.0.
+
+Start with the quickstart, then use the API reference for exact routes, fields and status codes. The gate is usually at http://192.168.4.1 on its own hotspot; UDP discovery is on port 39491.
+
+## Developer docs
+
+- [Quickstart](https://fpvgate.xyz/developers/quickstart.md): Discover a gate, stream passes over WebSocket, replay missed passes, tune slots, control races and fetch results, with curl, JavaScript and Python examples.
+- [API Reference](https://fpvgate.xyz/developers/api-reference.md): Every HTTP, Server-Sent Events and WebSocket route on the gate, with parameters, response shapes, status codes and the version each route appeared in.
+- [Development Guide](https://fpvgate.xyz/developers/development-guide.md): Build the ESP32 firmware and filesystem from source; project structure, debugging, testing, contributing and the release process.
+
+## Optional
+
+- [All developer docs in one file](https://fpvgate.xyz/llms-full.txt): the three documents above, concatenated.
+- [Firmware source](https://github.com/LouisHitchcock/FPVGate): ESP32 firmware, web UI and the authoritative docs folder.
+- [User documentation](https://fpvgate.xyz/docs.html): hardware, wiring, settings and calibration for gate owners.

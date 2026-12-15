@@ -67,4 +67,7 @@
   <url><loc>https://fpvgate.xyz/support.html</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://fpvgate.xyz/privacy.html</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://fpvgate.xyz/data-collection.html</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://fpvgate.xyz/developers.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://fpvgate.xyz/api-reference.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://fpvgate.xyz/development-guide.html</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>

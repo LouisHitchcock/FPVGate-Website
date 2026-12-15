@@ -1,80 +1,65 @@
-# ESP32-S3 DevKitC-1 (8MB Flash) - Wiring Diagram
+# ESP32-S3-DevKitC-1 (N8, 8 MB) wiring
 
-**Recommended board for FPVGate**
+![ESP32-S3-DevKitC-1 + RX5808 or ESP32-C5 wiring diagram](diagrams/devkitc1-rx5808-c5mk.svg)
 
-## Pin Configuration
+| | |
+| --- | --- |
+| Status | **Official shipping board** (FPVGate v1.9.1) |
+| Firmware environment | `ESP32S3` (flasher: *ESP32-S3 DevKitC-1 (8MB Flash)*) |
+| Flash layout | 8 MB, filesystem at `0x410000` |
+| USB networking | Yes, on the native USB port (`http://192.168.7.1`) |
+| Battery monitoring | **Compiled in** (`targets/ESP32S3.ini` sets `-DENABLE_BATTERY_TEST=1`); divider on GPIO1 |
 
-```
-ESP32-S3        RX5808           SD Card          Optional
-GPIO4    ────── RSSI             
-GPIO10   ────── CH1 (DATA)       
-GPIO11   ────── CH2 (SELECT)     
-GPIO12   ────── CH3 (CLOCK)      
-GPIO39   ────────────────────── CS
-GPIO36   ────────────────────── SCK
-GPIO35   ────────────────────── MOSI
-GPIO37   ────────────────────── MISO
-GPIO2    ─────────────────────────────────── LED (External)
-GPIO5    ─────────────────────────────────── WS2812 RGB LED
-GPIO6    ─────────────────────────────────── Buzzer (3.3V-5V)
-GPIO1    ─────────────────────────────────── Battery Voltage (via divider)
-GPIO9    ─────────────────────────────────── Mode Switch
-GND      ────── GND           ─── GND      ─── GND
-3V3      ────── +5V/VCC (power)  ─── 3V3     ─── VCC
-```
+GPIO numbers are the silkscreen GPIO names, not physical header positions.
 
-## Component Requirements
+## Pin map
 
-| Component | Required | Notes |
-|-----------|----------|-------|
-| **ESP32-S3-DevKitC-1** | Yes | 8MB Flash variant |
-| **RX5808 Module** | Yes | 5.8GHz receiver ([SPI mod required](https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html)) |
-| **MicroSD Card** | Yes | FAT32, 1GB+ for audio storage |
-| **5V Power Supply** | Yes | USB power or any 5V power source |
-| **WS2812 RGB LEDs** | Optional | 1-2 LEDs for visual feedback (GPIO5) |
-| **External LED** | Optional | Single LED for basic status (GPIO2) |
-| **Active Buzzer** | Optional | 3.3V-5V for audio beeps (GPIO6) |
-| **Mode Switch** | Optional | LOW=WiFi, HIGH=RotorHazard mode (GPIO9) |
+| Signal | GPIO |
+| --- | --- |
+| RX5808 RSSI | 4 |
+| RX5808 CH1 / DATA | 10 |
+| RX5808 CH2 / SELECT (LE) | 11 |
+| RX5808 CH3 / CLOCK | 12 |
+| microSD CS / SCK / MOSI / MISO | 39 / 36 / 35 / 37 |
+| External status LED | 2 |
+| WS2812 data (2 LEDs) | 5 |
+| Active buzzer | 6 |
+| Battery divider midpoint | 1 |
+| C5 link: S3 TX to C5 RX | 43 |
+| C5 link: S3 RX from C5 TX | 44 |
 
-## Pin Details
-
-### RX5808 Module
-- **RSSI (GPIO4)**: Analog signal strength input
-- **CH1/DATA (GPIO10)**: SPI data line
-- **CH2/SELECT (GPIO11)**: SPI chip select
-- **CH3/CLOCK (GPIO12)**: SPI clock
-
-### SD Card (SPI)
-- **CS (GPIO39)**: Chip select
-- **SCK (GPIO36)**: SPI clock
-- **MOSI (GPIO35)**: Master out, slave in
-- **MISO (GPIO37)**: Master in, slave out
-
-### Visual Feedback
-- **GPIO5**: WS2812/NeoPixel RGB LED (addressable)
-- **GPIO2**: External single LED (basic status)
-
-### Audio & Control
-- **GPIO6**: Active buzzer output
-- **GPIO9**: Mode selection switch (LOW=WiFi, HIGH=RotorHazard)
-- **GPIO1**: Battery voltage input (requires 2:1 voltage divider for LiPo monitoring)
-
-## Power Supply
-
-The ESP32-S3 DevKitC-1 requires a stable 5V power supply:
-- **USB Power**: Easiest option - powered via USB-C port
-- **External 5V**: Any regulated 5V power source (battery pack, bench supply, etc.)
-- **Current Draw**: ~200-400mA typical, up to 500mA peak with WiFi active
+For the C5 side of the link, see the
+[C5 receiver pin table](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/C5_MULTI_PILOT.md#wiring): XIAO C5 uses D4/GPIO23
+(RX) and D5/GPIO24 (TX) with the `xiaoc5` image; a C5-Zero uses GPIO4 (RX) and
+GPIO5 (TX). Cross TX to RX and share ground.
 
 ## Notes
 
-- **GPIO3 Strapping Pin**: Avoid using GPIO3 for RSSI - causes boot issues!
-- **SD Card**: Ensure FAT32 formatting and proper 5V power for reliable operation
-- **RX5808 SPI Mod**: Required for frequency control - [See guide](https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html)
-- **RGB LED**: Uses RMT peripheral on ESP32-S3 - compatible with WS2812/WS2812B/SK6812
-- **Battery Monitoring**: Requires 2:1 voltage divider (100K/100K resistors) from battery to GPIO1
+- **Use the N8 module without octal PSRAM.** GPIO35-37 (SD) are used by octal
+  PSRAM on N8R8 / N16R8 modules. The build deliberately does not enable PSRAM.
+- GPIO3 is a strapping pin, which is why RSSI is on GPIO4.
+- **Battery monitoring is on by default for this target.** Fit a divider on
+  GPIO1 before enabling it in **Configuration > Receiver & battery**
+  and set the ratio to match. The default ratio of 2.0 is for a 1S pack only;
+  see [Battery monitoring](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/BATTERY_MONITORING.md).
+- RX5808 and C5 pins do not overlap on this board, but only the receiver chosen
+  in **Receiver Module** is used.
+- The I2S speaker (MAX98357A) path is disabled in v1.9.1; GPIO16/17/18 are not
+  used.
+- microSD: **up to 32 GB, formatted FAT32**, with 3.3 V at the card.
 
-## References
+## Power
 
-- [ESP32-S3 DevKitC-1 Documentation](https://docs.keyestudio.com/projects/ESP32-S3/en/latest/1.Introduction.html)
-- [Complete Hardware Guide](../docs.html#hardware)
+Regulated 5 V supply, common ground, 3.3 V logic on every GPIO. Power the
+RX5808 carrier and any C5 board from 5 V to their own specification.
+
+## Build from source
+
+```sh
+pio run -e ESP32S3 -t upload
+pio run -e ESP32S3 -t uploadfs
+```
+
+Enclosure: [DevKitC-1 + RX5808 print files](https://fpvgate.xyz/print-files.html).
+See also the [hardware guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/HARDWARE_GUIDE.md) and
+[calibration guide](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/CALIBRATION_GUIDE.md).

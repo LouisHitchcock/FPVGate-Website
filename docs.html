@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FPVGate Docs | SPI Receiver &amp; C5 Multi-Pilot Setup</title>
-    <meta name="description" content="Set up SPI receivers or C5MK multi-pilot timing, then run Event Mode with pilot groups, race formats and heats. FPVGate wiring, firmware and calibration.">
-    <meta name="keywords" content="FPVGate documentation, C5MK multi-pilot setup, ESP32-C5 wiring, RX5808 SPI receiver, RSSI calibration, RotorHazard USB, FPV lap timer guide">
+    <title>FPVGate Docs | v1.9.1 Setup, Wiring, Settings &amp; Calibration</title>
+    <meta name="description" content="FPVGate v1.9.1 documentation: prebuilt C5MK AIO, AIO and Solo gates, board wiring diagrams, 3D print files, settings reference, calibration, networking, SD cards and integrations.">
+    <meta name="keywords" content="FPVGate documentation, FPVGate v1.9.1, C5MK 1.3.0, ESP32-C5 wiring, RX5808 SPI receiver, RSSI calibration, Practice Mode, Waveshare ESP32-S3-ETH static IP, RotorHazard, FPV lap timer guide">
     <link rel="canonical" href="https://fpvgate.xyz/docs.html">
 
     <!-- Open Graph -->
     <meta property="og:type" content="article">
-    <meta property="og:title" content="FPVGate Docs | SPI Receiver &amp; C5 Multi-Pilot Setup">
-    <meta property="og:description" content="Set up SPI or C5 receivers, then explore Event Mode: pilot groups, race formats, heat schedules, seeding and results. Includes flashing and calibration guides.">
+    <meta property="og:title" content="FPVGate Docs | v1.9.1 Setup, Wiring, Settings &amp; Calibration">
+    <meta property="og:description" content="Wire, flash, configure and calibrate FPVGate v1.9.1: RX5808 or C5MK multi-pilot receivers, Practice Mode, live race editing, Ethernet and Event Mode.">
     <meta property="og:url" content="https://fpvgate.xyz/docs.html">
     <meta property="og:image" content="https://fpvgate.xyz/images/social/docs.png">
     <meta property="og:image:type" content="image/png">
@@ -38,7 +38,7 @@
     document.documentElement.setAttribute('data-theme','dark');}
     document.documentElement.classList.add('js');})();
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261117-full">
+    <link rel="stylesheet" href="styles.css?v=20261209-docs191">
     <link rel="stylesheet" href="print-files.css?v=20260925a">
     <link rel="stylesheet" href="c5-site.css?v=20261018c">
 
@@ -48,21 +48,24 @@
       "@graph": [
         {
           "@type": "TechArticle",
-          "headline": "FPVGate Documentation: SPI Receivers and C5 Multi-Pilot Setup",
+          "headline": "FPVGate v1.9.1 Documentation: Hardware, Wiring, Settings and Calibration",
           "description": "Hardware wiring, firmware, calibration and race setup for SPI or C5MK receivers, plus Event Mode pilot groups, seeding, race formats and heat scheduling.",
-          "dateModified": "2026-10-18",
+          "dateModified": "2026-12-09",
           "proficiencyLevel": "Intermediate",
           "articleSection": [
             "Getting Started",
-            "Hardware Setup",
-            "C5MK Multi-Pilot",
-            "Event Mode",
-            "3D Printed Parts",
+            "Prebuilt Gates",
+            "Board Wiring Picker",
+            "3D Print Files",
             "Flashing Firmware",
-            "Configuration",
-            "Calibration",
-            "Multi-Timer Sync",
-            "RotorHazard",
+            "Networking",
+            "SD Card Guide",
+            "Settings Reference",
+            "Calibration and Timing",
+            "Practice Mode and Live Race Editing",
+            "Event Mode",
+            "C5MK Multi-Pilot",
+            "Integrations and APIs",
             "Troubleshooting"
           ],
           "url": "https://fpvgate.xyz/docs.html",
@@ -126,7 +129,7 @@
     <section class="docs-hero">
         <div class="container">
             <h1>Documentation</h1>
-            <p class="subtitle">Set up your FPVGate timer with an SPI receiver or C5MK multi-pilot radio.</p>
+            <p class="subtitle">FPVGate <strong>v1.9.1-rc.1</strong> preview, paired with FPVGate C5MK <strong>1.3.1</strong>: hardware, wiring, settings, calibration, networking and integrations.</p>
         </div>
     </section>
 
@@ -134,538 +137,452 @@
         <div class="container">
             <div class="docs-layout">
                 <aside class="docs-sidebar">
-                    <nav class="docs-nav">
+                    <nav class="docs-nav" aria-label="Documentation sections">
                         <h3>Quick Links</h3>
                         <a href="#getting-started">Getting Started</a>
-                        <a href="#hardware">Hardware Setup</a>
-                        <a href="#c5-multipilot">C5MK Multi-Pilot</a>
-                        <a href="c5.html">C5 Wiring &amp; Setup Guide</a>
-                        <a href="#print-files">3D Printed Parts</a>
+                        <a href="#prebuilt">Prebuilt Gates</a>
+                        <a href="#hardware">Board Wiring Picker</a>
+                        <a href="#print-files">3D Print Files</a>
                         <a href="#flashing">Flashing Firmware</a>
-                        <a href="#sdcard">SD Card Setup</a>
-                        <a href="#configuration">Configuration</a>
-                        <a href="#calibration">Calibration</a>
-                        <a href="#racing">Using the Timer</a>
+                        <a href="#networking">Networking</a>
+                        <a href="#sdcard">SD Card Guide</a>
+                        <a href="#settings">Settings Reference</a>
+                        <a href="#calibration">Calibration &amp; Timing</a>
+                        <a href="#practice">Practice Mode &amp; Live Editing</a>
+                        <a href="#voice-playback">Voice Playback &amp; Audio</a>
+                        <a href="#racing">Racing &amp; History</a>
                         <a href="#event-mode">Event Mode &amp; Heats</a>
-                        <a href="#multipilot">Multi-Timer Sync (SPI)</a>
-                        <a href="#rotorhazard">RotorHazard Integration</a>
-                        <a href="#screenshots">Screenshots</a>
-                        <a href="#troubleshooting">Troubleshooting</a>
+                        <a href="#node-editor">Node Editor Guide</a>
+                        <a href="#c5-multipilot">C5MK Multi-Pilot</a>
+                        <a href="#multipilot">Multi-Timer Sync</a>
+                        <a href="#integrations">Integrations &amp; APIs</a>
+                        <a href="#troubleshooting">Troubleshooting &amp; FAQ</a>
+                        <a href="c5.html">C5 Radio Guide &rarr;</a>
                     </nav>
                 </aside>
 
                 <main class="docs-main">
                     <section id="getting-started" class="doc-section">
                         <h2>Getting Started</h2>
-                        <p>FPVGate is an RSSI-based lap timing solution for FPV drones. It measures lap times by detecting your drone's video transmitter signal strength as you fly through the gate.</p>
-                        
-                        <div class="info-box">
-                            <h4>Option 1: FPVGate AIO (Easiest)</h4>
-                            <p>The <strong>FPVGate AIO</strong> is a prebuilt all-in-one board with everything included. No soldering or wiring required. <a href="shop.html">Purchase from the FPVGate Shop</a> or follow the <a href="quickstart.html">AIO quick start guide</a>.</p>
+                        <p>FPVGate times 5.8&nbsp;GHz FPV laps from the video signal your quad already transmits. An ESP32-S3 runs the timer and serves the web app to any browser; the receiver is an SPI-modded RX5808 (one pilot) or an ESP32-C5 running FPVGate C5MK (up to eight pilots from one gate).</p>
+                        <div class="dv-cards">
+                            <div class="dv-card">
+                                <h4>Option 1: Prebuilt FPVGate AIO</h4>
+                                <ul>
+                                    <li><strong>FPVGate C5MK AIO:</strong> up to 8 pilots simultaneously (integrated ESP32-C5)</li>
+                                    <li><strong>FPVGate Novacore AIO:</strong> compact single-pilot gate</li>
+                                    <li>Factory-assembled with microSD, LEDs, buzzer and USB-C networking — no soldering or wiring</li>
+                                    <li>Plug in USB power, connect, calibrate and race in minutes</li>
+                                </ul>
+                                <p><a href="c5mk-quickstart.html">C5MK AIO quick start</a> &middot; <a href="quickstart.html">Novacore AIO quick start</a> &middot; <a href="shop.html">Shop</a></p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>Option 2: Build your own (DIY)</h4>
+                                <ul>
+                                    <li>Community ESP32-S3 board: <strong>Seeed XIAO ESP32S3</strong>, <strong>ESP32-S3-DevKitC-1 (8&nbsp;MB)</strong> or <strong>Waveshare ESP32-S3-ETH</strong></li>
+                                    <li>Receiver: SPI-modded <strong>RX5808</strong> (1 pilot) or <strong>ESP32-C5</strong> running C5MK (up to 8 pilots)</li>
+                                    <li><strong>microSD card</strong> (up to 32&nbsp;GB, FAT32) + 5&nbsp;V power</li>
+                                    <li>Optional WS2812 LEDs, active buzzer and <a href="print-files.html">3D printed enclosure</a></li>
+                                </ul>
+                                <p><a href="#hardware">DIY wiring guide</a> &middot; <a href="#flashing">Web flasher</a></p>
+                            </div>
                         </div>
+                        <ol>
+                            <li><a href="#hardware">Wire your board</a> (skip for prebuilt gates).</li>
+                            <li><a href="#sdcard">Prepare the SD card</a> and <a href="#flashing">flash v1.9.1</a>.</li>
+                            <li><a href="#networking">Connect</a>: Wi-Fi <code>192.168.4.1</code>, USB <code>192.168.7.1</code> or Ethernet.</li>
+                            <li>Set the receiver and pilots in <a href="#settings">Configuration</a>, then <a href="#calibration">calibrate</a>.</li>
+                            <li>Race, or switch on <a href="#practice">Practice Mode</a>.</li>
+                        </ol>
+                    </section>
 
-                        <div class="info-box">
-                            <h4>Option 2: Build Your Own</h4>
-                            <ul>
-                                <li><strong>Seeed Studio XIAO ESP32S3</strong> (Recommended) or <strong>ESP32-S3 DevKitC-1</strong></li>
-                                <li><strong>Receiver:</strong> SPI-modded RX5808 for single pilot, or an <strong>ESP32-C5 running FPVGateC5MK</strong> for up to 8 pilots with one C5 (requires compatible Multi-Alpha timer firmware)</li>
-                                <li><strong>MicroSD Card</strong> (FAT32, 1GB+)</li>
-                                <li><strong>5V Power Supply</strong> (USB power or any 5V source)</li>
-                                <li><strong>WS2812 RGB LEDs</strong> (optional)</li>
-                                <li><strong>Active Buzzer</strong> (optional)</li>
-                                <li><strong>3D printed enclosure</strong> (optional, see <a href="#print-files">3D Printed Parts</a>)</li>
-                            </ul>
+                    <section id="prebuilt" class="doc-section">
+                        <h2>Prebuilt Gates</h2>
+                        <p>FPVGate currently ships two prebuilt, ready-to-race gates. Both arrive pre-assembled with firmware and microSD installed — skip the DIY wiring section and jump straight into their quick-start guides.</p>
+                        <div class="dv-cards">
+                            <div class="dv-card">
+                                <h4>FPVGate C5MK AIO</h4>
+                                <ul>
+                                    <li>Integrated ESP32-S3 timer + ESP32-C5 multi-pilot receiver: <strong>up to 8 pilots</strong> from one gate</li>
+                                    <li>Firmware target: <code>FPVGateC5MKAIO</code> (C5 updates over the built-in link via Configuration &rarr; Firmware &amp; backup)</li>
+                                    <li>Pre-installed microSD, status LEDs, buzzer and USB networking (<code>192.168.7.1</code>)</li>
+                                </ul>
+                                <p><a href="c5mk-quickstart.html">C5MK AIO Quick Start</a> &middot; <a href="shop.html">View in Shop</a></p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>FPVGate Novacore AIO</h4>
+                                <ul>
+                                    <li>Integrated single-pilot gate with Novacore receiver module</li>
+                                    <li>Firmware target: <code>FPVGateAIO</code></li>
+                                    <li>Pre-installed microSD, 3 status LEDs, buzzer and USB networking (<code>192.168.7.1</code>)</li>
+                                </ul>
+                                <p><a href="quickstart.html">Novacore AIO Quick Start</a> &middot; <a href="shop.html">View in Shop</a></p>
+                            </div>
                         </div>
-                        <p>Existing SPI receiver builds remain supported. For a C5 build, start with the <a href="c5.html">C5 receiver guide</a>; it covers multi-pilot UART, direct USB to RotorHazard, and C5RX single-pilot SPI.</p>
                     </section>
 
                     <section id="hardware" class="doc-section">
-                        <h2>Hardware Setup</h2>
+                        <h2>DIY Wiring Guide (Community Boards)</h2>
+                        <p><strong>Using a prebuilt FPVGate C5MK AIO or Novacore AIO?</strong> Your gate is already wired — skip ahead to <a href="#flashing">Flashing Firmware</a> or your <a href="#prebuilt">Quick Start guide</a>.</p>
+                        <p>Building your own gate from a community ESP32-S3 board (Seeed XIAO ESP32S3, ESP32-S3-DevKitC-1, Waveshare ESP32-S3-ETH, or another community target)? Pick your DIY board below for its pin map. Every pin matches FPVGate v1.9.1 <code>lib/CONFIG/config.h</code>.</p>
 
-                        <div class="info-box" style="margin-bottom: 1.5rem;">
-                            <h4>FPVGate AIO</h4>
-                            <p>If you have the <strong>FPVGate AIO</strong> prebuilt board, no wiring is needed. Simply flash the firmware and insert an SD card to get started. <a href="shop.html">Get one from the Shop</a>.</p>
-                        </div>
-
-                        <h3>Choose your receiver</h3>
-                        <div class="c5-table-scroll"><table class="c5-table"><thead><tr><th scope="col">Build</th><th scope="col">Receiver</th><th scope="col">Guide</th></tr></thead><tbody>
-                            <tr><th scope="row">Single pilot</th><td>RX5808 / existing SPI receiver and analog RSSI</td><td>Use the wiring diagrams below</td></tr>
-                            <tr><th scope="row">Up to 8 pilots, one C5</th><td>FPVGateC5MK over UART to your S3</td><td><a href="c5.html#fpvgate">C5MK setup and wiring</a></td></tr>
-                            <tr><th scope="row">Single-pilot C5 replacement</th><td>FPVGateC5RX over SPI with analog RSSI filter</td><td><a href="c5.html#single-pilot">C5RX SPI guide</a></td></tr>
-                        </tbody></table></div>
-                        <p>The diagrams below are for the traditional <strong>SPI receiver build</strong>. Select your S3 board to see its wiring. C5MK uses its own <a href="c5.html#boards">UART wiring tables</a> and does not need an analog RSSI filter.</p>
-                        
-                        <div class="warning-box ESP32S3SuperminiWarn" style="margin-top: 1rem;">
+                        <div class="warning-box ESP32S3SuperminiWarn">
                             <h4>Note on ESP32-S3 Super Mini</h4>
-                            <p>Through testing, the ESP32-S3 Super Mini has proven unreliable due to inconsistent board quality from various suppliers. Some revisions experience frequent brownouts under load. This board is still available under Expert Mode in the flasher, but is not recommended for new builds.</p>
+                            <p>Board quality varies and some revisions brown out under load; GPIO2 is shared by the status LED and SD SCK. Prefer a shipping board for new builds.</p>
                         </div>
 
                         <div id="wiring-diagram-container"></div>
-                        
-                        <div class="warning-box" style="margin-top: 2rem;">
-                            <h4>Important</h4>
-                            <p>The RX5808 module must be SPI modded to work with FPVGate. See the <a href="https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html" target="_blank">SPI mod guide</a>.</p>
-                        </div>
 
+                        <div class="warning-box">
+                            <h4>Important</h4>
+                            <p>The RX5808 must be SPI-modded (<a href="https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html" target="_blank" rel="noopener">SPI mod guide</a>); prove it with Diagnostics &rarr; Run SPI Mod Test. Power a C5 from 5&nbsp;V/VUSB, never the S3's 3V3 pin. All signals are 3.3&nbsp;V logic.</p>
+                        </div>
                     </section>
 
                     <section id="print-files" class="doc-section">
-                        <h2>3D Printed Parts</h2>
-                        <p>If you are building your own timer, these parts are free to download and print. Each one can be previewed in 3D on the <a href="print-files.html">3D print files page</a>, along with its recommended print settings.</p>
-
-                        <div id="print-files-list">
-                            <p>Loading parts…</p>
+                        <h2>3D Print Files</h2>
+                        <div class="dv-print-cta">
+                            <p><strong>Free enclosures with an in-browser 3D preview.</strong> Browse and download printable STL cases for DIY builds. PETG is recommended for outdoor gates (0.2&nbsp;mm layers, 20&ndash;30% infill).</p>
+                            <a href="print-files.html" class="btn btn-primary">Browse 3D Print Files</a>
                         </div>
-
-                        <a href="print-files.html" class="btn btn-secondary">Browse 3D Print Files</a>
                     </section>
 
                     <section id="flashing" class="doc-section">
                         <h2>Flashing Firmware</h2>
-                        <p>Use our <a href="flasher.html">web-based flasher</a> for the easiest installation experience. No command line required!</p>
-                        <div class="c5-callout"><p><strong>S3 timer and C5 radio are flashed separately.</strong> Use the standard board picker for S3 firmware, with <strong>Pre-Release Firmware</strong> enabled for Multi-Alpha builds. Open the <a href="c5.html#flasher">C5 Radio page</a> to flash your receiver: choose its board, then C5MK multi-pilot or C5RX single-pilot SPI. An RX5808 needs no C5 firmware. <a href="c5.html#compatibility">Check firmware compatibility</a>.</p></div>
-                        
+                        <p>Use the <a href="flasher.html">web flasher</a> in desktop Chrome or Edge. Published stable firmware is available through the web flasher and the gate's built-in updater.</p>
+                        <div class="c5-callout"><p><strong>S3 timer and C5 radio are flashed separately.</strong> Pick your exact S3 board in the <a href="flasher.html">timer flasher</a>. A separate C5 needs C5MK firmware for its own board from the <a href="c5.html#flasher">C5 Radio page</a>, or an update through the gate (Configuration &rarr; Firmware &amp; backup). The C5MK AIO's C5 uses the <code>c5mkaio</code> image; a DIY XIAO C5 uses <code>xiaoc5</code>.</p></div>
                         <div class="steps-list">
-                            <div class="step-item">
-                                <div class="step-num">1</div>
-                                <div class="step-content">
-                                    <h4>Connect Your Device</h4>
-                                    <p>Connect your ESP32-S3 to your computer via USB. Use Chrome, Edge, or Opera browser.</p>
-                                </div>
-                            </div>
-                            <div class="step-item">
-                                <div class="step-num">2</div>
-                                <div class="step-content">
-                                    <h4>Select Board & Version</h4>
-                                    <p>Choose your board type and the firmware version you want to install.</p>
-                                </div>
-                            </div>
-                            <div class="step-item">
-                                <div class="step-num">3</div>
-                                <div class="step-content">
-                                    <h4>Flash</h4>
-                                    <p>Click "Connect & Flash Device" and wait 2-3 minutes for the process to complete.</p>
-                                </div>
-                            </div>
+                            <div class="step-item"><div class="step-num">1</div><div class="step-content"><h4>Connect</h4><p>Plug the S3's native USB port into your computer with a data cable.</p></div></div>
+                            <div class="step-item"><div class="step-num">2</div><div class="step-content"><h4>Select board &amp; version</h4><p>Choose the exact board and an available release.</p></div></div>
+                            <div class="step-item"><div class="step-num">3</div><div class="step-content"><h4>Flash</h4><p>Click &ldquo;Connect &amp; Flash Device&rdquo; and wait 2&ndash;3 minutes.</p></div></div>
                         </div>
-
+                        <p><strong>Updating later:</strong> Configuration &rarr; Firmware &amp; backup &rarr; Install Update downloads the matching firmware <em>and</em> filesystem in your browser and passes them to the gate. Upgrading from 1.7.x needs one full USB flash (the partition table changed in 1.8).</p>
                         <a href="flasher.html" class="btn btn-primary">Go to Web Flasher</a>
                     </section>
 
-                    <section id="sdcard" class="doc-section">
-                        <h2>SD Card Setup</h2>
-                        <p>FPVGate uses an SD card to store voice announcement files and race data. Setting up the SD card correctly is essential for audio features.</p>
-                        
-                        <div class="info-box">
-                            <h4>SD Card Requirements</h4>
-                            <ul>
-                                <li><strong>Format:</strong> FAT32</li>
-                                <li><strong>Size:</strong> 1GB - 32GB recommended</li>
-                                <li><strong>Speed:</strong> Class 10 or higher for best performance</li>
-                            </ul>
-                        </div>
-
-                        <h3>Automatic Setup (Recommended)</h3>
-                        <p>Use the SD Card Setup tool on the <a href="flasher.html">Flasher page</a> to automatically download and extract the correct folder structure to your SD card:</p>
-                        <ol>
-                            <li>Insert your FAT32-formatted SD card into your computer</li>
-                            <li>Go to the <a href="flasher.html">Web Flasher</a> page</li>
-                            <li>Find the "SD Card Setup" section in the sidebar</li>
-                            <li>Select your firmware version</li>
-                            <li>Click "Select SD Card & Setup" and choose your SD card folder</li>
-                            <li>The tool will download and extract all required files automatically</li>
-                        </ol>
-
-                        <h3>Manual Setup</h3>
-                        <p>Alternatively, you can manually set up the SD card:</p>
-                        <ol>
-                            <li>Download the <code>SD_Card.zip</code> from the <a href="https://github.com/LouisHitchcock/FPVGate/releases" target="_blank">GitHub releases</a> page</li>
-                            <li>Extract the contents to the root of your SD card</li>
-                            <li>Ensure the folder structure matches the expected layout (audio files in the correct directories)</li>
-                        </ol>
-
-                        <div class="warning-box">
-                            <h4>Important</h4>
-                            <p>Make sure to use the SD_Card.zip that matches your firmware version. Each release may have different audio files or folder structures.</p>
-                        </div>
+                    <section id="networking" class="doc-section">
+                        <h2>Networking</h2>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>Ways to reach the web app</caption><thead><tr><th scope="col">Connection</th><th scope="col">Address</th><th scope="col">Boards</th></tr></thead><tbody>
+                            <tr><th scope="row">Wi-Fi hotspot</th><td><code>FPVGate_XXXX</code> / <code>fpvgate1</code> &rarr; <code>http://192.168.4.1</code></td><td>All</td></tr>
+                            <tr><th scope="row">Your Wi-Fi</th><td>Router address or <code>http://fpvgate.local</code></td><td>All</td></tr>
+                            <tr><th scope="row">USB-C (Windows/Linux)</th><td><code>http://192.168.7.1</code></td><td>Six shipping boards</td></tr>
+                            <tr><th scope="row">Ethernet</th><td>DHCP, Static IP, or <code>http://192.168.8.1</code> fallback</td><td>Waveshare ESP32-S3-ETH</td></tr>
+                        </tbody></table></div>
+                        <h3>Over USB</h3>
+                        <p>Plug a data cable into the S3's native USB port and open <code>http://192.168.7.1</code>. Nothing to install; Wi-Fi keeps working. macOS removed RNDIS support, so use Wi-Fi on a Mac. Nothing appearing? Unplug and replug: after an update the board can wait in its bootloader until power is removed. On the S3-ETH, USB networking pauses while an Ethernet cable is linked.</p>
+                        <h3>Ethernet (Waveshare ESP32-S3-ETH)</h3>
+                        <p>Configuration &rarr; Connections &rarr; <strong>Ethernet (Wired LAN)</strong>:</p>
+                        <ul>
+                            <li><strong>DHCP (default):</strong> the gate asks your router for an address. If none answers within the <strong>DHCP Fallback Timeout</strong> (default <strong>45&nbsp;s</strong>, 5&ndash;120&nbsp;s) it falls back to <code>192.168.8.1</code> / <code>255.255.255.0</code>.</li>
+                            <li><strong>Use Static IP:</strong> applies your Static/Fallback IP, subnet, optional gateway and DNS immediately on link-up: ideal at the field without a router.</li>
+                            <li><strong>Direct cable to a laptop:</strong> set the laptop's Ethernet adapter to <code>192.168.8.2</code>, subnet <code>255.255.255.0</code>, no gateway, then open <code>http://192.168.8.1</code>. Windows: Settings &rarr; Network &amp; Internet &rarr; Ethernet &rarr; IP assignment &rarr; Manual. macOS: System Settings &rarr; Network &rarr; Ethernet &rarr; Details &rarr; TCP/IP &rarr; Manually. Linux: <code>sudo ip addr add 192.168.8.2/24 dev eth0</code>.</li>
+                            <li>Locked out by a wrong Static IP? Connect over Wi-Fi or USB (cable unplugged) and fix it.</li>
+                            <li>PoE works with Waveshare's PoE module. Set a <strong>Gate Name</strong> under Connections &rarr; Gate identity when running several gates.</li>
+                        </ul>
+                        <p><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/NETWORKING.md" target="_blank" rel="noopener">Full networking guide</a></p>
                     </section>
 
-                    <section id="configuration" class="doc-section">
-                        <h2>Configuration</h2>
-                        <p>After flashing, reach the web interface either over the FPVGate WiFi network or,
-                           on firmware 1.8.0 and later, straight down the USB cable.</p>
-
-                        <!-- USB networking, firmware 1.8.0 and later. Kept above the WiFi steps
-                             because on a computer it is the shorter route, and the gate is usually
-                             already plugged in at this point in the process. -->
-                        <div class="config-steps">
-                            <h3>Over USB (firmware 1.8.0 and later)</h3>
-                            <ol>
-                                <li>Connect the gate to your computer with a USB-C cable</li>
-                                <li>Open a browser to: <code>http://192.168.7.1</code></li>
-                            </ol>
-                            <p>The gate presents itself as a network device, so there is nothing to install
-                               and no WiFi network to join. WiFi keeps working at the same time.</p>
-                            <p><strong>Windows and Linux only.</strong> macOS cannot support this, as Apple
-                               removed the RNDIS protocol it relies on &mdash; use WiFi on a Mac.</p>
-                            <p><strong>Nothing appearing?</strong> Unplug the cable and plug it back in.
-                               After a firmware update the board waits in its bootloader and will not start
-                               until power has been removed; pressing reset is not enough. If it is listed
-                               as a device but the address will not load, unplug and replug once more &mdash;
-                               Windows occasionally brings the network adapter back disabled.</p>
+                    <section id="sdcard" class="doc-section">
+                        <h2>SD Card Guide</h2>
+                        <div class="dv-highlight">
+                            <h4>Use a microSD card up to 32&nbsp;GB, formatted FAT32</h4>
+                            <p>64&nbsp;GB and larger SDXC cards ship formatted exFAT, which the gate does not support, and even reformatted they often stall under the ESP32's FatFs/SPI driver during the race stop-save. Use a good 4&ndash;32&nbsp;GB card, Class 10 / U1 or better.</p>
                         </div>
+                        <p>The card holds voice packs, race history and the RSSI traces used by Visual Marshal and live lap recalculation.</p>
+                        <h3>Automatic setup (recommended)</h3>
+                        <ol>
+                            <li>Insert the FAT32 card into your computer.</li>
+                            <li>Open the <a href="flasher.html">web flasher</a> and find <strong>SD Card Setup</strong>.</li>
+                            <li>Select your firmware version, then &ldquo;Select SD Card &amp; Setup&rdquo;.</li>
+                        </ol>
+                        <h3>Manual setup</h3>
+                        <p>Download <code>SD_Card.zip</code> from the <a href="https://github.com/LouisHitchcock/FPVGate/releases/latest" target="_blank" rel="noopener">latest release</a> and copy the contents of its <code>SD_Card/</code> folder (the <code>voice_*</code> folders) to the card <strong>root</strong>.</p>
+                        <h3>If a save stalls: Discard &amp; Reset</h3>
+                        <p>If the card hangs while a C5 race is saved, the Race tab shows <em>Race history could not be saved</em> with <strong>Retry Save</strong> and <strong>Discard &amp; Reset</strong>. The race stays in RAM (Start and Clear are blocked) until one succeeds. Discard &amp; Reset drops the unsaved laps and returns the gate to idle. <strong>Diagnostics &rarr; Retry SD mount</strong> re-mounts a reseated card.</p>
+                    </section>
 
-                        <div class="config-steps">
-                            <h3>First-Time Setup</h3>
-                            <ol>
-                                <li>Connect to WiFi network: <code>FPVGate</code> (v1.6.1+) or <code>FPVGate_XXXX</code></li>
-                                <li>Password: <code>fpvgate1</code></li>
-                                <li>Open browser to: <code>http://fpvgate.local</code> (all devices now use this simplified hostname)</li>
-                            <li>Go to Configuration → Set your VTx frequency</li>
-                                <li>Configure LED settings (if using RGB LEDs)</li>
-                                <li>Set up voice announcements (optional)</li>
-                                <li>Choose a theme in Settings (v1.5.7+)</li>
-                                <li>Configure battery monitoring if using a voltage divider (v1.5.6+)</li>
-                                <li>Adjust audio volume controls for beeps and announcements (v1.6.0+)</li>
-                                <li>iOS Safari is fully supported with improved hostname handling (v1.6.1+)</li>
-                            </ol>
+                    <section id="settings" class="doc-section">
+                        <h2>Settings Reference</h2>
+                        <p>Open <strong>Configuration</strong> from the top bar. The sidebar has 13 entries in four groups: twelve settings pages plus the Receiver Tuning live view. <strong>Save Configuration</strong> stores device values; controls marked <em>browser</em> are saved only in that browser.</p>
+                        <label class="dv-search"><span>Filter settings</span><input type="search" id="settingsFilter" placeholder="e.g. prefix, static IP, gain, practice" autocomplete="off"></label>
+                        <p id="settingsFilterEmpty" class="dv-note" hidden>No settings match that filter.</p>
+                        <div class="dv-acc" id="settingsAccordion">
+                            <details><summary><span class="dv-group">Race setup</span> Race &amp; timing</summary>
+                                <ul>
+                                    <li><strong>Event Mode</strong> (off): adds the Event tab for club races (ESP32-C5).</li>
+                                    <li><strong>Practice Mode</strong> (off): instant start, no countdown, no lap limit, no heat timer; optional save afterwards.</li>
+                                    <li><strong>Number of Laps</strong> (0 = infinite, 0&ndash;50); <strong>Maximum Heat Time</strong> (0 = unlimited, 30&nbsp;s steps to 30&nbsp;min); <strong>Minimum Lap Time</strong> (2.0&nbsp;s, 1&ndash;20&nbsp;s).</li>
+                                    <li><strong>Race Countdown</strong>: 10 Second Countdown (default) or Less than 5.</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Race setup</span> Pilot &amp; channel</summary>
+                                <ul>
+                                    <li>RX5808/Novacore: System, Band, Channel (default R1 5658&nbsp;MHz), Pilot Name, Callsign, Phonetic Name, Pilot Color.</li>
+                                    <li>ESP32-C5: the 8-pilot board: presets (Raceband 8P, IMD6, 4P Spaced), Band + Fill 1&ndash;8, <strong>Gain</strong> (30, 0&ndash;89), per-slot colour, name, phonetic, channel, Enter/Exit and Race. Channels and gain lock during a race.</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Race setup</span> Audio &amp; announcer</summary>
+                                <ul>
+                                    <li><strong>Announcer Type</strong>: None, Beep, Lap Time, 2 or 3 Consecutive Laps Time.</li>
+                                    <li><strong>Prefix Before Time</strong>: None &middot; Pilot Name (&ldquo;Louis&rdquo;) &middot; Channel (&ldquo;R1&rdquo;) &middot; Pilot Number (&ldquo;Pilot 1&rdquo;).</li>
+                                    <li><strong>Time Detail</strong>: Lap # + Time (&ldquo;Lap 5, 12.34&rdquo;) or Time Only (&ldquo;12.34&rdquo;). <strong>Sample Callout</strong> previews it; <strong>Test Callout</strong> speaks it.</li>
+                                    <li>Beeps (browser): style (Classic, Soft, High, Low, Double or <strong>Muted</strong>), Beep Every Lap, Beep for Gate 1, Say Lap Time Too.</li>
+                                    <li>Voice (Sarah, Rachel, Adam, Antoni, Matilda, German/Spanish/French packs, Web Speech), saved voice pack (browser), Announcer Rate (1.0, 0.1&ndash;2.0), Voice playback (browser), Beep Volume (100%).</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Race setup</span> Tracks</summary>
+                                <ul><li>Enable Track Feature (on), up to 50 tracks with distance, image and notes, Active Track.</li></ul></details>
+                            <details><summary><span class="dv-group">Device</span> Receiver &amp; battery</summary>
+                                <ul>
+                                    <li><strong>Receiver Module</strong>: RX5808, Novacore or ESP32-C5 Multi-Pilot (fixed on the C5MK AIO).</li>
+                                    <li>Novacore signal filtering: Kalman (on, strength 2.0, 1.0&ndash;15.0), Median-of-3 (off), Moving Average of 7 (off), EMA (off, alpha 0.15, 0.05&ndash;0.80), Step Limiter (on, max step 20, 5&ndash;50), Restore Defaults.</li>
+                                    <li>Battery monitoring (boards with it compiled in): type, cells (4S), divider ratio (2.0, 1&ndash;20), low alarm per cell (3.5&nbsp;V).</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Device</span> Connections</summary>
+                                <ul>
+                                    <li>Wi-Fi SSID and password (Apply restarts the gate).</li>
+                                    <li><strong>Gate Name</strong> (up to 23 characters) for discovery and timing apps.</li>
+                                    <li>Ethernet: <strong>Use Static IP</strong> (off), Static/Fallback IP (<code>192.168.8.1</code>), Subnet (<code>255.255.255.0</code>), Gateway, DNS, <strong>DHCP Fallback Timeout</strong> (45&nbsp;s, 5&ndash;120).</li>
+                                    <li>Linked timers: Personal / Master / Slave, up to 5 peers (RX5808/Novacore only).</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Device</span> Radio control (ELRS)</summary>
+                                <ul><li>Enable ELRS backpack, binding phrase, forget pairing, start/stop races from the radio (on), swap positions. Needs the C5 and hotspot mode (Wi-Fi channel 1). Map <em>DVR Rec</em> to a switch; never the arm switch.</li></ul></details>
+                            <details><summary><span class="dv-group">Device</span> LEDs &amp; gate control</summary>
+                                <ul>
+                                    <li>Device LEDs: preset (Color Fade default; 10 presets), colours, speed (5), brightness (120), <strong>Number of LEDs</strong> (1&ndash;64, for a longer strip on the LED pin), Manual LED Control.</li>
+                                    <li>Webhooks: up to 10 controller IPs for <code>/Lap</code>, <code>/RaceStart</code>, <code>/RaceStop</code>, <code>/off</code>, <code>/flash</code>; sent over Wi-Fi, hotspot clients and Ethernet.</li>
+                                    <li>Gate LEDs: race start/stop/lap flashes, Race Leader Color (browser), All Gates manual control.</li>
+                                </ul></details>
+                            <details><summary><span class="dv-group">Interface</span> User Interface</summary>
+                                <ul><li>Language (browser), Theme (23 built in + custom colours), Race Notes, Advanced History Filters, Consistency and Lap Times charts, Event Director experience (Guided, Club, Node Editor, Custom) and layout.</li></ul></details>
+                            <details><summary><span class="dv-group">Interface</span> Streaming &amp; overlays</summary>
+                                <ul><li>OBS Browser Sources: Horizontal OSD <code>/osd.html</code>, Vertical OSD <code>/vert-osd.html</code>, Handcam Overlay <code>/handcamOverlay</code> (1920&times;1080; vertical 1080&times;1920).</li></ul></details>
+                            <details><summary><span class="dv-group">Maintenance</span> Receiver Tuning</summary>
+                                <ul><li>Live per-pilot spectrum and waterfall from the C5's 125-second history. Read-only: spot cross-talk, wrong channels and clipping.</li></ul></details>
+                            <details><summary><span class="dv-group">Maintenance</span> Firmware &amp; backup</summary>
+                                <ul><li>Install Update (stable releases for this board; optional pre-release), Use my own files, C5 receiver firmware (refuses images for another C5 board), Download / Import Config.</li></ul></details>
+                            <details><summary><span class="dv-group">Maintenance</span> Diagnostics</summary>
+                                <ul><li>Debug Mode, <strong>Retry SD mount</strong>, <strong>Run System Self-Test</strong> (18 checks, plus C5 identity), Test buzzer, <strong>Run C5 Checks</strong> (connected, hears the gate, paired version 1.3.1, tuning, slots, samples, link); both show results in a full-width card with <strong>Copy results</strong>. Logs, SPI Mod Test, System Monitor.</li></ul></details>
                         </div>
+                        <p><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/SETTINGS_REFERENCE.md" target="_blank" rel="noopener">Complete settings reference with defaults and ranges</a></p>
                     </section>
 
                     <section id="calibration" class="doc-section">
-                        <h2>Calibration</h2>
-                        <p>Proper calibration is essential for accurate lap detection.</p>
-                        
-                        <div class="info-box">
-                            <h4>Calibration Wizard</h4>
-                            <p>FPVGate includes a guided calibration wizard that helps you set optimal RSSI thresholds:</p>
-                            <ol>
-                                <li>Place your drone at the gate</li>
-                                <li>Start the calibration wizard</li>
-                                <li>Move the drone through the gate several times</li>
-                                <li>The wizard will automatically calculate optimal thresholds</li>
-                            </ol>
-                        </div>
-
-                        <h3>Manual Calibration</h3>
-                        <p>You can also manually set thresholds:</p>
+                        <h2>Calibration &amp; Timing</h2>
+                        <figure class="dv-figure">
+                            <a href="wiring/diagrams/rssi-hysteresis-diagram.svg"><img src="wiring/diagrams/rssi-hysteresis-diagram.svg" alt="RSSI pass rising above Enter, peaking and falling below the lower Exit threshold; the lap is timed at the peak" loading="lazy"></a>
+                            <figcaption>Enter starts a crossing, Exit (lower) ends it, and the lap is timed at the peak.</figcaption>
+                        </figure>
                         <ul>
-                            <li><strong>Enter Threshold:</strong> RSSI level when crossing starts</li>
-                            <li><strong>Exit Threshold:</strong> RSSI level when crossing ends</li>
-                            <li><strong>Peak Detection:</strong> RSSI must peak between enter and exit</li>
+                            <li><strong>Enter / Exit (hysteresis):</strong> Enter must be above the noise floor and below the weakest real pass; Exit sits lower so one noisy pass is not counted twice.</li>
+                            <li><strong>Timing point:</strong> ESP32-C5 uses the midpoint of the peak plateau (like RotorHazard) and closes a pass after 300&nbsp;ms below Exit; RX5808/Novacore uses the first highest sample.</li>
+                            <li><strong>Minimum Lap Time</strong> rejects re-triggers; start around 70% of your fastest lap.</li>
                         </ul>
+                        <h3>RX5808 / Novacore</h3>
+                        <p><strong>Wizard:</strong> 5&nbsp;s empty-gate measurement, then 3+ passes. It finds peaks automatically (or lets you mark them), suggests Enter, Exit and Min Lap Time, supports <strong>ignore regions</strong> (drag to ignore, right-click to remove) and editable results before <strong>Apply All</strong>. Manual Enter/Exit sliders are always available. The stored Auto-Threshold (rolling baseline) fields are not used by the v1.9.1 detector.</p>
+                        <h3>ESP32-C5</h3>
+                        <p>Verify each pilot's channel in <strong>Receiver Tuning</strong>, then run <strong>Auto-calibrate</strong>: it measures the empty gate for 5&nbsp;s, you fly 3+ passes per pilot, and <strong>Calculate thresholds</strong> shows a live preview before anything is saved. Click <strong>Apply suggestions</strong> when the thresholds sit cleanly between the noise floor and your weakest pass.</p>
+                        <h3>Visual Marshal</h3>
+                        <p>In Race History open <strong>Marshal</strong>, pick a pilot, adjust Enter/Exit/Min Lap and <strong>Recalculate Laps</strong> to preview, fix crossings (move, add, discard or delete), <strong>Save Changes</strong>, then <strong>Apply to Current Pilot</strong> to copy the improved thresholds into the current C5 setup.</p>
+                        <p><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/CALIBRATION_GUIDE.md" target="_blank" rel="noopener">Full calibration guide and field troubleshooting</a></p>
+                    </section>
+
+                    <section id="practice" class="doc-section">
+                        <h2>Practice Mode &amp; Live Race Editing</h2>
+                        <div class="dv-cards">
+                            <div class="dv-card">
+                                <h4>Practice Mode</h4>
+                                <p>Configuration &rarr; User Interface &rarr; Race workflow &rarr; <strong>Practice Mode</strong>. Instant start with no countdown, no lap limit and no heat timer. On a C5 the gate keeps Gate 1 plus the latest 63 laps per pilot in a fixed ring buffer (zero RAM growth) while total laps, best lap and best 3 consecutive keep counting. Stopping does not clutter race history; press <strong>Save Practice Session</strong> to keep it.</p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>Live editing (C5)</h4>
+                                <p>While racing, change a pilot's <strong>Enter/Exit</strong>, <strong>name</strong> and the <strong>Min Lap</strong> from the Calibration tab. Changes apply immediately on the gate and C5 and are saved to flash at Stop. <strong>Recalculate Laps</strong> re-runs detection from the SD RSSI trace (512-byte streaming), and every browser updates. Double-click a pilot on the Race screen to open Visual Marshal on the race so far.</p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>Discard a false lap (C5)</h4>
+                                <p>Like RotorHazard, a short or false lap is discarded rather than deleted. Press <strong>&#x2715;</strong> next to it in the race table: it stops counting, drops out of the lap numbering and its time folds into the next lap. It stays on record, struck through, and <strong>Restore</strong> counts it again. Discarded laps are saved with the race and shown in Race History and Visual Marshal, where <strong>Discard Selected</strong> / <strong>Restore Selected</strong> work after the race too.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="voice-playback" class="doc-section">
+                        <h2>Voice Playback &amp; Audio Announcer</h2>
+                        <p>FPVGate calls out lap times, pilot names, start countdowns and race finishes directly through your phone, tablet or laptop browser — with optional beeps alongside or instead of speech.</p>
+                        <div class="dv-cards">
+                            <div class="dv-card">
+                                <h4>Announcements &amp; Prefixes</h4>
+                                <ul>
+                                    <li><strong>Announcer mode:</strong> Choose spoken lap calls, tones only, or mute.</li>
+                                    <li><strong>Lap Prefix:</strong> Pick what is announced before each lap time — <em>None</em>, <em>Pilot</em> name, <em>Channel</em> (e.g. R1), or <em>Number</em>.</li>
+                                    <li><strong>Lap Format:</strong> Choose how lap times and lap numbers are spoken, with an instant live preview in Configuration &rarr; Audio &amp; announcer.</li>
+                                </ul>
+                            </div>
+                            <div class="dv-card">
+                                <h4>Beeps &amp; Offline Voice Packs</h4>
+                                <ul>
+                                    <li><strong>Browser Beeps:</strong> Select beep style (or <strong>Muted</strong> to silence every browser beep while keeping spoken calls) and toggle <em>Beep Every Lap</em>, <em>Gate 1 Beep</em>, and <em>Announce with Lap Time</em> (saved per browser).</li>
+                                    <li><strong>Offline Voice Packs:</strong> Download a voice pack once in <strong>Configuration &rarr; Audio &amp; announcer &rarr; Voice &amp; playback</strong> so spoken calls work at the field with zero internet connection.</li>
+                                    <li><strong>Volume &amp; Test Voice:</strong> Adjust playback volume and verify audio before starting a heat.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="dv-note-box"><strong>Mobile / iOS audio tip:</strong> Turn off the physical silent switch and tap <strong>Voice playback</strong> or <strong>Test Voice</strong> once after opening the page — mobile browsers block audio until you interact with the page.</div>
                     </section>
 
                     <section id="racing" class="doc-section">
-                        <h2>Using the Lap Timer</h2>
-                        
-                        <h3>Starting a Race</h3>
+                        <h2>Racing &amp; History</h2>
                         <ol>
-                            <li>Ensure calibration is complete</li>
-                            <li>Power on your drone</li>
-                            <li>Click "Start Race" on the web interface</li>
-                            <li>Fly through the gate - laps will be recorded automatically</li>
-                            <li>Click "Stop Race" when finished</li>
+                            <li>Confirm your receiver is online, pilot channels are set, and <a href="#voice-playback">Voice playback</a> is enabled if you want spoken calls.</li>
+                            <li>Press <strong>Start</strong>. The first crossing is <strong>Gate 1</strong>; laps are timed pass to pass.</li>
+                            <li>The race stops automatically at the lap or heat time limit, or when you press <strong>Stop</strong>. C5 races finish and save directly on the gate even if no browser stays open.</li>
                         </ol>
-
-                        <div style="margin: 20px 0; padding: 15px; background: rgba(255, 193, 7, 0.1); border-left: 4px solid #ffc107; border-radius: 4px;">
-                            <strong>Mobile/iOS Important:</strong> Your phone must NOT be on silent mode for the starting beep to play. The race countdown tone requires your device's ringer to be enabled. On iOS devices, make sure the silent switch is off.
-                        </div>
-
-                        <h3>Features During Race</h3>
-                        <ul>
-                            <li>Real-time lap display</li>
-                            <li>Fastest lap highlighting</li>
-                            <li>Gap analysis</li>
-                            <li>Voice announcements for each lap</li>
-                            <li>LED feedback (if configured)</li>
-                            <li>On-screen displays (OSD) for live stats</li>
-                        </ul>
-
-                        <h3>Multi-Timer Race Sync</h3>
-                        <p>Sync separate single-pilot timers using <a href="#multipilot">multi-timer sync</a>, or use <a href="#c5-multipilot">one C5MK receiver for up to eight pilots</a>. These are separate operating modes.</p>
-
-                        <h3>After Race</h3>
-                        <ul>
-                            <li>View race statistics</li>
-                            <li>Export race data</li>
-                            <li>Compare with previous sessions</li>
-                            <li>Edit laps if needed (Marshalling Mode)</li>
-                        </ul>
+                        <p>After a race, open <strong>Race History</strong> for lap statistics, race notes, JSON/CSV export, and <strong>Visual Marshal</strong> lap editing. Exported race JSON does not include raw <code>.rssi</code> traces — copy those directly from the microSD card if you want to archive them.</p>
                     </section>
 
                     <section id="event-mode" class="doc-section">
                         <h2>Event Mode: Pilots, Groups &amp; Heats</h2>
-                        <p>Event Mode adds a race-director workspace to your FPVGate S3 timer. Build a pilot roster, organise groups, choose how races are scored and plan the running order. An event can contain several groups, with <strong>up to eight pilots in each heat</strong> using one C5MK receiver.</p>
-                        <div class="c5-callout"><p><strong>Requirements:</strong> Event Mode is included in <strong>v1.9.0-Multi-Alpha-3</strong>, currently packaged for the Seeed XIAO ESP32S3 and Waveshare ESP32-S3-ETH. Running its heats requires the <a href="#c5-multipilot">ESP32-C5 multi-pilot receiver setup</a>. It is off by default; existing SPI builds keep their normal racing and multi-timer sync workflow.</p></div>
-                        <h3>Enable Event Mode</h3>
-                        <p>On the timer's web interface, open <strong>Settings &rarr; User Interface &rarr; Event Mode</strong> and turn it on. The <strong>Event</strong> tab appears. First make sure C5MK is connected, the C5 receiver mode is selected and pilot calibration works.</p>
-                        <h3>Build your event</h3>
-                        <ol>
-                            <li><strong>Add or import pilots.</strong> Set names, spoken names, colours, channels and enter/exit thresholds. Import an existing roster from CSV or JSON, or export a roster to reuse at another session.</li>
-                            <li><strong>Create groups.</strong> Choose a group size up to eight and select roster order, random, Elo rating, fastest lap or best three consecutive laps as the seeding method. Click <strong>Build groups</strong>, or edit groups yourself.</li>
-                            <li><strong>Assign channels.</strong> Choose a band and use <strong>Assign channels</strong> to spread each group's frequencies. You can override a pilot's channel within a group. Check assignments and calibrate on the channels you will race.</li>
-                            <li><strong>Choose a race format.</strong> Set a lap limit, heat time, minimum lap time, start countdown and win condition. Assign the appropriate format to each group.</li>
-                            <li><strong>Plan the heat order.</strong> Open <strong>Heat order</strong> to repeat a group or rotate through several groups. Drag blocks to reorder them, or tap to add them on a touchscreen.</li>
-                        </ol>
+                        <p>Event Mode adds a race-director workspace for club events with the ESP32-C5: a roster, groups of up to eight per heat, race formats and a heat order. Turn it on in <strong>Configuration &rarr; User Interface &rarr; Race workflow &rarr; Event Mode</strong>; the <strong>Event</strong> tab appears with <em>Run event</em>, <em>Pilots &amp; setup</em> and <em>Results</em>.</p>
                         <div class="c5-table-scroll"><table class="c5-table"><caption>Event Mode win conditions</caption><thead><tr><th scope="col">Format</th><th scope="col">How pilots are ranked</th></tr></thead><tbody>
                             <tr><th scope="row">Most laps, fastest time</th><td>More completed laps first, then lower total time</td></tr>
                             <tr><th scope="row">First to the lap limit</th><td>Fastest to complete the configured lap target</td></tr>
                             <tr><th scope="row">Fastest lap</th><td>Best individual lap</td></tr>
                             <tr><th scope="row">Fastest 3 consecutive laps</th><td>Best combined time for three consecutive laps</td></tr>
                         </tbody></table></div>
-                        <h3>Run the heats</h3>
-                        <p>Click a heat to load its group into the C5's pilot slots. FPVGate applies the pilots' channels and thresholds together with the group's race format. Check the loaded heat, then start the race from the Race tab.</p>
-                        <p>When the race is saved, its results are recorded against that heat. Enable <strong>Load the next heat after each race</strong> to prepare the following heat automatically, or use <strong>Next Heat</strong> to select it yourself. <strong>Loading a heat does not start a race:</strong> start each race when the pilots and track are ready.</p>
-                        <p><strong>Example:</strong> twelve pilots split into groups A, B and C of four can rotate A &rarr; B &rarr; C three times for a nine-heat schedule. Each heat uses four of the C5's available pilot slots.</p>
-                        <h3>Results, seeding &amp; backups</h3>
-                        <p>Review individual heat results, group standings and pilot statistics, including fastest lap, best three consecutive laps and Elo rating. Elo is calculated from recorded event races; lap-time seeding uses the results recorded in the event.</p>
-                        <p>The event is saved on the gate. Export the whole event as JSON to back up pilots, groups, formats, heat order and results; import it to restore an event. Results can also be exported as CSV or as a standalone HTML report for sharing or printing. Export a backup before replacing an event or choosing <strong>New event</strong>.</p>
-                        <p>Keep the web race page open: the current Multi-Alpha build relies on the browser for race completion and heat timeout. Event Mode is part of the S3 timer interface; a C5 connected directly to RotorHazard uses RH's event tools instead.</p>
-                        <p><a href="flasher.html">Install compatible timer firmware</a> &middot; <a href="c5.html#fpvgate">Set up the C5 receiver</a> &middot; <a href="preRelease/v1.9.0-Multi-Alpha-3/RELEASE_NOTES.md">Multi-Alpha-3 release notes</a></p>
+                        <p>Seed by roster order, random, Elo, fastest lap or best 3 consecutive. Choose a display experience under <strong>Configuration &rarr; User Interface &rarr; Event Director</strong>: <strong>Guided</strong>, <strong>Club</strong>, <strong>Node Editor</strong>, or <strong>Custom</strong>.</p>
+                        <p>The gate records each saved race against its heat and, with automatic progression, prepares the next heat even with no browser open. It never starts a race on its own.</p>
+                        <p><strong>Editing during a heat:</strong> pilots, seeding, groups and upcoming heats can be changed while a heat is running, including in the Node Editor. The gate doesn&rsquo;t write to flash mid-race (it would interrupt the C5&rsquo;s samples), so your edits are held in the browser and saved when the race stops, on top of the finished heat&rsquo;s result. Keep that tab open until then. Starting a new event, importing, deleting races or deleting the group that is racing wait until the race stops.</p>
+                        <p>Export the event as JSON before replacing it; results also export as CSV or an HTML report.</p>
+
+                        <div id="node-editor">
+                            <h3>Event Mode Node Editor</h3>
+                            <p>The <strong>Node Editor</strong> lets race directors visually design multi-stage events — from qualifying &rarr; finals to double elimination, ladder mains, ZippyQ open qualifiers, and Chase the Ace — by wiring nodes left-to-right on an interactive canvas.</p>
+                            <ul>
+                                <li><strong>Toolbar &amp; Canvas:</strong> Toggle the <strong>Library</strong> (left) and <strong>Inspector</strong> (right), click the event title to rename it, zoom (<code>&minus;</code>/<code>+</code>), <strong>Fit</strong>, or <strong>Tidy</strong> to auto-arrange nodes. Drag any right-side output port onto a left-side input port — or drop a wire onto empty canvas to spawn and connect a new node automatically. Click <strong>Apply</strong> to save your draft plan to the gate, or <strong>Reload</strong> to discard local edits.</li>
+                                <li><strong>Schedule Preview Bar (bottom):</strong> Shows the generated heat sequence with live status badges (<strong>LIVE</strong>, <strong>ON DECK</strong>, <strong>NEXT</strong>, <strong>COMPLETE</strong>). Select <strong>Next heat</strong> and click <strong>Prepare heat</strong> to load that group into the timer slots, then start the heat from the Race tab.</li>
+                            </ul>
+
+                            <h4>Participants &amp; Flow Nodes</h4>
+                            <div class="c5-table-scroll"><table class="c5-table"><thead><tr><th scope="col">Node</th><th scope="col">Options inside Inspector</th></tr></thead><tbody>
+                                <tr><th scope="row">Pilot Roster</th><td>Add pilots (one per line) or <strong>Import&hellip;</strong>, set default <em>Pilots per group</em> (1&ndash;8), click <strong>Form / Re-form groups</strong>, and edit individual pilot names or preferred VTX channels.</td></tr>
+                                <tr><th scope="row">Group</th><td>Rename the group, assign a <em>Race format</em>, add/remove up to 8 pilot seats, and override any pilot's VTX channel per group.</td></tr>
+                                <tr><th scope="row">Seeder</th><td>Choose a <em>Pilot source</em> (Roster, Group, or Cutline Advance/Lower output), select a <em>Seeding method</em> (<strong>Snake balanced</strong>, <strong>Roster order</strong>, <strong>Random shuffle</strong>, <strong>Best 3 consecutive</strong>, <strong>Fastest lap</strong>, or <strong>Elo rating</strong>), set <em>Target pilots per group</em> (1&ndash;8), toggle <strong>Auto-assign clean VTX channels</strong>, and click <strong>Seed groups now</strong> (auto-creates groups if none are wired).</td></tr>
+                                <tr><th scope="row">Cutline / Advancement</th><td>Rank pilots from a stage, group or roster using <em>Best 3 consecutive</em>, <em>Best 2 consecutive</em>, <em>Fastest single lap</em>, <em>Most laps / total time</em>, <em>Heat points (10-8-6&hellip;)</em>, or <em>Elo</em>. Use quick presets (<strong>Top 4 / 8 / 12 / 16</strong>, <strong>#5&ndash;#8</strong>, <strong>#9&ndash;#12</strong>) or choose <em>Top N</em>, <em>Seed range</em>, or <em>Bottom N</em> with <strong>Straight</strong> or <strong>Snake</strong> distribution. Wire the <strong>Advance</strong> port to upper brackets and the optional <strong>Lower / Drop</strong> port to Redemption or B-Mains, preview the live cut list, and click <strong>Seed from results</strong> (or <strong>Seed provisional</strong>).</td></tr>
+                            </tbody></table></div>
+
+                            <h4>Race Format &amp; Stage Block Nodes</h4>
+                            <div class="c5-table-scroll"><table class="c5-table"><thead><tr><th scope="col">Node</th><th scope="col">Options inside Inspector</th></tr></thead><tbody>
+                                <tr><th scope="row">Race Format</th><td>Quick presets (<em>Qualifier 2m</em>, <em>Race 3L</em>, <em>Finals 5L</em>, <em>Practice 2m</em>), custom Name, Win condition, Start mode (<strong>Heads-up countdown</strong> vs <strong>Staggered start</strong>), Lap limit (0&ndash;63, 0 = unlimited), Time limit (0&ndash;1800&nbsp;s), and Minimum lap time (0.5&ndash;20&nbsp;s).</td></tr>
+                                <tr><th scope="row">Qualifier</th><td>Custom title, Rotation (A&rarr;B&rarr;A&rarr;B) or Repeat (A&rarr;A&rarr;B&rarr;B), Rounds (1&ndash;50), ordered group inputs, <em>Qualifying metric</em> selector, and live qualifying standings.</td></tr>
+                                <tr><th scope="row">Open Qualifier (ZippyQ)</th><td><em>Max packs per pilot</em> (1&ndash;20), <strong>Sticky VTX channels (ZippyQ)</strong> toggle, live <em>Packs flown</em> counter, and on-demand <strong>+ Queue heat</strong> button.</td></tr>
+                                <tr><th scope="row">Single Elimination</th><td><em>Advance per heat</em> (1&ndash;4) plus stage rotation/rounds and input group order.</td></tr>
+                                <tr><th scope="row">Double Elimination</th><td><em>Advance to Winners</em> (1&ndash;4) and <em>Drop to Redemption</em> (1&ndash;4) for wiring Winners and Losers/Redemption brackets.</td></tr>
+                                <tr><th scope="row">Ladder Mains</th><td><em>Bump-ups per main</em> (1&ndash;4) with inputs ordered lowest-to-highest (e.g. C-Main &rarr; B-Main &rarr; A-Main) and a one-click <strong>Bump winners up</strong> button after each main finishes.</td></tr>
+                                <tr><th scope="row">Chase the Ace</th><td><em>Aces required to win</em> (1&ndash;5), optional <strong>Winners bracket advantage (+1 starting Ace to #1 seed)</strong>, live star standings, and <strong>+ Add Ace heat</strong> until a pilot clinches.</td></tr>
+                                <tr><th scope="row">Rotation / Repeat</th><td>General-purpose stage blocks that interleave groups (<code>A&rarr;B&rarr;A&rarr;B</code>) or run each group consecutively (<code>A&rarr;A&rarr;B&rarr;B</code>) for 1&ndash;50 rounds.</td></tr>
+                            </tbody></table></div>
+
+                            <p><strong>One-Click Templates:</strong> Open the Library to scaffold complete event graphs instantly — <em>Qualifying &rarr; Finals</em>, <em>Qual &rarr; Double Elim</em>, <em>Ladder Mains (C&rarr;B&rarr;A)</em>, <em>Single Elimination</em>, or <em>Open Qual (ZippyQ)</em> — then customise any node in the Inspector before clicking <strong>Apply</strong>.</p>
+                        </div>
                     </section>
 
                     <section id="c5-multipilot" class="doc-section">
-                        <h2>FPVGateC5MK Multi-Pilot</h2>
-                        <p><strong>Up to 8 pilots with one ESP32-C5 receiver.</strong> C5MK scans each pilot's channel and sends timestamped RSSI to your S3 over UART. FPVGate provides individual calibration, race results and per-pilot Visual Marshal editing in compatible Multi-Alpha firmware.</p>
+                        <h2>FPVGate C5MK Multi-Pilot</h2>
+                        <p><strong>Up to 8 pilots with one ESP32-C5.</strong> C5MK scans each pilot's channel around 1000 times per second and sends timestamped RSSI to the S3 over UART. On a prebuilt <strong>FPVGate C5MK AIO</strong> this is already wired and configured — the pin table and DIY steps below apply only if you are building a DIY C5 receiver.</p>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>C5 receiver pins by C5MK 1.3.0 image</caption><thead><tr><th scope="col">C5 board</th><th scope="col">Image</th><th scope="col">C5 RX &larr; S3 TX</th><th scope="col">C5 TX &rarr; S3 RX</th></tr></thead><tbody>
+                            <tr><th scope="row">FPVGate C5MK AIO</th><td><code>c5mkaio</code></td><td>D7 / GPIO12</td><td>D6 / GPIO11</td></tr>
+                            <tr><th scope="row">Seeed XIAO ESP32-C5 (DIY, legacy)</th><td><code>xiaoc5</code></td><td>D4 / GPIO23</td><td>D5 / GPIO24</td></tr>
+                            <tr><th scope="row">Waveshare C5-Zero</th><td><code>c5zero</code></td><td>GPIO4</td><td>GPIO5</td></tr>
+                        </tbody></table></div>
+                        <p>S3 host pins: XIAO S3 family D3/GPIO4 (TX) and D4/GPIO5 (RX); DevKitC-1 and S3-ETH GPIO43 (TX) and GPIO44 (RX).</p>
                         <ol>
-                            <li>Flash <strong>FPVGateC5MK</strong> onto your C5 using the <a href="c5.html#flasher">C5 Radio flasher</a>.</li>
-                            <li>Install a compatible Multi-Alpha build on the S3. Multi-Alpha-3 is packaged for XIAO S3 and Waveshare S3-ETH; check the flasher for your board.</li>
-                            <li>Connect host TX to C5 RX and host RX to C5 TX, plus ground and 5V power, using the <a href="c5.html#boards">C5 wiring guide</a>.</li>
-                            <li>Select <strong>ESP32-C5 Multi-Pilot</strong> in Settings &rarr; Configuration &rarr; Receiver Module, save, and check that the radio is online in Calibration.</li>
-                            <li>Assign each pilot's channel and calibrate their thresholds. Keep the web race page open during racing.</li>
+                            <li>Flash C5MK onto a separate C5 from the <a href="c5.html#flasher">C5 Radio page</a>, or update it through the gate.</li>
+                            <li>Wire TX to RX, RX to TX, 5&nbsp;V and ground (<a href="#hardware">wiring picker</a>).</li>
+                            <li>Select <strong>ESP32-C5 Multi-Pilot</strong> in Configuration &rarr; Receiver &amp; battery, save, and check the C5 is online in Calibration.</li>
+                            <li>Set channels and calibrate each pilot, then run Diagnostics &rarr; <strong>Run C5 Checks</strong>.</li>
                         </ol>
-                        <p>C5MK tunes 5180&ndash;5917 MHz, including Raceband R1&ndash;R8. Current C5 mode does not use Master/Slave sync or daisy-chaining. Full physical eight-pilot race validation is still outstanding; <a href="c5.html#compatibility">review the current status</a> and test your setup.</p>
                         <div class="c5-doc-entry"><a href="c5.html" class="btn btn-secondary">C5 Setup &amp; Wiring Guide</a><a href="c5.html#flasher" class="btn btn-primary">Flash C5 Radio</a></div>
-                        <p><strong>Using RotorHazard?</strong> C5MK 1.2.0+ also supports <a href="c5.html#rotorhazard">direct native USB timing</a> without an S3 or plugin. Existing S3 timers still use the <a href="#rotorhazard">network plugin</a>.</p>
                     </section>
 
                     <section id="multipilot" class="doc-section">
                         <h2>Multi-Timer Sync (SPI Receivers)</h2>
-                        <p>FPVGate supports synchronizing multiple timers for multi-pilot racing. Each pilot has their own FPVGate device, and one device acts as the Master to control the race.</p>
-                        
-                        <div class="info-box">
-                            <h4>Sync Modes</h4>
-                            <ul>
-                                <li><strong>Personal Mode</strong> (default) - Single pilot timing, no sync required</li>
-                                <li><strong>Master Mode</strong> - Controls race start/stop, receives all pilots' lap data, shows multi-pilot comparison view</li>
-                                <li><strong>Slave Mode</strong> - Follows Master's commands, sends lap times to Master automatically</li>
-                            </ul>
-                        </div>
+                        <p>Several single-pilot (RX5808/Novacore) gates can race together. Put them on one network, then in <strong>Configuration &rarr; Connections &rarr; Linked timers</strong> on the controlling gate add each other gate's IP and set roles: <strong>Master</strong> controls start/stop and collects laps, <strong>Slave</strong> follows and sends its laps, <strong>Personal</strong> is solo. Use <strong>Test All Connections</strong> before racing. C5 gates are always one 8-pilot Multi timer and do not use Master/Slave sync.</p>
+                    </section>
 
-                        <h3>Step 1: Connect All Devices to Same Network</h3>
-                        <p>All FPVGate devices must be on the same WiFi network:</p>
-                        <ul>
-                            <li><strong>Option A:</strong> Connect all devices to your home/external WiFi network via Configuration → WiFi & Connection</li>
-                            <li><strong>Option B:</strong> Keep one device in AP mode (FPVGate network), connect all other devices and your phone to that network</li>
-                        </ul>
-
-                        <h3>Step 2: Add Sync Devices (on Master)</h3>
-                        <ol>
-                            <li>Go to Configuration → WiFi & Connection → Race Synchronization</li>
-                            <li>Find the "Add Device" input field</li>
-                            <li>Enter each slave device's IP address (e.g., <code>192.168.4.100</code>)</li>
-                            <li>Click "Add Device" - it will appear in the sync devices list</li>
-                        </ol>
-
-                        <h3>Step 3: Set Device Roles</h3>
-                        <p>For each device in the list:</p>
-                        <ul>
-                            <li><strong>This Device:</strong> Set to "Master" on the controlling timer</li>
-                            <li><strong>Other Devices:</strong> Set to "Slave"</li>
-                        </ul>
-                        <p>Role options: <strong>Personal</strong> (solo timing), <strong>Master</strong> (controls race), <strong>Slave</strong> (follows master), <strong>RotorHazard</strong> (syncs with RH server - see <a href="#rotorhazard">RotorHazard Integration</a>)</p>
-
-                        <h3>Step 4: Test Connections</h3>
-                        <p>Click "Test All Connections" to verify all devices can communicate:</p>
-                        <ul>
-                            <li><strong>Green checkmark</strong> = Ready to race</li>
-                            <li><strong>Red X</strong> = Check network connectivity</li>
-                        </ul>
-
-                        <h3>Racing in Multi-Pilot Mode</h3>
-                        <p>Once configured:</p>
-                        <ul>
-                            <li>Start/Stop race from the <strong>Master device only</strong> - all slaves sync automatically</li>
-                            <li>Each pilot's laps appear side-by-side in the Master's race view</li>
-                            <li>Lap Times Chart and Consistency Chart compare all pilots</li>
-                            <li>Voice announcements include all pilots' lap times</li>
-                            <li>Race history saves complete multi-pilot data</li>
-                        </ul>
-
-                        <div class="warning-box">
-                            <h4>Troubleshooting Multi-Pilot</h4>
-                            <ul>
-                                <li><strong>Devices not connecting:</strong> Ensure all on same network subnet, check firewall allows port 80</li>
-                                <li><strong>Lap times not showing:</strong> Confirm slave is set to "Slave" role and master's IP is correct</li>
-                                <li><strong>Race not syncing:</strong> Master must be set to "Master" role, test connections first</li>
-                            </ul>
+                    <section id="integrations" class="doc-section">
+                        <h2>Integrations &amp; APIs</h2>
+                        <div class="dv-cards">
+                            <div class="dv-card" id="rotorhazard">
+                                <h4>RotorHazard</h4>
+                                <p>Install the <a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">FPVGate RotorHazard plugin</a> (v2) and enter the gate's address under RotorHazard Settings &rarr; FPVGate, then restart RH. Every gate slot becomes a node with live RSSI. A C5 can also plug straight into RotorHazard over USB (<a href="c5.html#rotorhazard">C5 USB guide</a>).</p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>API v1 (SlapRF, Lapstream)</h4>
+                                <p>WebSocket <code>/api/v1/ws</code> and SSE with pass replay, UDP discovery and the custom <code>gateName</code>. New in v1.9.1: an S3-side spectrum scan (<code>cmd: "scan"</code>, once/live/stop, 5180&ndash;5917&nbsp;MHz, up to 160 bins) that works with stock C5MK 1.3.0, and expanded CORS. <a href="developers.html">Integration quickstart</a> &middot; <a href="api-reference.html">full API reference</a></p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>ELRS race control</h4>
+                                <p>Start and stop races from a switch on an ExpressLRS radio through its backpack (C5 receiver, hotspot mode). Configuration &rarr; Radio control (ELRS).</p>
+                            </div>
+                            <div class="dv-card">
+                                <h4>OBS overlays &amp; webhooks</h4>
+                                <p>Browser-source overlays <code>/osd.html</code>, <code>/vert-osd.html</code> and <code>/handcamOverlay</code>. Gate LED webhooks fire over Wi-Fi, hotspot clients and Ethernet.</p>
+                            </div>
                         </div>
                     </section>
 
-                    <section id="rotorhazard" class="doc-section">
-                        <h2>RotorHazard Integration</h2>
-                        <div class="c5-callout"><p><strong>Choose your connection:</strong> the instructions below connect an <strong>S3 timer over the network</strong> using the FPVGate plugin. For <strong>C5MK directly over USB</strong>, follow the <a href="c5.html#rotorhazard">C5 USB guide</a> instead. For an S3 + C5 multi-pilot gate, use plugin 2; Multi-Alpha-3's Marshal support uses 2.1.4 or later.</p></div>
-                        <p>FPVGate v1.7.0+ can operate as an external RSSI node for <a href="https://github.com/RotorHazard/RotorHazard" target="_blank">RotorHazard</a>, enabling bidirectional race control and lap submission.</p>
-
-                        <div class="info-box">
-                            <h4>Requirements</h4>
-                            <ul>
-                                <li>FPVGate firmware <strong>v1.7.0</strong> or later</li>
-                                <li>RotorHazard <strong>4.x</strong> (tested on 4.4.0+)</li>
-                                <li>FPVGate and RotorHazard on the <strong>same local network</strong></li>
-                                <li>The <a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank">FPVGate RH Plugin</a> installed on the RH server</li>
-                            </ul>
-                        </div>
-
-                        <h3>How It Works</h3>
-                        <ul>
-                            <li><strong>FPVGate to RH:</strong> Gate crossings are submitted as laps; race start/stop commands are forwarded</li>
-                            <li><strong>RH to FPVGate:</strong> RotorHazard race events (stage, start, stop) are relayed back to control FPVGate</li>
-                            <li><strong>Clock Sync:</strong> NTP-style synchronization keeps timing aligned between both systems</li>
-                        </ul>
-
-                        <h3>Setup Steps</h3>
-                        <div class="steps-list">
-                            <div class="step-item">
-                                <div class="step-num">1</div>
-                                <div class="step-content">
-                                    <h4>Install the RH Plugin</h4>
-                                    <p>Clone the <a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank">fpvgate-rh-plugin</a> into your RotorHazard <code>plugins/</code> directory and restart the server.</p>
-                                </div>
-                            </div>
-                            <div class="step-item">
-                                <div class="step-num">2</div>
-                                <div class="step-content">
-                                    <h4>Connect to Network</h4>
-                                    <p>Set FPVGate to Station mode (WiFi & Connection settings) so it joins the same network as the RH server.</p>
-                                </div>
-                            </div>
-                            <div class="step-item">
-                                <div class="step-num">3</div>
-                                <div class="step-content">
-                                    <h4>Enable RotorHazard Mode</h4>
-                                    <p>In Sync settings, set this device's role to <strong>RotorHazard</strong>. Enter the RH Host IP and select the node seat (0-7).</p>
-                                </div>
-                            </div>
-                            <div class="step-item">
-                                <div class="step-num">4</div>
-                                <div class="step-content">
-                                    <h4>Verify & Sync</h4>
-                                    <p>Click <strong>Refresh</strong> to check the connection status, then <strong>Sync Now</strong> to synchronize clocks. RTT under 10ms is ideal.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <p style="margin-top: 1rem;">For full technical details, endpoint reference, and troubleshooting, see the <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/ROTORHAZARD_INTEGRATION.md" target="_blank">complete RotorHazard Integration guide</a>.</p>
-                    </section>
-
-                    <section id="screenshots" class="doc-section">
-                        <h2>Screenshots</h2>
-                        <div class="screenshot-gallery">
-                            <div class="screenshot-item">
-                                <h4>Race Screen</h4>
-                                <p>Real-time lap display with fastest lap highlighting and gap analysis</p>
-                                <img src="images/screenshots/Race - 12-12-2025.png" alt="Race Screen" class="screenshot-img">
-                            </div>
-                            <div class="screenshot-item">
-                                <h4>Configuration - Pilot Info</h4>
-                                <p>Configure your pilot details and preferences</p>
-                                <img src="images/screenshots/Config Screen - Pilot Info 12-12-2025.png" alt="Configuration Pilot Info" class="screenshot-img">
-                            </div>
-                            <div class="screenshot-item">
-                                <h4>Configuration - LED Setup</h4>
-                                <p>Customize LED behavior and colors</p>
-                                <img src="images/screenshots/Config Screen - LED Setup 12-12-2025.png" alt="LED Setup" class="screenshot-img">
-                            </div>
-                            <div class="screenshot-item">
-                                <h4>Calibration Wizard</h4>
-                                <p>Guided calibration process for optimal lap detection</p>
-                                <img src="images/screenshots/Calibration Wizard Recording - 12-12-2025.png" alt="Calibration Wizard" class="screenshot-img">
-                            </div>
-                            <div class="screenshot-item">
-                                <h4>Calibration Screen</h4>
-                                <p>Real-time RSSI visualization and threshold adjustment</p>
-                                <img src="images/screenshots/Calibration Screen 12-12-2025.png" alt="Calibration Screen" class="screenshot-img">
-                            </div>
-                            <div class="screenshot-item">
-                                <h4>Race History</h4>
-                                <p>Detailed analysis of all your races</p>
-                                <img src="images/screenshots/Race History - 12-12-2025.png" alt="Race History" class="screenshot-img">
-                            </div>
-                        </div>
-                    </section>
 
                     <section id="troubleshooting" class="doc-section">
-                        <h2>Troubleshooting</h2>
-                        
+                        <h2>Troubleshooting &amp; FAQ</h2>
                         <div class="trouble-item">
-                            <h4>Can't connect to WiFi</h4>
+                            <h4>Can't connect</h4>
                             <ul>
-                                <li>Wait 30 seconds after boot for AP to start</li>
-                                <li>Check serial monitor for errors</li>
-                                <li>Verify firmware flashed correctly</li>
+                                <li>Hotspot: join <code>FPVGate_XXXX</code> (password <code>fpvgate1</code>) and open <code>http://192.168.4.1</code>; stay connected when the phone warns about no internet.</li>
+                                <li>USB shows only a COM port: community board without USB networking, the UART-bridge port, a charge-only cable, or the board is still in its bootloader (unplug and replug).</li>
+                                <li>Ethernet: wait for the 45&nbsp;s fallback, then use <code>192.168.8.1</code> with the laptop on <code>192.168.8.2</code>.</li>
                             </ul>
                         </div>
-
                         <div class="trouble-item">
-                            <h4>No lap detection</h4>
+                            <h4>SD card problems or a race won't save</h4>
                             <ul>
-                                <li>For RX5808, verify the SPI mod; for C5MK, check that the radio is online, UART pins match your board and the receiver mode is saved</li>
-                                <li>Check VTx frequency matches configuration</li>
-                                <li>Re-run calibration wizard</li>
-                                <li>Ensure drone is powered on</li>
+                                <li>Use a card up to 32&nbsp;GB formatted FAT32, with <code>voice_*</code> folders at the root.</li>
+                                <li>Diagnostics &rarr; Retry SD mount after reseating; Retry Save or Discard &amp; Reset on the Race tab.</li>
                             </ul>
                         </div>
-
                         <div class="trouble-item">
-                            <h4>False lap detections</h4>
+                            <h4>C5 offline or not hearing the gate</h4>
                             <ul>
-                                <li>Increase enter/exit thresholds</li>
-                                <li>Move gate farther from flight area</li>
-                                <li>Reduce transmitter power if too strong</li>
+                                <li>Run Diagnostics &rarr; Run C5 Checks. <em>hears</em> failing means the S3 TX &rarr; C5 RX wire or the wrong C5 image (<code>c5mkaio</code> vs <code>xiaoc5</code>).</li>
+                                <li>Version warning: check the available C5 updates under Firmware &amp; backup. FPVGate v1.9.1 is paired with C5MK 1.3.1.</li>
                             </ul>
                         </div>
-
                         <div class="trouble-item">
-                            <h4>Starting beep not playing (Mobile/iOS)</h4>
+                            <h4>Missed, double or false laps</h4>
                             <ul>
-                                <li><strong>Check silent mode:</strong> Your phone must NOT be on silent mode</li>
-                                <li><strong>iOS:</strong> Make sure the silent switch is off</li>
-                                <li><strong>Android:</strong> Ensure media volume is not muted</li>
-                                <li>The race countdown tone requires your device's ringer/media volume to be enabled</li>
+                                <li>Recalibrate at race power; widen the Enter/Exit gap; raise Minimum Lap Time; lower C5 gain indoors.</li>
+                                <li>RX5808 not changing channel: run Diagnostics &rarr; Run SPI Mod Test.</li>
                             </ul>
                         </div>
-
                         <div class="trouble-item">
-                            <h4>No audio announcements</h4>
+                            <h4>No audio (especially iOS)</h4>
                             <ul>
-                                <li>Verify SD card is FAT32 formatted</li>
-                                <li>Check SD card contents match required structure</li>
-                                <li>Try different SD card</li>
-                                <li>Check audio files in Configuration menu</li>
+                                <li>Turn on Voice playback in Audio &amp; announcer and press Test Voice; silent switch off; media volume up.</li>
+                                <li>Check Prefix Before Time and the Sample Callout if the wrong words are spoken.</li>
                             </ul>
                         </div>
-
                         <div class="trouble-item">
-                            <h4>Voice announcements not working on iOS Safari</h4>
+                            <h4>Update failed or gate won't boot</h4>
                             <ul>
-                                <li><strong>Enable audio first:</strong> Go to Configuration → TTS Settings and click "Enable Voice"</li>
-                                <li><strong>Test the voice:</strong> Click "Test Voice" to trigger audio permission - this is required on iOS Safari</li>
-                                <li>iOS Safari requires user interaction before audio can play - the Enable/Test buttons provide this</li>
-                                <li>Make sure your device is not on silent mode (check the physical mute switch)</li>
-                                <li>If still not working, try refreshing the page and repeating the Enable → Test sequence</li>
+                                <li>Reinstall with Install Update (firmware + filesystem together), or recover with the <a href="flasher.html">web flasher</a> while holding BOOT.</li>
+                                <li>From 1.7.x a full USB flash is required once.</li>
                             </ul>
                         </div>
+                        <p><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">Full troubleshooting guide</a></p>
                     </section>
 
                     <div class="docs-footer">
                         <h3>Need More Help?</h3>
-                        <p>Check out the full documentation on GitHub or report an issue.</p>
+                        <p>The complete documentation lives on GitHub. Ask on Discord or report an issue.</p>
                         <div class="docs-footer-links">
-                            <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" class="btn btn-secondary" target="_blank">Full Documentation</a>
-                            <a href="https://github.com/LouisHitchcock/FPVGate/issues" class="btn btn-secondary" target="_blank">Report Issue</a>
-                            <a href="https://discord.gg/XwammuWCCj" class="btn btn-secondary" target="_blank">Join Discord</a>
+                            <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" class="btn btn-secondary" target="_blank" rel="noopener">Full Documentation</a>
+                            <a href="https://github.com/LouisHitchcock/FPVGate/issues" class="btn btn-secondary" target="_blank" rel="noopener">Report Issue</a>
+                            <a href="https://discord.gg/XwammuWCCj" class="btn btn-secondary" target="_blank" rel="noopener">Join Discord</a>
                         </div>
                     </div>
                 </main>
@@ -693,7 +610,7 @@
             </nav>
             <nav class="site-footer-group" aria-label="Footer guides">
                 <h2>Guides</h2>
-                <ul><li><a href="quickstart.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="flasher.html">Flash firmware</a></li><li><a href="c5.html">C5 Radio</a></li><li><a href="print-files.html">3D print files</a></li><li><a href="firmware-api-key.html">Firmware API key</a></li></ul>
+                <ul><li><a href="quickstart.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="flasher.html">Flash firmware</a></li><li><a href="c5.html">C5 Radio</a></li><li><a href="print-files.html">3D print files</a></li><li><a href="developers.html">Developer API</a></li><li><a href="firmware-api-key.html">Firmware API key</a></li></ul>
             </nav>
             <nav class="site-footer-group" aria-label="Footer customer help">
                 <h2>Customer help</h2>
@@ -712,9 +629,28 @@
 </footer>
 
     <script src="animations.js"></script>
-    <script src="wiring-loader.js?v=20261018seo"></script>
-    <script src="print-files-list.js"></script>
+    <script src="wiring-loader.js?v=20261209-docs191"></script>
     <script src="theme.js"></script>
+    <script>
+    /* Settings Reference filter: shows matching accordion pages and opens them. */
+    (function () {
+        var input = document.getElementById('settingsFilter');
+        var acc = document.getElementById('settingsAccordion');
+        var empty = document.getElementById('settingsFilterEmpty');
+        if (!input || !acc) return;
+        input.addEventListener('input', function () {
+            var q = input.value.trim().toLowerCase();
+            var shown = 0;
+            acc.querySelectorAll('details').forEach(function (d) {
+                var hit = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+                d.hidden = !hit;
+                d.open = !!q && hit;
+                if (hit) shown++;
+            });
+            empty.hidden = shown !== 0;
+        });
+    })();
+    </script>
 </body>
 </html>
 

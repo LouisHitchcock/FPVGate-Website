@@ -1,106 +1,63 @@
-# LilyGO T-Energy S3 - Wiring Diagram
+# LilyGO T-Energy S3 wiring
 
-**Expert mode - Integrated battery management**
+![LilyGO T-Energy S3 + RX5808 wiring diagram](diagrams/lilygo-tenergy-s3.svg)
 
-## Pin Configuration
+| | |
+| --- | --- |
+| Status | **Community / custom target** (expert mode in the flasher; not a release package) |
+| Firmware environment | `LilyGOTEnergyS3` (flasher: *LilyGO T-Energy S3*) |
+| Flash layout | 8 MB layout (`custom_8mb.csv`), filesystem at `0x410000` |
+| USB networking | No (Wi-Fi and USB CDC serial only) |
+| Battery monitoring | Compiled in; built-in divider on GPIO3 |
 
+This page is the single maintained reference for the LilyGO target. The older
+compatibility, migration and verification notes are kept for history in
+[engineering/LILYGO_TENERGY_S3_WIRING.md](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/engineering/LILYGO_TENERGY_S3_WIRING.md),
+[engineering/LILYGO_TENERGY_S3_CHANGES.md](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/engineering/LILYGO_TENERGY_S3_CHANGES.md) and
+[engineering/LILYGO_TENERGY_S3_VERIFICATION.md](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/engineering/LILYGO_TENERGY_S3_VERIFICATION.md).
+
+## Pin map
+
+| Signal | GPIO |
+| --- | --- |
+| RX5808 RSSI | 4 |
+| RX5808 CH1 / DATA | 10 |
+| RX5808 CH2 / SELECT (LE) | 11 |
+| RX5808 CH3 / CLOCK | 12 |
+| microSD CS / SCK / MOSI / MISO | 39 / 36 / 35 / 37 |
+| External status LED | 2 |
+| WS2812 data (2 LEDs) | 48 |
+| Active buzzer | 5 |
+| Built-in battery ADC | 3 |
+
+## Physical board vs FPVGate build
+
+The [manufacturer's T-Energy-S3 V1.0](https://github.com/Xinyuan-LilyGO/T-Energy-S3)
+has 16 MB flash, 8 MB octal PSRAM and battery ADC on GPIO3. FPVGate's target
+uses an 8 MB layout and does not enable PSRAM; these are software choices.
+
+- **Check GPIO35-37 before wiring SD.** Octal-PSRAM modules reserve pins in
+  that range. Disabling PSRAM in the build does not free reserved hardware pins.
+- **Battery is GPIO3, RSSI is GPIO4.** Do not connect an external RSSI lead to
+  the built-in battery-sense net.
+- Buzzer (GPIO5) and RGB (GPIO48) differ from the DevKitC-1 (GPIO6 and GPIO5);
+  the boards are not drop-in wiring equivalents.
+- The buzzer is active by default. There is no GPIO Wi-Fi/RotorHazard mode
+  switch (old diagrams showing GPIO9 for this are obsolete).
+- Battery: fallback scale 2.0 with `VBAT_ADD=2` (+0.2 V); the runtime divider
+  setting is the primary scale. Calibrate against a meter using
+  [Battery monitoring](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/BATTERY_MONITORING.md#calibration).
+- microSD: **up to 32 GB, formatted FAT32**, 3.3 V at the card.
+
+## Build from source
+
+```sh
+pio run -e LilyGOTEnergyS3
+pio run -e LilyGOTEnergyS3 -t buildfs
+pio run -e LilyGOTEnergyS3 -t upload
+pio run -e LilyGOTEnergyS3 -t uploadfs
 ```
-T-Energy S3     RX5808           SD Card          Optional
-GPIO4    ────── RSSI             
-GPIO10   ────── CH1 (DATA)       
-GPIO11   ────── CH2 (SELECT)     
-GPIO12   ────── CH3 (CLOCK)      
-GPIO39   ────────────────────── CS
-GPIO36   ────────────────────── SCK
-GPIO35   ────────────────────── MOSI
-GPIO37   ────────────────────── MISO
-GPIO2    ─────────────────────────────────── LED (External)
-GPIO48   ─────────────────────────────────── WS2812 RGB LED
-GPIO5    ─────────────────────────────────── Buzzer (3.3V-5V)
-GPIO3    ─────────────────────────────────── Battery Voltage (Built-in)
-GPIO9    ─────────────────────────────────── Mode Switch
-GND      ────── GND           ─── GND      ─── GND
-3V3      ────── +5V/VCC (power)  ─── 3V3     ─── VCC
-```
 
-## Component Requirements
-
-| Component | Required | Notes |
-|-----------|----------|-------|
-| **LilyGO T-Energy S3** | Yes | Integrated battery management |
-| **RX5808 Module** | Yes | 5.8GHz receiver ([SPI mod required](https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html)) |
-| **MicroSD Card** | Yes | FAT32, 1GB+ for audio storage |
-| **18650 Battery** | Optional | Built-in battery holder and charging |
-| **WS2812 RGB LEDs** | Optional | 1-2 LEDs for visual feedback (GPIO48) |
-| **External LED** | Optional | Single LED for basic status (GPIO2) |
-| **Active Buzzer** | Optional | 3.3V-5V for audio beeps (GPIO5) |
-| **Mode Switch** | Optional | LOW=WiFi, HIGH=RotorHazard mode (GPIO9) |
-
-## Pin Details
-
-### RX5808 Module
-- **RSSI (GPIO4)**: Analog signal strength input (same as DevKitC-1)
-- **CH1/DATA (GPIO10)**: SPI data line (same as DevKitC-1)
-- **CH2/SELECT (GPIO11)**: SPI chip select (same as DevKitC-1)
-- **CH3/CLOCK (GPIO12)**: SPI clock (same as DevKitC-1)
-
-### SD Card (SPI)
-- **CS (GPIO39)**: Chip select (same as DevKitC-1)
-- **SCK (GPIO36)**: SPI clock (same as DevKitC-1)
-- **MOSI (GPIO35)**: Master out, slave in (same as DevKitC-1)
-- **MISO (GPIO37)**: Master in, slave out (same as DevKitC-1)
-
-### Visual Feedback
-- **GPIO48**: WS2812/NeoPixel RGB LED (addressable)
-- **GPIO2**: External single LED (basic status)
-
-### Audio & Control
-- **GPIO5**: Active buzzer output
-- **GPIO9**: Mode selection switch (LOW=WiFi, HIGH=RotorHazard)
-- **GPIO3**: Battery voltage input (built-in 2:1 divider - no external resistors needed!)
-
-## Power Supply
-
-The LilyGO T-Energy S3 has integrated battery management:
-- **Built-in 18650 Holder**: Single 18650 cell (3.7V nominal)
-- **USB-C Charging**: Built-in charging circuit (1A charge current)
-- **5V Boost Converter**: Internal boost to 5V for system power
-- **Battery Monitoring**: Built-in voltage divider on GPIO3 (no external components needed)
-- **Current Draw**: ~200-400mA typical, up to 500mA peak with WiFi active
-
-## Unique Features
-
-### Built-in Battery Management
-- **Charging IC**: Integrated TP4054 or similar for safe Li-ion charging
-- **Protection**: Over-charge, over-discharge, over-current protection
-- **LED Indicators**: Built-in charge status LEDs on board
-- **No External Components**: Battery voltage divider already included
-
-### Pin Compatibility
-The T-Energy S3 uses the **same pinout** as ESP32-S3 DevKitC-1 for most peripherals:
-- RX5808 connections identical (GPIO4, 10, 11, 12)
-- SD card connections identical (GPIO39, 36, 35, 37)
-- Only difference: Battery monitoring on GPIO3 instead of GPIO1
-
-## Notes
-
-- **Battery Required**: Designed for portable/field use with 18650 cell
-- **SD Card**: Ensure FAT32 formatting and proper 5V power for reliable operation
-- **RX5808 SPI Mod**: Required for frequency control - [See guide](https://sheaivey.github.io/rx5808-pro-diversity/docs/rx5808-spi-mod.html)
-- **RGB LED**: Uses RMT peripheral on ESP32-S3 - compatible with WS2812/WS2812B/SK6812
-- **No External Divider**: Battery voltage divider is built-in (100K/100K on GPIO3)
-- **Charging**: Connect USB-C to charge - red LED indicates charging, green/blue indicates full
-
-## Expert Mode Notice
-
-The LilyGO T-Energy S3 is marked as **Expert Mode** because:
-- Less common board - fewer community builds and documentation
-- Battery management requires understanding Li-ion safety
-- Requires specific T-Energy S3 board definition
-- Recommended for users building portable lap timers
-
-## References
-
-- [LilyGO T-Energy S3 Documentation](https://github.com/Xinyuan-LilyGO/T-Energy)
-- [Complete Hardware Guide](../docs.html#hardware)
-- [LilyGO T-Energy S3 Verification](../LILYGO_TENERGY_S3_VERIFICATION.md)
+After flashing: Wi-Fi AP `FPVGate_XXXX` (password `fpvgate1`), open
+`http://192.168.4.1`, run **Diagnostics > Run System Self-Test**, then
+[calibrate](https://github.com/LouisHitchcock/FPVGate/blob/main/docs/CALIBRATION_GUIDE.md).

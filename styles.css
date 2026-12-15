@@ -4600,3 +4600,39 @@ input:checked + .slider:before {
 .distributor-shop-cta .eyebrow { margin-bottom: 0.5rem; }
 .distributor-shop-cta h2 { font-size: clamp(1.25rem, 2vw, 1.625rem); margin: 0; }
 .distributor-shop-cta p { color: var(--ink-2); font-size: 0.9375rem; margin-top: 0.375rem; }
+
+/* ==========================================================================
+   Docs v1.9.1 (docs.html, c5.html, quickstarts): additive, docs-only classes.
+   Every selector here is prefixed .dv- or scoped to .wiring-content so the
+   store and homepage are unaffected.
+   ========================================================================== */
+.dv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 1.25rem; }
+.dv-card { background: var(--surface-1); border: 1px solid var(--rule); border-radius: var(--r-lg); padding: 1rem 1.125rem; }
+.dv-card h4 { margin: 0 0 0.5rem; }
+.dv-card ul { margin: 0 0 0.5rem; padding-left: 1.1rem; }
+.dv-card p:last-child, .dv-card ul:last-child { margin-bottom: 0; }
+.dv-card-gold { border-color: var(--warn); box-shadow: inset 0 0 0 1px rgb(var(--warn-rgb) / 0.35); }
+.dv-badge { display: inline-block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--warn); border: 1px solid var(--warn); border-radius: var(--r-sm); padding: 0.1rem 0.4rem; margin-bottom: 0.5rem; }
+.dv-note { color: var(--ink-2); font-size: 0.875rem; }
+.dv-note-box { margin: 1rem 0; padding: 0.875rem 1rem; background: rgb(var(--warn-rgb) / 0.1); border-left: 4px solid var(--warn); border-radius: var(--r); }
+.dv-highlight { margin: 0.5rem 0 1rem; padding: 1rem 1.125rem; background: rgb(var(--accent-rgb) / 0.08); border: 1px solid var(--accent); border-radius: var(--r-lg); }
+.dv-highlight h4 { margin: 0 0 0.375rem; color: var(--accent); }
+.dv-highlight p { margin: 0; }
+.dv-print-cta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 1.125rem; margin-bottom: 1rem; background: var(--surface-1); border: 1px solid var(--accent); border-radius: var(--r-lg); }
+.dv-print-cta p { flex: 1 1 320px; margin: 0; }
+.dv-figure { margin: 1rem 0 1.25rem; }
+.dv-figure img, .wiring-content .wiring-diagram img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.dv-figure figcaption { color: var(--ink-2); font-size: 0.875rem; margin-top: 0.5rem; }
+.dv-search { display: flex; flex-direction: column; gap: 0.375rem; margin: 0.75rem 0; max-width: 28rem; }
+.dv-search span { font-weight: 600; font-size: 0.875rem; }
+.dv-search input { font: inherit; color: var(--ink); background: var(--surface-inset); border: 1px solid var(--rule-strong); border-radius: var(--r); padding: 0.5rem 0.75rem; }
+.dv-search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dv-acc details { border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--surface-1); margin-bottom: 0.5rem; }
+.dv-acc summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; list-style-position: inside; }
+.dv-acc summary:hover { color: var(--accent); }
+.dv-acc details[open] summary { border-bottom: 1px solid var(--rule); }
+.dv-acc details ul { margin: 0.75rem 1rem 0.875rem; padding-left: 1.1rem; }
+.dv-group { display: inline-block; min-width: 6.5rem; font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-3); }
+.wiring-content .wiring-diagram { display: block; margin: 0.75rem 0 1rem; }
+.wiring-content .wiring-table-scroll { overflow-x: auto; margin: 0.75rem 0; }
+.wiring-content .wiring-table-scroll table { margin: 0; }

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPVGate API Reference | HTTP, WebSocket &amp; SSE Routes</title>
+<meta name="description" content="Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1 and v1.9.0: Timing API v1, C5 race control, history, tracks, configuration, LEDs and diagnostics.">
+<link rel="canonical" href="https://fpvgate.xyz/api-reference.html">
+<!-- AI agents and tools: this page is generated from markdown. Fetch https://fpvgate.xyz/developers/api-reference.md for the source,
+     https://fpvgate.xyz/llms.txt for the index of developer docs, or https://fpvgate.xyz/llms-full.txt for all of them in one file. -->
+<link rel="alternate" type="text/markdown" href="developers/api-reference.md" title="API Reference (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FPVGate API Reference | HTTP, WebSocket &amp; SSE Routes">
+<meta property="og:description" content="Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1 and v1.9.0: Timing API v1, C5 race control, history, tracks, configuration, LEDs and diagnostics.">
+<meta property="og:url" content="https://fpvgate.xyz/api-reference.html">
+<meta property="og:image" content="https://fpvgate.xyz/images/social/docs.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FPVGate API Reference | HTTP, WebSocket &amp; SSE Routes">
+<meta name="twitter:description" content="Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1 and v1.9.0: Timing API v1, C5 race control, history, tracks, configuration, LEDs and diagnostics.">
+<meta name="twitter:image" content="https://fpvgate.xyz/images/social/docs.png">
+<link rel="icon" type="image/png" href="logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="developers.css?v=20261211b">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "FPVGate API Reference | HTTP, WebSocket & SSE Routes",
+ "description": "Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1 and v1.9.0: Timing API v1, C5 race control, history, tracks, configuration, LEDs and diagnostics.",
+ "url": "https://fpvgate.xyz/api-reference.html",
+ "inLanguage": "en",
+ "encoding": {
+  "@type": "MediaObject",
+  "encodingFormat": "text/markdown",
+  "contentUrl": "https://fpvgate.xyz/developers/api-reference.md"
+ },
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "FPVGate",
+  "url": "https://fpvgate.xyz"
+ }
+}
+</script>
+</head>
+<body class="dev-page" data-doc="api" data-markdown="developers/api-reference.md">
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="index.html">
+                <img src="images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="shop.html">Shop</a>
+                <a href="docs.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="c5.html">C5 Radio</a>
+                <a href="flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<section class="docs-hero">
+<div class="container">
+<h1 id="fpvgate-api-reference">FPVGate API Reference</h1>
+<p class="subtitle">Every HTTP, Server-Sent Events and WebSocket route on the gate, with parameters, response shapes, status codes and the version each route appeared in.</p>
+</div>
+</section>
+<div class="dev-shell">
+<aside class="dev-side" id="dev-side" aria-label="Developer docs">
+<div class="dev-side-inner"><div class="dev-side-group"><p class="dev-side-title">Docs</p><ul><li><a class="dev-side-doc" href="developers.html">Quickstart</a></li><li><a class="dev-side-doc" href="api-reference.html" aria-current="page">API Reference</a><ul class="dev-side-sections"><li><a href="#conventions">Conventions</a></li><li><a href="#route-map">Route map</a></li><li><a href="#1-timing-api-v1-v191">1. Timing API v1</a></li><li><a href="#2-websocket-api-v191">2. WebSocket API</a></li><li><a href="#3-live-race-and-c5-endpoints">3. Live race and C5 endpoints</a></li><li><a href="#4-legacy-timer-and-synchronization-endpoints">4. Legacy timer and synchronization endpoints</a></li><li><a href="#5-race-history-and-event-director">5. Race history and Event Director</a></li><li><a href="#6-tracks">6. Tracks</a></li><li><a href="#7-configuration-system-and-networking">7. Configuration, system and networking</a></li><li><a href="#8-logs-storage-and-diagnostics">8. Logs, storage and diagnostics</a></li><li><a href="#9-leds-buzzer-and-calibration">9. LEDs, buzzer and calibration</a></li><li><a href="#10-led-controllers-webhooks">10. LED controllers (webhooks)</a></li><li><a href="#11-legacy-passrssi-bridge">11. Legacy pass/RSSI bridge</a></li><li><a href="#12-legacy-sse-stream-events">12. Legacy SSE stream /events</a></li><li><a href="#13-static-files-audio-and-updater">13. Static files, audio and updater</a></li><li><a href="#14-firmware-releases-and-ota-updates">14. Firmware releases and OTA updates</a></li><li><a href="#appendix-a-error-responses">Appendix A. Error responses</a></li><li><a href="#appendix-b-build-flag-routes">Appendix B. Build-flag routes</a></li></ul></li><li><a class="dev-side-doc" href="development-guide.html">Development Guide</a></li></ul></div><div class="dev-side-group"><p class="dev-side-title">For AI agents</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="developers/quickstart.md">quickstart.md</a></li><li><a href="developers/api-reference.md">api-reference.md</a></li><li><a href="developers/development-guide.md">development-guide.md</a></li></ul></div><div class="dev-side-group"><p class="dev-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="firmware-api-key.html">Request API key</a></li><li><a href="docs.html">User documentation</a></li></ul></div></div>
+</aside>
+<main class="dev-main" id="main">
+<div class="dev-toolbar">
+<button class="dev-menu-btn" type="button" data-dev-menu aria-controls="dev-side" aria-expanded="false">Menu</button>
+<button class="dev-search-btn" type="button" data-dev-search>
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search endpoints &amp; docs</span><kbd>/</kbd></button>
+<div class="dev-actions" role="group" aria-label="Markdown">
+<button type="button" class="dev-action" data-copy-md>Copy Markdown</button>
+<a class="dev-action" href="developers/api-reference.md">View .md</a>
+<a class="dev-action" href="developers/api-reference.md" download>Download</a>
+</div>
+</div>
+<article class="dev-content">
+<p>Unified reference for every HTTP, SSE and WebSocket route exposed by FPVGate.
+This covers the <strong>v1.9.1</strong> firmware and the routes it inherited from <strong>v1.9.0</strong>.</p>
+<ul><li><strong>Applies to:</strong> FPVGate v1.9.1 (<code>1.9.1-rc.1</code> and later) and v1.9.0.</li><li><strong>Source of truth:</strong> the <code>v1.9.1</code> branch at <code>55d1afd</code> (11 December 2026).
+Endpoints, parameters and response fields are taken from that source.</li><li><strong>Legacy status:</strong> routes marked <code>v1.9.0</code> are present in both releases;
+routes marked <code>v1.9.1</code> were added or changed in v1.9.1.</li><li>Build-flag routes are noted inline and are only present on builds that
+enable them.</li></ul>
+<hr>
+<h2 id="conventions">Conventions<a class="heading-anchor" href="#conventions" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Base URL</td><td><code>http://&lt;gate&gt;/</code> — hotspot <code>192.168.4.1</code>, fallback <code>192.168.8.1</code>, or the configured Ethernet/station address</td></tr><tr><td>Authentication</td><td>None. The API is open to anything that can reach the gate. Do not expose it to an untrusted network.</td></tr><tr><td>Request bodies</td><td>JSON (<code>application/json</code>) unless a route says otherwise. Form endpoints accept <code>application/x-www-form-urlencoded</code>.</td></tr><tr><td>Response bodies</td><td>JSON unless stated. Errors vary between <code>{&quot;status&quot;:&quot;ERROR&quot;,&quot;message&quot;:&quot;...&quot;}</code> and <code>{&quot;error&quot;:&quot;...&quot;}</code>.</td></tr><tr><td>Slots</td><td>Zero-based. A C5 receiver exposes 8 slots; a single-pilot receiver exposes slot 0.</td></tr><tr><td>Clock</td><td>Pass and edge timestamps ending in <code>Us</code>, and <code>us</code>, are the gate's monotonic microsecond clock. <code>bootId</code> changes on every boot.</td></tr><tr><td>CORS <span class="ver-badge">v1.9.1</span></td><td>Every <code>/api</code> response and <code>OPTIONS</code> preflight carries <code>Access-Control-Allow-Origin: *</code>, <code>Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS</code>, <code>Access-Control-Allow-Headers: *</code> and <code>Access-Control-Allow-Private-Network: true</code>.</td></tr><tr><td>Version tags</td><td><code>v1.9.0</code> = present in v1.9.0 and v1.9.1. <code>v1.9.1</code> = new or changed in v1.9.1.</td></tr></tbody></table></div>
+<blockquote><p><strong>Discovery not covered by a route:</strong> send the UDP payload
+<code>FPVGATE_DISCOVER_V1</code> to port <code>39491</code> on the local subnet. The gate replies
+with <code>uid</code>, <code>gateId</code>, <code>gateName</code>, <code>bootId</code>, <code>version</code>, <code>board</code>, <code>nodesMax</code>,
+<code>rawMax</code>, <code>httpPort</code> and <code>wsPath</code>.</p></blockquote>
+<hr>
+<h2 id="route-map">Route map<a class="heading-anchor" href="#route-map" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Routes</th></tr></thead><tbody><tr><td>Timing API v1</td><td><code>/api/v1/info</code>, <code>/clock</code>, <code>/events</code>, <code>/passes</code>, <code>/passes/test</code>, <code>/slots</code>, <code>/slots/{n}</code>, <code>/race</code>, <code>/race/countdown</code>, <code>/race/start</code>, <code>/race/stop</code>, <code>/race/clear</code>, <code>/event</code>, <code>/diagnostics</code>, <code>/traces</code>, <code>/traces/{timestamp}</code>, <code>/race-results</code>, <code>/ws</code></td></tr><tr><td>Live race / C5</td><td><code>/api/c5/race</code>, <code>/race/discard</code>, <code>/race/save</code>, <code>/race/recalculate</code>, <code>/race/setLaps</code>, <code>/api/c5/addLap</code>, <code>/discardLap</code>, <code>/deleteLap</code>, <code>/api/c5/trace</code>, <code>/trace.bin</code>, <code>/api/c5/firmware</code>, <code>/update</code>, <code>/monitor</code>, <code>/diagState</code>, <code>/diagPriority</code></td></tr><tr><td>Legacy timer</td><td><code>/timer/start</code>, <code>/countdown</code>, <code>/stop</code>, <code>/lap</code>, <code>/addLap</code>, <code>/playbackStart</code>, <code>/playbackLap</code>, <code>/playbackStop</code>, <code>/clearLaps</code>, <code>/syncStatus</code>, <code>/ping</code>, <code>/testSlaveToMaster</code>, <code>/remoteLap</code>, <code>/rssiStart</code>, <code>/rssiStop</code>, <code>/distance</code></td></tr><tr><td>History / events</td><td><code>/races</code>, <code>/races/download</code>, <code>/races/downloadOne</code>, <code>/races/save</code>, <code>/races/upload</code>, <code>/races/delete</code>, <code>/races/clear</code>, <code>/races/update</code>, <code>/races/updateLaps</code>, <code>/api/event</code>, <code>/api/marshal/rssi</code></td></tr><tr><td>Tracks</td><td><code>/tracks</code>, <code>/tracks/create</code>, <code>/tracks/update</code>, <code>/tracks/delete</code>, <code>/tracks/select</code>, <code>/tracks/clear</code></td></tr><tr><td>Configuration / system</td><td><code>/config</code>, <code>/status</code>, <code>/version</code>, <code>/api/system/info</code>, <code>/api/system/reboot</code>, <code>/reboot</code>, <code>/api/wifi</code></td></tr><tr><td>Logs / storage / diagnostics</td><td><code>/api/debuglog</code>, <code>/api/log/recent</code>, <code>/api/log/status</code>, <code>/api/log/sd</code>, <code>/api/log/file</code>, <code>/storage/initsd</code>, <code>/storage/sdtest</code>, <code>/api/storage/sd-retry</code>, <code>/api/selftest</code>, <code>/api/spitest</code>, <code>/api/coredump</code>, <code>/api/coredump/summary</code>, <code>/api/coredump/erase</code>, <code>/api/usbnet/status</code>, <code>/api/usbnet/regs</code></td></tr><tr><td>LEDs / buzzer / calibration</td><td><code>/led/*</code>, <code>/api/buzzer/test</code>, <code>/buzzer/volume</code>, <code>/calibration/start</code>, <code>/calibration/stop</code>, <code>/calibration/data</code></td></tr><tr><td>LED controllers (webhooks)</td><td><code>/webhooks</code>, <code>/webhooks/add</code>, <code>/webhooks/update</code>, <code>/webhooks/remove</code>, <code>/webhooks/clear</code>, <code>/webhooks/enable</code>, <code>/webhooks/send</code>, <code>/webhooks/trigger/flash</code>, <code>/webhooks/trigger/off</code>, <code>/api/network/devices</code>, <code>/api/network/devices/scan</code></td></tr><tr><td>Legacy pass/RSSI bridge</td><td><code>/api/rh/info</code>, <code>/api/rh/clock</code>, <code>/api/rh/testPass</code>, <code>/api/rh/node</code>, <code>/api/rh/events</code></td></tr><tr><td>Streams / static</td><td><code>/events</code> (SSE), <code>/api/rh/events</code> (SSE), <code>/api/v1/ws</code> (WebSocket), <code>/api/v1/events</code> (SSE), <code>/</code>, <code>/status</code> aliases, <code>/vert-OSD</code>, <code>/handcamOverlay</code>, <code>/voice_*/*</code>, <code>/sounds_*/*</code>, <code>/update</code></td></tr><tr><td>Firmware &amp; OTA</td><td><code>/ota/start</code>, <code>/ota/upload</code>, <code>/update</code>, <code>/api/c5/firmware</code>, <code>/api/c5/update</code>, <code>https://api.fpvgate.xyz/firmware</code>, <code>/firmware/c5mk</code>, <code>/dl/{version}/{board}/{file}</code>, <code>/dl/c5mk/{version}/{board}/{file}</code>, <code>/track</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="1-timing-api-v1-v191">1. Timing API v1 <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#1-timing-api-v1-v191" aria-label="Link to this section">#</a></h2>
+<p>The v1 API is the supported surface for external timing and scoring tools. It
+is consistent across transports: the same event objects are sent on the
+WebSocket, on SSE and in HTTP replay.</p>
+<h3 id="11-discovery">1.1 Discovery<a class="heading-anchor" href="#11-discovery" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/info</code> returns the receiver, slot count, thresholds, frequencies,
+race state and capabilities. Use it before tuning or subscribing.</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"us"</span>: <span class="tok-num">123456789</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-num">42</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>,
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"A1B2C3"</span>,
+  <span class="tok-key">"uid"</span>: <span class="tok-str">"a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"gateName"</span>: <span class="tok-str">"FPVGate 1"</span>,
+  <span class="tok-key">"hostname"</span>: <span class="tok-str">"fpvgate.local"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"1.9.1"</span>,
+  <span class="tok-key">"board"</span>: <span class="tok-str">"FPVGateC5MKAIO"</span>,
+  <span class="tok-key">"capabilities"</span>: [<span class="tok-str">"ws"</span>, <span class="tok-str">"sse"</span>, <span class="tok-str">"passes"</span>, <span class="tok-str">"edges"</span>, <span class="tok-str">"rssi"</span>, <span class="tok-str">"replay"</span>,
+                   <span class="tok-str">"volatileSlots"</span>, <span class="tok-str">"raceResults"</span>, <span class="tok-str">"raceControl"</span>,
+                   <span class="tok-str">"eventDirector"</span>, <span class="tok-str">"diagnostics"</span>, <span class="tok-str">"traces"</span>],
+  <span class="tok-key">"radio"</span>: {
+    <span class="tok-key">"type"</span>: <span class="tok-str">"c5"</span>,
+    <span class="tok-key">"id"</span>: <span class="tok-num">2</span>,
+    <span class="tok-key">"nodesMax"</span>: <span class="tok-num">8</span>,
+    <span class="tok-key">"rawMax"</span>: <span class="tok-num">1023</span>,
+    <span class="tok-key">"rssiMax"</span>: <span class="tok-num">255</span>,
+    <span class="tok-key">"maxRssiHz"</span>: <span class="tok-num">50</span>,
+    <span class="tok-key">"minMhz"</span>: <span class="tok-num">5180</span>,
+    <span class="tok-key">"maxMhz"</span>: <span class="tok-num">5917</span>,
+    <span class="tok-key">"parkMhz"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"gain"</span>: { <span class="tok-key">"value"</span>: <span class="tok-num">42</span>, <span class="tok-key">"min"</span>: <span class="tok-num">0</span>, <span class="tok-key">"max"</span>: <span class="tok-num">89</span> },
+    <span class="tok-key">"filter"</span>: { <span class="tok-key">"kind"</span>: <span class="tok-str">"shared-median"</span>, <span class="tok-key">"medianMs"</span>: <span class="tok-num">0</span> },
+    <span class="tok-key">"maxSampleHz"</span>: <span class="tok-num">100</span>
+  },
+  <span class="tok-key">"slots"</span>: [
+    {
+      <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+      <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>,
+      <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"color"</span>: <span class="tok-str">"#0080FF"</span>,
+      <span class="tok-key">"racing"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>
+    }
+  ],
+  <span class="tok-key">"race"</span>: { <span class="tok-key">"state"</span>: <span class="tok-str">"idle"</span>, <span class="tok-key">"eventMode"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"groupName"</span>: <span class="tok-str">""</span>, <span class="tok-key">"activeStep"</span>: <span class="tok-kw">null</span> }
+}</code></pre></div>
+<p><code>radio.rawMax</code> selects the RSSI scale: <code>255</code> for a single-pilot receiver,
+<code>1023</code> for C5. <code>radio.filter.kind</code> is <code>shared-median</code>, <code>legacy-ema</code>,
+<code>novacore</code> or <code>rx5808</code>.</p>
+<h3 id="12-clock-and-keepalive">1.2 Clock and keepalive<a class="heading-anchor" href="#12-clock-and-keepalive" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/clock</code> returns <code>us</code>, <code>bootId</code> and <code>latestPassSeq</code>, and renews the
+15-second timing lease. Repeated <code>GET /api/v1/clock</code> calls are a valid
+keepalive for HTTP-only clients.</p>
+<h3 id="13-passes-and-replay">1.3 Passes and replay<a class="heading-anchor" href="#13-passes-and-replay" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-passes" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/passes</code></td><td><code>since</code> (sequence number)</td><td><code>latestSeq</code>, <code>bootId</code>, <code>truncated</code>, <code>passes[]</code></td></tr></tbody></table></div>
+<p>The gate retains the latest 64 finalized passes. <code>truncated: true</code> means the
+requested sequence is older than the buffer. Only passes are replayable. A
+malformed <code>since</code> returns <code>400</code>.</p>
+<h3 id="14-slot-tuning">1.4 Slot tuning<a class="heading-anchor" href="#14-slot-tuning" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr></thead><tbody><tr id="post-api-v1-slots" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/slots</code></td><td><code>{&quot;slots&quot;:[...],&quot;gain&quot;:42,&quot;persist&quot;:false}</code></td><td><code>200 {&quot;ok&quot;:true}</code>, <code>400</code> invalid, <code>503</code> write failed</td></tr><tr id="post-api-v1-slots-n" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/slots/{n}</code></td><td>Partial object for slot <code>n</code></td><td>Same</td></tr></tbody></table></div>
+<p>A batch accepts 1–8 distinct slots on C5 or slot 0 on a single-pilot receiver.
+Supported fields per slot are <code>slot</code>, <code>frequencyMhz</code>, <code>enter</code>, <code>exit</code>, <code>name</code>,
+<code>phonetic</code>, <code>color</code> (<code>#RRGGBB</code>) and <code>racing</code>. Frequency <code>0</code> parks a slot.
+Thresholds are <code>0–255</code> and <code>enter</code> must be strictly greater than <code>exit</code>. Names
+are limited to 20 UTF-8 bytes. <code>gain</code> is C5-only, <code>0–89</code>.</p>
+<p>Writes default to a RAM overlay; reboot restores the saved profile. Set
+<code>persist: true</code> to save the effective settings. Invalid batches apply nothing.</p>
+<h3 id="15-synthetic-passes">1.5 Synthetic passes<a class="heading-anchor" href="#15-synthetic-passes" aria-label="Link to this section">#</a></h3>
+<p><code>POST /api/v1/passes/test</code> with <code>{&quot;slot&quot;:0,&quot;peak&quot;:120}</code> publishes <code>enter</code>,
+<code>pass</code> and <code>exit</code> in that order. It takes a sequence number and appears in
+replay, but does not create a lap or modify saved results. Returns
+<code>200 {&quot;ok&quot;:true}</code>, or <code>400</code> for an invalid slot or peak.</p>
+<h3 id="16-race-state-and-control">1.6 Race state and control<a class="heading-anchor" href="#16-race-state-and-control" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-race" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/race</code></td><td><code>state</code>, <code>elapsedMs</code>, <code>maxLaps</code>, <code>timeLimitS</code>, <code>groupName</code>, <code>activeStep</code>, <code>heatStep</code>, <code>slots[]</code></td></tr><tr id="post-api-v1-race-countdown" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/countdown</code></td><td>Requests the countdown cue</td></tr><tr id="post-api-v1-race-start" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/start</code></td><td>Starts the race; <code>202</code> on C5 (queued), <code>409</code> if busy</td></tr><tr id="post-api-v1-race-stop" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/stop</code></td><td>Stops and saves through the normal path</td></tr><tr id="post-api-v1-race-clear" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/clear</code></td><td>Clears the live lap table; a C5 race must be stopped and saved first</td></tr></tbody></table></div>
+<p>Each <code>slots[]</code> entry contains <code>slot</code>, <code>laps[]</code>, <code>bestLapMs</code> and <code>lastLapMs</code>.
+<code>state</code> is <code>idle</code>, <code>countdown</code>, <code>running</code> or <code>finished</code>.</p>
+<blockquote><p>These four POST routes are rewritten to the legacy <code>/timer/*</code> handlers, so
+their success bodies use the legacy shape (<code>{&quot;status&quot;:&quot;OK&quot;}</code>), not
+<code>{&quot;ok&quot;:true}</code>.</p></blockquote>
+<h3 id="17-event-director-document">1.7 Event Director document<a class="heading-anchor" href="#17-event-director-document" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/event</code> returns:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{ <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>, <span class="tok-key">"gateId"</span>: <span class="tok-str">"A1B2C3"</span>, <span class="tok-key">"event"</span>: { ... } }</code></pre></div>
+<p><code>404</code> means no event is stored; <code>503</code> means event storage is busy.</p>
+<h3 id="18-diagnostics">1.8 Diagnostics<a class="heading-anchor" href="#18-diagnostics" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/diagnostics</code> returns:</p>
+<ul><li><code>c5Online</code>, <code>c5Connected</code>, <code>c5Version</code></li><li><code>scanRateHz</code>, <code>scanRecords</code>, <code>sweepHz</code> (<code>null</code> when no scan is running)</li><li><code>uartErrors.frame</code>, <code>uartErrors.parity</code></li><li><code>passCounts.latestSeq</code>, <code>passCounts.c5QueueFull</code></li><li><code>batteryV</code>, <code>vbatMv</code>, <code>heapFree</code>, <code>uptimeS</code></li><li><code>wifiRssi</code>, <code>ethLink</code></li><li><code>linkedClients.ws</code>, <code>linkedClients.sse</code>, <code>linkedClients.lease</code></li></ul>
+<h3 id="19-saved-traces">1.9 Saved traces<a class="heading-anchor" href="#19-saved-traces" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-traces" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/traces</code></td><td><code>{schemaVersion, gateId, traces[]}</code></td></tr><tr id="get-api-v1-traces-timestamp" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/traces/{timestamp}</code></td><td>Trace for the saved race</td></tr></tbody></table></div>
+<p>Trace responses are <code>application/octet-stream</code> for v2 recordings and
+<code>application/json</code> for legacy recordings. Check <code>Content-Type</code> before
+decoding. The JSON form is:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{ <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>, <span class="tok-key">"intervalMs"</span>: <span class="tok-num">20</span>, <span class="tok-key">"sampleCount"</span>: <span class="tok-num">4500</span>,
+  <span class="tok-key">"truncated"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"samples"</span>: [<span class="tok-num">12</span>, <span class="tok-num">14</span>, <span class="tok-num">13</span>] }</code></pre></div>
+<p>The live WebSocket remains the source for full-resolution C5 peaks and
+threshold edges.</p>
+<h3 id="110-saved-race-results">1.10 Saved race results<a class="heading-anchor" href="#110-saved-race-results" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/race-results</code> returns up to four saved races per page, newest
+first.</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"races"</span>: [{
+    <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+    <span class="tok-key">"name"</span>: <span class="tok-str">"Heat 1"</span>,
+    <span class="tok-key">"trackName"</span>: <span class="tok-str">"Club track"</span>,
+    <span class="tok-key">"runs"</span>: [{
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Pilot A"</span>,
+      <span class="tok-key">"callsign"</span>: <span class="tok-str">"PilotA"</span>,
+      <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+      <span class="tok-key">"gate1Ms"</span>: <span class="tok-num">1400</span>,
+      <span class="tok-key">"lapTimesMs"</span>: [<span class="tok-num">8100</span>, <span class="tok-num">7900</span>]
+    }]
+  }],
+  <span class="tok-key">"hasMore"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"nextBefore"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"total"</span>: <span class="tok-num">1</span>
+}</code></pre></div>
+<p>Follow <code>nextBefore</code> as an exclusive <code>before</code> query parameter while <code>hasMore</code>
+is true. A malformed cursor returns <code>400</code>; a busy history store returns <code>503</code>
+with <code>Retry-After: 1</code>.</p>
+<ul><li><code>timestamp</code> is the saved race's Unix timestamp in seconds and its local
+history key.</li><li><code>slot</code> is zero-based when known. <code>slot</code> and <code>frequencyMhz</code> are <code>null</code> when
+unknown.</li><li><code>gate1Ms</code> is the first crossing's elapsed time, or <code>null</code> when there were no
+crossings. <code>lapTimesMs</code> holds subsequent lap durations.</li><li>Pagination re-reads saved history on each request. Start a fresh walk to
+pick up new or edited races.</li></ul>
+<hr>
+<h2 id="2-websocket-api-v191">2. WebSocket API <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#2-websocket-api-v191" aria-label="Link to this section">#</a></h2>
+<p>Connect to <code>ws://&lt;gate&gt;/api/v1/ws</code>. The first text frame is <code>hello</code>:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"hello"</span>,
+  <span class="tok-key">"us"</span>: <span class="tok-num">123456789</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-num">42</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>,
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"A1B2C3"</span>,
+  <span class="tok-key">"uid"</span>: <span class="tok-str">"a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"gateName"</span>: <span class="tok-str">"FPVGate 1"</span>,
+  <span class="tok-key">"sampleHzMax"</span>: <span class="tok-num">100</span>,
+  <span class="tok-key">"capabilities"</span>: [<span class="tok-str">"rssiBatch"</span>, <span class="tok-str">"rssiReplay"</span>, <span class="tok-str">"set_nodes"</span>, <span class="tok-str">"identify"</span>, <span class="tok-str">"health"</span>, <span class="tok-str">"scan"</span>],
+  <span class="tok-key">"discoveryPort"</span>: <span class="tok-num">39491</span>,
+  <span class="tok-key">"nodesMax"</span>: <span class="tok-num">8</span>,
+  <span class="tok-key">"rawMax"</span>: <span class="tok-num">1023</span>,
+  <span class="tok-key">"rssiHz"</span>: <span class="tok-num">30</span>,
+  <span class="tok-key">"maxRssiHz"</span>: <span class="tok-num">50</span>
+}</code></pre></div>
+<p>Commands use <code>op</code> or <code>cmd</code> interchangeably. An optional <code>id</code> is echoed on the
+acknowledgement or reply.</p>
+<h3 id="21-commands">2.1 Commands<a class="heading-anchor" href="#21-commands" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Fields</th><th>Reply</th></tr></thead><tbody><tr id="2-1-commands-ping"><td><code>ping</code></td><td><code>t</code> (or <code>clientTs</code>)</td><td><code>{&quot;type&quot;:&quot;pong&quot;,&quot;t&quot;:...,&quot;clientTs&quot;:...,&quot;us&quot;:...,&quot;gateUs&quot;:...,&quot;bootId&quot;:...,&quot;latestPassSeq&quot;:...}</code></td></tr><tr id="2-1-commands-subscribe"><td><code>subscribe</code></td><td><code>events[]</code>, <code>rssiHz</code> (0–50), <code>sampleHz</code> (0–100), <code>batchSize</code></td><td>Acknowledgement; omitted fields keep their current value</td></tr><tr id="2-1-commands-replay"><td><code>replay</code></td><td><code>since</code></td><td>Buffered <code>pass</code> events, then <code>{&quot;type&quot;:&quot;replayEnd&quot;,&quot;latestSeq&quot;:N,&quot;truncated&quot;:bool}</code></td></tr><tr id="2-1-commands-rssi_replay"><td><code>rssi_replay</code></td><td><code>since</code></td><td>Buffered <code>rssiBatch</code> frames, then <code>{&quot;type&quot;:&quot;rssiReplayEnd&quot;,&quot;latestSeq&quot;:N,&quot;truncated&quot;:bool}</code></td></tr><tr id="2-1-commands-set_nodes"><td><code>set_nodes</code></td><td><code>nodes[]</code>, optional <code>gain</code>, <code>persist</code></td><td><code>{&quot;type&quot;:&quot;set_nodes&quot;,&quot;ok&quot;:bool,&quot;status&quot;:N}</code></td></tr><tr id="2-1-commands-health"><td><code>health</code></td><td>—</td><td><code>{&quot;type&quot;:&quot;health&quot;,...}</code> with C5 status, scan rate, link state, battery, heap, uptime</td></tr><tr id="2-1-commands-identify"><td><code>identify</code></td><td><code>on</code> (bool)</td><td>Acknowledgement; pulses LEDs and chirps the buzzer for 15 s</td></tr><tr id="2-1-commands-race_state"><td><code>race_state</code></td><td><code>state</code> = <code>countdown</code> / <code>running</code> / <code>finished</code> / <code>idle</code></td><td>Acknowledgement; cues local hardware</td></tr><tr id="2-1-commands-lap_fx"><td><code>lap_fx</code></td><td>optional <code>lapMs</code>, <code>slot</code>, <code>color</code> (<code>#RRGGBB</code>)</td><td>Acknowledgement; flashes lap LEDs (using <code>color</code>, else the <code>slot</code>'s pilot colour, else white)</td></tr><tr id="2-1-commands-scan"><td><code>scan</code></td><td><code>mode</code>, <code>startMhz</code>, <code>stopMhz</code>, <code>stepMhz</code></td><td>Scan acknowledgement; see §2.5</td></tr></tbody></table></div>
+<p>The default subscription includes <code>rssi</code>, <code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code>
+and <code>slot</code>, with RSSI at 30 Hz. Add <code>effect</code> to the <code>events</code> array to opt in
+to accepted cue requests. At most four WebSocket clients are served at once.
+Send a <code>ping</code> at least every 10 s while using the gate for external timing;
+opening the stream starts a 15-second lease.</p>
+<p><code>set_nodes</code> accepts one entry per slot (<code>nodesMax</code> entries). Each entry may set
+<code>slot</code> (defaults to the array index), <code>frequencyMhz</code> (or <code>freqMhz</code>), <code>enabled</code>,
+<code>enter</code>, <code>exit</code>, <code>name</code>, <code>phonetic</code>, <code>color</code> (<code>#RRGGBB</code>) and <code>racing</code> — the
+same slot fields as <code>POST /api/v1/slots</code>. <code>enabled: false</code> or frequency <code>0</code>
+parks a slot. Settings are volatile unless <code>persist: true</code>. Antenna and dBm
+fields are not available.</p>
+<h3 id="22-event-objects">2.2 Event objects<a class="heading-anchor" href="#22-event-objects" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Fields</th></tr></thead><tbody><tr id="2-2-event-objects-rssi"><td><code>rssi</code></td><td><code>us</code>, <code>rssi[]</code>, <code>raw[]</code>, <code>peakAge[]</code>, <code>inMask</code></td></tr><tr id="2-2-event-objects-enter"><td><code>enter</code></td><td><code>bootId</code>, <code>slot</code>, <code>frequencyMhz</code>, <code>us</code>, <code>rssi</code>, <code>raw</code>, <code>threshold</code></td></tr><tr id="2-2-event-objects-exit"><td><code>exit</code></td><td>Same as <code>enter</code>, plus <code>peak</code> and <code>rawPeak</code></td></tr><tr id="2-2-event-objects-pass"><td><code>pass</code></td><td><code>bootId</code>, <code>seq</code>, <code>slot</code>, <code>frequencyMhz</code>, <code>us</code>, <code>levelUs</code>, <code>enterUs</code>, <code>exitUs</code>, <code>peak</code>, <code>rawPeak</code>, <code>node</code>, <code>freqMhz</code>, <code>peakUs</code>, <code>floorRaw</code></td></tr><tr id="2-2-event-objects-race"><td><code>race</code></td><td><code>state</code>, <code>us</code>, <code>elapsedMs</code>, <code>groupName</code>, <code>activeStep</code></td></tr><tr id="2-2-event-objects-slot"><td><code>slot</code></td><td><code>slot</code>, <code>frequencyMhz</code>, <code>enabled</code>, <code>enter</code>, <code>exit</code>, <code>name</code>, <code>phonetic</code>, <code>color</code>, <code>racing</code>, <code>inside</code>, <code>gain</code>, <code>persisted</code></td></tr><tr id="2-2-event-objects-effect"><td><code>effect</code></td><td>Accepted <code>identify</code>, <code>race_state</code> and <code>lap_fx</code> cue requests</td></tr></tbody></table></div>
+<p>For C5, <code>raw</code> is the highest admitted 10-bit sample and <code>rssi</code> is
+<code>raw / 4</code> rounded down. A pass commits after 300 ms below exit; re-entry in
+that interval can produce more edges for the same pass. <code>us</code> is the midpoint
+of the full-resolution peak and <code>levelUs</code> the midpoint at the 0–255 scale.</p>
+<h3 id="23-sampled-rssi-stream">2.3 Sampled RSSI stream<a class="heading-anchor" href="#23-sampled-rssi-stream" aria-label="Link to this section">#</a></h3>
+<p><code>subscribe</code> with <code>sampleHz: 50</code> or <code>sampleHz: 100</code> enables <code>rssiBatch</code>
+frames. At 100 Hz, <code>batchSize</code> may be 2–4 rows; at 50 Hz, two rows. Each
+frame contains <code>seq</code>, <code>seqStep</code>, <code>bootId</code>, <code>gateUs</code>, <code>dtUs</code>, <code>offsetUs[]</code>,
+<code>enabledMask[]</code>, <code>samples[][]</code>, <code>truncated</code> and <code>replay</code>.</p>
+<p>Add each row's <code>offsetUs</code> to <code>gateUs</code> for its timestamp. A row is a snapshot
+of the latest filtered receiver values; disabled slots report zero. Use
+<code>rawMax</code> to select the scale.</p>
+<p><code>rssi_replay</code> returns up to 256 rows (about 2.6 s at 100 Hz). Resume from the
+last row's sequence computed from <code>seq</code> and <code>seqStep</code>.</p>
+<h3 id="24-spectrum-scan-v191">2.4 Spectrum scan <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#24-spectrum-scan-v191" aria-label="Link to this section">#</a></h3>
+<p>Sweeps the band by retuning the C5's eight slots in batches, then restores the
+normal pilot slots. Requires the C5 receiver online and refuses to run while a
+race is active.</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"cmd"</span>:<span class="tok-str">"scan"</span>,<span class="tok-key">"mode"</span>:<span class="tok-str">"once"</span>,<span class="tok-key">"startMhz"</span>:<span class="tok-num">5180</span>,<span class="tok-key">"stopMhz"</span>:<span class="tok-num">5917</span>,<span class="tok-key">"stepMhz"</span>:<span class="tok-num">5</span>,<span class="tok-key">"id"</span>:<span class="tok-num">7</span>}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr id="2-4-spectrum-scan-mode"><td><code>mode</code></td><td><code>once</code></td><td><code>once</code>, <code>live</code> or <code>stop</code></td></tr><tr id="2-4-spectrum-scan-startmhz"><td><code>startMhz</code></td><td>5180</td><td>Clamped to 5180 minimum</td></tr><tr id="2-4-spectrum-scan-stopmhz"><td><code>stopMhz</code></td><td>5917</td><td>Clamped to 5917 maximum</td></tr><tr id="2-4-spectrum-scan-stepmhz"><td><code>stepMhz</code></td><td>5</td><td>1–50 MHz</td></tr></tbody></table></div>
+<p>Bins = <code>(stopMhz - startMhz) / stepMhz + 1</code>, maximum 160. Acknowledgement:
+<code>{&quot;type&quot;:&quot;scan&quot;,&quot;ok&quot;:true,&quot;status&quot;:200,&quot;mode&quot;:&quot;once&quot;,&quot;startMhz&quot;:5180,&quot;stopMhz&quot;:5917,&quot;stepMhz&quot;:5,&quot;bins&quot;:148}</code>.
+<code>503</code> = C5 not online, <code>409</code> = race running, <code>400</code> = invalid range or mode.</p>
+<p>Each completed sweep goes only to the requesting client:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"type"</span>:<span class="tok-str">"scan"</span>,<span class="tok-key">"startMhz"</span>:<span class="tok-num">5180</span>,<span class="tok-key">"stopMhz"</span>:<span class="tok-num">5917</span>,<span class="tok-key">"stepMhz"</span>:<span class="tok-num">5</span>,<span class="tok-key">"passMs"</span>:<span class="tok-num">1430</span>,<span class="tok-key">"values"</span>:[<span class="tok-num">12</span>,<span class="tok-num">14</span>,<span class="tok-num">13</span>]}</code></pre></div>
+<p><code>values[i]</code> is the RSSI at <code>startMhz + i * stepMhz</code>. A live scan stops if a
+race starts, the client disconnects or the receiver goes away.</p>
+<h3 id="25-sse-equivalent-v191">2.5 SSE equivalent <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#25-sse-equivalent-v191" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/events</code> is an EventSource stream carrying the same named events
+(<code>hello</code>, <code>rssi</code>, <code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code>, <code>slot</code>, <code>effect</code>). Parse
+each event's JSON data with the same decoder as the WebSocket. The SSE RSSI
+rate is 30 Hz.</p>
+<hr>
+<h2 id="3-live-race-and-c5-endpoints">3. Live race and C5 endpoints<a class="heading-anchor" href="#3-live-race-and-c5-endpoints" aria-label="Link to this section">#</a></h2>
+<h3 id="31-c5-race-snapshot">3.1 C5 race snapshot<a class="heading-anchor" href="#31-c5-race-snapshot" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/c5/race</code> (v1.9.0) returns the current or last C5 race:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"running"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"racers"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"multi"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"gateManaged"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"eventManaged"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"eventFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"error"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"busy"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+  <span class="tok-key">"savedTimestamp"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"saveFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceMode"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceUnsaved"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"stopReason"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"finished"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"pilots"</span>: [{
+    <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"frequency"</span>: <span class="tok-num">5658</span>,
+    <span class="tok-key">"name"</span>: <span class="tok-str">"Pilot A"</span>,
+    <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Pilot A"</span>,
+    <span class="tok-key">"color"</span>: <span class="tok-str">"#0080FF"</span>,
+    <span class="tok-key">"totalLaps"</span>: <span class="tok-num">3</span>,
+    <span class="tok-key">"bestLapMs"</span>: <span class="tok-num">7900</span>,
+    <span class="tok-key">"best3Ms"</span>: <span class="tok-num">24100</span>,
+    <span class="tok-key">"laps"</span>: [<span class="tok-num">8100</span>, <span class="tok-num">7900</span>, <span class="tok-num">8000</span>],
+    <span class="tok-key">"rawLaps"</span>: [<span class="tok-num">8100</span>, <span class="tok-num">7900</span>, <span class="tok-num">8000</span>],
+    <span class="tok-key">"discarded"</span>: [<span class="tok-num">1</span>]
+  }]
+}</code></pre></div>
+<p><code>rawLaps</code> and <code>discarded</code> are only present once a lap has been discarded;
+<code>discarded</code> lists indices into <code>rawLaps</code>.</p>
+<h3 id="32-race-control">3.2 Race control<a class="heading-anchor" href="#32-race-control" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-race-discard" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/discard</code></td><td>—</td><td><code>202</code> accepted, <code>409</code> busy/running, <code>404</code> no C5 race control <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-save" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/save</code></td><td>—</td><td><code>202</code> accepted, <code>409</code> no unsaved practice session <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-recalculate" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/recalculate</code></td><td>optional <code>pilot</code></td><td>Rebuilds active laps from the live RSSI capture <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-setlaps" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/setLaps</code></td><td>JSON <code>{minLapMs, pilots:[{slot,lapTimes[]}]}</code></td><td>Replaces laps for active slots <span class="ver-badge">v1.9.1</span></td></tr></tbody></table></div>
+<p><code>recalculate</code> returns <code>409</code> when no race is running or no live capture exists.
+<code>setLaps</code> is used by mid-race marshalling and returns <code>409</code> when no race is
+running or no active pilot was updated. <code>/api/c5/race/discard</code> discards a
+failed or unsaved race (the save escape hatch), while <code>/api/c5/discardLap</code>
+marks one lap. <code>/api/c5/race/save</code> saves the current practice session.</p>
+<h3 id="33-live-lap-editing">3.3 Live lap editing<a class="heading-anchor" href="#33-live-lap-editing" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-addlap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/addLap</code></td><td><code>pilot</code> = 0–7</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> missing pilot, <code>409</code> no running race <span class="ver-badge">v1.9.0</span></td></tr><tr id="post-api-c5-discardlap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/discardLap</code></td><td><code>pilot</code>, <code>index</code>, optional <code>discard</code> (<code>0</code> restores)</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code>/<code>409</code> on error <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-deletelap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/deleteLap</code></td><td><code>pilot</code>, <code>index</code>, optional <code>merge</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code>/<code>409</code> on error <span class="ver-badge">v1.9.0</span></td></tr></tbody></table></div>
+<p><code>discardLap</code> keeps the pass in the recording and marks it as discarded.
+<code>deleteLap</code> removes it; <code>merge=1</code> folds its time into the next lap.</p>
+<h3 id="34-c5-timing-trace">3.4 C5 timing trace<a class="heading-anchor" href="#34-c5-timing-trace" aria-label="Link to this section">#</a></h3>
+<p>These routes exist only on builds with <code>C5_TIMING_TRACE</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-trace" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/trace</code></td><td><code>node</code> (0–7), <code>ms</code> (1–180000)</td><td><code>200 &quot;Armed&quot;</code>, <code>409</code> if busy/invalid/no PSRAM</td></tr><tr id="delete-api-c5-trace" class="route"><td><span class="method method-delete">DELETE</span></td><td><code>/api/c5/trace</code></td><td>—</td><td><code>200 &quot;Stopped&quot;</code></td></tr><tr id="get-api-c5-trace" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/trace</code></td><td>—</td><td><code>active</code>, <code>full</code>, <code>count</code>, <code>firstUs</code>, <code>pilot</code>, <code>recordBytes</code></td></tr><tr id="get-api-c5-trace-bin" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/trace.bin</code></td><td>—</td><td><code>application/octet-stream</code> sample dump; <code>409</code> if the trace is still running</td></tr></tbody></table></div>
+<h3 id="35-c5-firmware-and-link-health">3.5 C5 firmware and link health<a class="heading-anchor" href="#35-c5-firmware-and-link-health" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-firmware" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/firmware</code></td><td>Raw application image body</td><td><code>200 {board,version,size}</code>, <code>400</code> invalid image, <code>409</code> busy/race</td></tr><tr id="post-api-c5-update" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/update</code></td><td>—</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> with <code>error</code> if offline, too old, wrong board, race running or update busy</td></tr><tr id="get-api-c5-update" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/update</code></td><td>optional <code>releaseRx</code> (bench)</td><td><code>c5</code>, <code>image</code>, <code>link</code>, <code>releasedRx</code>, <code>sent</code>, <code>size</code>, <code>state</code>, <code>error</code></td></tr><tr id="get-api-c5-monitor" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/monitor</code></td><td>—</td><td>Identity, link counters and on-demand health <span class="ver-badge">v1.9.1</span></td></tr><tr id="get-api-c5-diagstate" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/diagState</code></td><td>—</td><td><code>eventActive</code>, <code>eventError</code>, <code>eventLocked</code> (build flag <code>C5_UART_TRACE</code>)</td></tr><tr id="post-api-c5-diagpriority" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/diagPriority</code></td><td><code>priority</code></td><td>Sets UART diagnostic priority; <code>400</code>/<code>409</code> on error (build flag <code>C5_UART_TRACE</code>)</td></tr></tbody></table></div>
+<p><code>/api/c5/update</code> <code>state</code> is one of <code>idle</code>, <code>starting</code>, <code>sending</code>,
+<code>finishing</code>, <code>restarting</code>, <code>done</code>, <code>failed</code>.</p>
+<p><code>/api/c5/monitor</code> includes:</p>
+<ul><li>Identity/status: <code>enabled</code>, <code>present</code>, <code>online</code>, <code>hearsS3</code>,
+<code>hearingKnown</code>, <code>state</code>, <code>scanMode</code>, <code>firmware</code>, <code>version</code>, <code>board</code>,
+<code>serial</code>, <code>gain</code>, <code>enabledPilots</code>, <code>heartbeatAgeMs</code></li><li><code>link</code>: <code>rxBytes</code>, <code>txBytes</code>, <code>acceptedSamples</code>, <code>scanRecords</code>,
+<code>sampleSequenceGaps</code>, <code>sampleQueueDrops</code>, <code>badRecords</code>, <code>badCrcs</code>,
+<code>badLengths</code>, <code>badShapes</code>, <code>uartFifoOverflows</code>, <code>uartBufferFull</code>,
+<code>uartFrameErrors</code>, <code>maxPollGapUs</code>, <code>deafEvents</code>, <code>echoLines</code></li><li><code>rssi[]</code>: per-slot RSSI</li><li><code>health</code>: <code>supported</code>, <code>uptimeSec</code>, <code>freeHeap</code>, <code>minFreeHeap</code>,
+<code>largestBlock</code>, <code>tempC</code>, <code>resetReason</code>, <code>cycles</code>, <code>abortedCycles</code>,
+<code>radioTimeouts</code>, <code>radioIncomplete</code>, <code>uartBadLines</code>, <code>uartDriverErrors</code>,
+<code>ageMs</code></li></ul>
+<hr>
+<h2 id="4-legacy-timer-and-synchronization-endpoints">4. Legacy timer and synchronization endpoints<a class="heading-anchor" href="#4-legacy-timer-and-synchronization-endpoints" aria-label="Link to this section">#</a></h2>
+<p>These power the built-in UI and synchronization between linked gates. They
+remain available in v1.9.1.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="options-timer-start" class="route"><td><span class="method method-options">OPTIONS</span></td><td><code>/timer/start</code>, <code>/countdown</code>, <code>/stop</code>, <code>/clearLaps</code>, <code>/remoteLap</code></td><td>—</td><td><code>204</code> with CORS headers</td></tr><tr id="post-timer-start" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/start</code></td><td>optional <code>timestamp</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; on C5 <code>202 {&quot;status&quot;:&quot;OK&quot;,&quot;gateManaged&quot;:true}</code> or <code>409</code></td></tr><tr id="post-timer-countdown" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/countdown</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-stop" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/stop</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; on C5 <code>202 {&quot;status&quot;:&quot;OK&quot;,&quot;gateManaged&quot;:true}</code></td></tr><tr id="post-timer-lap" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/lap</code></td><td>—</td><td>Flashes the lap LED and returns <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-addlap" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/addLap</code></td><td>JSON <code>{lapTime}</code></td><td>Broadcasts a lap; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-playbackstart" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/playbackStart</code></td><td>—</td><td>Broadcasts <code>started</code>; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-playbacklap" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/playbackLap</code></td><td>JSON <code>{lapTime}</code></td><td>Broadcasts a lap; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-playbackstop" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/playbackStop</code></td><td>—</td><td>Broadcasts <code>stopped</code>; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-clearlaps" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/clearLaps</code></td><td>—</td><td>Clears laps; on C5 <code>202</code>/<code>409</code></td></tr><tr id="get-timer-syncstatus" class="route"><td><span class="method method-get">GET</span></td><td><code>/timer/syncStatus</code></td><td>—</td><td><code>timerNumber</code>, <code>raceSyncMode</code>, <code>hostname</code></td></tr><tr id="get-timer-ping" class="route"><td><span class="method method-get">GET</span></td><td><code>/timer/ping</code></td><td>—</td><td><code>status</code>, <code>hostname</code>, <code>raceSyncMode</code></td></tr><tr id="post-timer-testslavetomaster" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/testSlaveToMaster</code></td><td>—</td><td><code>status</code>, <code>raceSyncMode</code>, <code>masterHostname</code>, <code>testLapTime</code></td></tr><tr id="post-timer-remotelap" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/remoteLap</code></td><td>JSON <code>{lapTimeMs,pilotName,pilotPhonetic,pilotColor,slaveHostname}</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> on C5</td></tr><tr id="post-timer-rssistart" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/rssiStart</code></td><td>—</td><td>Starts the RSSI stream; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="post-timer-rssistop" class="route"><td><span class="method method-post">POST</span></td><td><code>/timer/rssiStop</code></td><td>—</td><td>Stops the RSSI stream; <code>{&quot;status&quot;:&quot;OK&quot;}</code></td></tr><tr id="get-timer-distance" class="route"><td><span class="method method-get">GET</span></td><td><code>/timer/distance</code></td><td>—</td><td><code>totalDistance</code>, <code>distanceRemaining</code>, <code>trackId</code>, <code>trackName</code>, <code>trackDistance</code></td></tr></tbody></table></div>
+<hr>
+<h2 id="5-race-history-and-event-director">5. Race history and Event Director<a class="heading-anchor" href="#5-race-history-and-event-director" aria-label="Link to this section">#</a></h2>
+<h3 id="51-history">5.1 History<a class="heading-anchor" href="#51-history" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-races" class="route"><td><span class="method method-get">GET</span></td><td><code>/races</code></td><td>optional <code>page</code>, <code>before</code></td><td>History snapshot; paginated when <code>page</code> or <code>before</code> is present</td></tr><tr id="get-races-download" class="route"><td><span class="method method-get">GET</span></td><td><code>/races/download</code></td><td>—</td><td><code>application/octet-stream</code> attachment <code>races.json</code></td></tr><tr id="get-races-downloadone" class="route"><td><span class="method method-get">GET</span></td><td><code>/races/downloadOne</code></td><td><code>timestamp</code></td><td>One saved race; <code>400</code> missing, <code>404</code> not found</td></tr><tr id="post-races-save" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/save</code></td><td>JSON race object</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code>; on C5 managed by the gate (<code>200</code>/<code>409</code>)</td></tr><tr id="post-races-upload" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/upload</code></td><td>JSON full history</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code></td></tr><tr id="post-races-delete" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/delete</code></td><td><code>timestamp</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> missing</td></tr><tr id="post-races-clear" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/clear</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code></td></tr><tr id="post-races-update" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/update</code></td><td><code>timestamp</code>, <code>name</code>, <code>tag</code>, optional <code>totalDistance</code>, <code>notes</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> missing</td></tr><tr id="post-races-updatelaps" class="route"><td><span class="method method-post">POST</span></td><td><code>/races/updateLaps</code></td><td>JSON <code>{timestamp,lapTimes[]}</code> or <code>{timestamp,pilots[]}</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> invalid</td></tr></tbody></table></div>
+<p>The <code>/races/save</code> race object accepts <code>timestamp</code>, <code>fastestLap</code>, <code>medianLap</code>,
+<code>best3LapsTotal</code>, <code>pilotName</code>, <code>pilotCallsign</code>, <code>frequency</code>, <code>band</code>,
+<code>channel</code>, <code>notes</code>, <code>name</code>, <code>tag</code>, <code>trackId</code>, <code>trackName</code>, <code>totalDistance</code>,
+<code>syncMode</code>, <code>lapTimes[]</code> and <code>pilots[]</code>. Each pilot may include <code>name</code>,
+<code>callsign</code>, <code>color</code>, <code>fastestLap</code>, <code>isLocal</code>, <code>slot</code>, <code>frequency</code>, <code>enter</code>,
+<code>exit</code>, <code>lapTimes[]</code> and <code>discardedPasses[]</code>.</p>
+<h3 id="52-event-director">5.2 Event Director<a class="heading-anchor" href="#52-event-director" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr></thead><tbody><tr id="get-api-event" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/event</code></td><td>—</td><td>Raw event document; <code>404</code> no event, <code>503</code> storage busy</td></tr><tr id="post-api-event" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/event</code></td><td>Raw event JSON</td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;revision&quot;:N}</code>; <code>413</code> too large, <code>409</code> busy, <code>500</code> incomplete</td></tr></tbody></table></div>
+<p><code>POST /api/event</code> is a streaming upload. Do not set a JSON content type and
+expect form parsing; send the document as the request body.</p>
+<h3 id="53-saved-rssi-traces">5.3 Saved RSSI traces<a class="heading-anchor" href="#53-saved-rssi-traces" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/marshal/rssi</code>:</p>
+<ul><li><code>?timestamp=&lt;unix&gt;</code> returns a saved trace (v2 binary octet-stream or legacy
+JSON).</li><li><code>?live</code> returns the live 8-channel recording as octet-stream; <code>409</code> when no
+live capture exists, <code>404</code> when no samples are available yet.</li></ul>
+<hr>
+<h2 id="6-tracks">6. Tracks<a class="heading-anchor" href="#6-tracks" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters / Body</th><th>Response</th></tr></thead><tbody><tr id="get-tracks" class="route"><td><span class="method method-get">GET</span></td><td><code>/tracks</code></td><td>—</td><td>Track list JSON</td></tr><tr id="post-tracks-create" class="route"><td><span class="method method-post">POST</span></td><td><code>/tracks/create</code></td><td>JSON <code>{trackId,name,tags,distance,notes}</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code></td></tr><tr id="post-tracks-update" class="route"><td><span class="method method-post">POST</span></td><td><code>/tracks/update</code></td><td>JSON <code>{trackId,name,tags,distance,notes}</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> missing <code>trackId</code></td></tr><tr id="post-tracks-delete" class="route"><td><span class="method method-post">POST</span></td><td><code>/tracks/delete</code></td><td><code>trackId</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code>; <code>400</code> missing</td></tr><tr id="post-tracks-select" class="route"><td><span class="method method-post">POST</span></td><td><code>/tracks/select</code></td><td><code>trackId</code> (<code>0</code> deselects)</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>404</code> not found, <code>400</code> missing</td></tr><tr id="post-tracks-clear" class="route"><td><span class="method method-post">POST</span></td><td><code>/tracks/clear</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>{&quot;status&quot;:&quot;ERROR&quot;}</code></td></tr></tbody></table></div>
+<p>Track objects use <code>trackId</code>, <code>name</code>, <code>notes</code>, <code>tags</code> and <code>distance</code>.</p>
+<hr>
+<h2 id="7-configuration-system-and-networking">7. Configuration, system and networking<a class="heading-anchor" href="#7-configuration-system-and-networking" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-config" class="route"><td><span class="method method-get">GET</span></td><td><code>/config</code></td><td>—</td><td>Full configuration JSON; <code>503</code> if a snapshot is unavailable</td></tr><tr id="post-config" class="route"><td><span class="method method-post">POST</span></td><td><code>/config</code></td><td>Configuration JSON</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> when switching receiver type mid-race</td></tr><tr id="get-status" class="route"><td><span class="method method-get">GET</span></td><td><code>/status</code></td><td>—</td><td><code>text/plain</code> heap, storage, chip, network and config dump</td></tr><tr id="get-version" class="route"><td><span class="method method-get">GET</span></td><td><code>/version</code></td><td>—</td><td><code>text/plain</code> firmware version string</td></tr><tr id="get-api-system-info" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/system/info</code></td><td>optional <code>resetHeapLow</code></td><td>Build, memory, temperature, partitions and network details</td></tr><tr id="post-api-system-reboot" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/system/reboot</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Rebooting&quot;}</code>; reboot is deferred</td></tr><tr id="post-reboot" class="route"><td><span class="method method-post">POST</span></td><td><code>/reboot</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Rebooting...&quot;}</code></td></tr><tr id="get-api-wifi" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/wifi</code></td><td>—</td><td><code>mode</code>, <code>ssid</code>, <code>ip</code>, <code>clients</code>, <code>rssi</code>, <code>connected</code>, optional <code>ethernet</code></td></tr></tbody></table></div>
+<p><code>POST /config</code> accepts the same object returned by <code>GET /config</code>. During a C5
+race, threshold, lap-limit, gain, channel and roster changes are accepted and
+persisted when the race stops; switching receiver hardware is refused with
+<code>409</code>.</p>
+<p><code>/api/system/info</code> key groups:</p>
+<ul><li>App: <code>version</code>, <code>board</code>, <code>chip</code>, <code>chipRevision</code>, <code>flashSize</code>,
+<code>sdkVersion</code>, <code>uptimeSec</code>, <code>tempC</code></li><li>Memory: <code>heapFree</code>, <code>heapLow</code>, <code>heapLargest</code>, <code>psramSize</code>, <code>psramFree</code>,
+<code>lowHeap</code></li><li>Work: <code>busyRefusals</code>, <code>requestsNow</code>, <code>rhPasses</code></li><li>Network: <code>ethSupported</code>, <code>ethernet</code></li><li>Partitions: <code>app</code>, <code>filesystem</code>, <code>hasCoredumpPartition</code></li></ul>
+<hr>
+<h2 id="8-logs-storage-and-diagnostics">8. Logs, storage and diagnostics<a class="heading-anchor" href="#8-logs-storage-and-diagnostics" aria-label="Link to this section">#</a></h2>
+<h3 id="81-logs">8.1 Logs<a class="heading-anchor" href="#81-logs" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-api-debuglog" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/debuglog</code></td><td>—</td><td><code>{logs:[{seq,timestamp,message}]}</code>; <code>503</code> busy</td></tr><tr id="get-api-log-recent" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/log/recent</code></td><td>—</td><td><code>text/plain</code> ring buffer; <code>503</code> busy</td></tr><tr id="get-api-log-status" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/log/status</code></td><td>—</td><td><code>sdAvailable</code>, <code>sdEnabled</code>, <code>boot</code>, <code>recoveredPrevious</code>, <code>unsaved</code>, <code>lost</code>, <code>savedBytes</code>, <code>writeFailures</code>, <code>lastWriteAgoMs</code>, <code>fileBytes</code>, <code>oldFileBytes</code></td></tr><tr id="post-api-log-sd" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/log/sd</code></td><td><code>enabled=0|1</code></td><td><code>{sdEnabled:bool}</code>; <code>400</code> missing, <code>409</code> no SD, <code>500</code> write failed</td></tr><tr id="get-api-log-file" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/log/file</code></td><td><code>part=0|1</code></td><td><code>text/plain</code> log download; <code>404</code> no log</td></tr></tbody></table></div>
+<h3 id="82-storage">8.2 Storage<a class="heading-anchor" href="#82-storage" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="post-storage-initsd" class="route"><td><span class="method method-post">POST</span></td><td><code>/storage/initsd</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;SD card initialized&quot;}</code> or <code>500</code></td></tr><tr id="get-storage-sdtest" class="route"><td><span class="method method-get">GET</span></td><td><code>/storage/sdtest</code></td><td><code>text/plain</code> directory and file listing</td></tr><tr id="post-api-storage-sd-retry" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/storage/sd-retry</code></td><td><code>{&quot;state&quot;:&quot;pending&quot;}</code> (<code>202</code>), <code>mounted</code> (<code>200</code>), <code>busy</code> (<code>409</code>), <code>unsupported</code> (<code>501</code>) — v1.9.1</td></tr><tr id="get-api-storage-sd-retry" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/storage/sd-retry</code></td><td><code>{&quot;state&quot;:&quot;idle|pending|mounted|failed|busy&quot;}</code> — v1.9.1</td></tr></tbody></table></div>
+<h3 id="83-self-test-and-hardware">8.3 Self-test and hardware<a class="heading-anchor" href="#83-self-test-and-hardware" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-api-selftest" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/selftest</code></td><td>—</td><td><code>{tests:[{name,status,passed,details,duration}], c5:{serial,firmware,board}}</code></td></tr><tr id="get-api-spitest" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/spitest</code></td><td>—</td><td><code>{passed,spread,min,max,channels:[{label,freq,rssi}]}</code>; <code>409</code> in C5 mode, <code>500</code> no RX5808</td></tr><tr id="get-api-coredump-summary" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/coredump/summary</code></td><td>—</td><td><code>present</code>, <code>size</code>, <code>cause</code>, <code>pc</code>, <code>task</code>, <code>backtrace</code>, <code>btCorrupted</code>, <code>resetReason</code>, <code>elfSha256</code>, <code>summary</code>, <code>vaddr</code></td></tr><tr id="get-api-coredump" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/coredump</code></td><td>—</td><td>Raw core dump download; <code>404</code> none, <code>500</code> read error</td></tr><tr id="post-api-coredump-erase" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/coredump/erase</code></td><td>—</td><td>Erases the stored core dump</td></tr><tr id="get-api-usbnet-status" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/usbnet/status</code></td><td>optional <code>repair</code></td><td>USB networking counters and heap state</td></tr><tr id="get-api-usbnet-regs" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/usbnet/regs</code></td><td>—</td><td>USB register and transfer counters</td></tr></tbody></table></div>
+<p><code>/api/selftest</code> status values are <code>PASS</code>, <code>FAIL</code> and <code>SKIP</code>. Tests are
+runtime-gated, so a board without a feature reports <code>SKIP</code> rather than
+disappearing.</p>
+<hr>
+<h2 id="9-leds-buzzer-and-calibration">9. LEDs, buzzer and calibration<a class="heading-anchor" href="#9-leds-buzzer-and-calibration" aria-label="Link to this section">#</a></h2>
+<p>All LED endpoints accept form parameters and return <code>{&quot;status&quot;:&quot;OK&quot;}</code> on
+success or <code>400</code> on an invalid value.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameter</th><th>Meaning</th></tr></thead><tbody><tr id="post-led-color" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/color</code></td><td><code>color</code> (<code>RRGGBB</code>)</td><td>Base colour</td></tr><tr id="post-led-mode" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/mode</code></td><td><code>mode</code></td><td>LED effect mode</td></tr><tr id="post-led-brightness" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/brightness</code></td><td><code>brightness</code></td><td>Brightness</td></tr><tr id="post-led-preset" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/preset</code></td><td><code>preset</code></td><td>Apply a preset</td></tr><tr id="post-led-override" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/override</code></td><td><code>enable</code> (<code>0</code>/<code>1</code>)</td><td>Manual override</td></tr><tr id="post-led-error" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/error</code></td><td><code>code</code></td><td>Error indication</td></tr><tr id="post-led-speed" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/speed</code></td><td><code>speed</code></td><td>Effect speed</td></tr><tr id="post-led-count" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/count</code></td><td><code>count</code></td><td>RGB LED count <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-led-fadecolor" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/fadecolor</code></td><td><code>color</code></td><td>Fade colour</td></tr><tr id="post-led-strobecolor" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/strobecolor</code></td><td><code>color</code></td><td>Strobe colour</td></tr><tr id="post-led-racecolor" class="route"><td><span class="method method-post">POST</span></td><td><code>/led/racecolor</code></td><td><code>color</code></td><td>Race colour</td></tr><tr id="get-led-debug" class="route"><td><span class="method method-get">GET</span></td><td><code>/led/debug</code></td><td>—</td><td>LED debug state</td></tr></tbody></table></div>
+<p>Buzzer and calibration:</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameter</th><th>Response</th></tr></thead><tbody><tr id="post-api-buzzer-test" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/buzzer/test</code></td><td>—</td><td><code>200</code>, <code>409</code> while a race runs, <code>503</code> unavailable</td></tr><tr id="post-buzzer-volume" class="route"><td><span class="method method-post">POST</span></td><td><code>/buzzer/volume</code></td><td><code>volume</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code> or <code>400</code></td></tr><tr id="post-calibration-start" class="route"><td><span class="method method-post">POST</span></td><td><code>/calibration/start</code></td><td>—</td><td>Starts calibration; <code>409</code> if unavailable</td></tr><tr id="post-calibration-stop" class="route"><td><span class="method method-post">POST</span></td><td><code>/calibration/stop</code></td><td>—</td><td>Stops calibration</td></tr><tr id="get-calibration-data" class="route"><td><span class="method method-get">GET</span></td><td><code>/calibration/data</code></td><td>—</td><td>Current calibration samples</td></tr></tbody></table></div>
+<hr>
+<h2 id="10-led-controllers-webhooks">10. LED controllers (webhooks)<a class="heading-anchor" href="#10-led-controllers-webhooks" aria-label="Link to this section">#</a></h2>
+<p>Controller management, per-controller names and event masks, and device
+discovery are v1.9.1 features. Each route addresses a remote LED controller
+by IP. Race events are sent when the "Light gates on race events" switch is
+on; manual effects work either way.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-webhooks" class="route"><td><span class="method method-get">GET</span></td><td><code>/webhooks</code></td><td>—</td><td><code>enabled</code>, <code>webhooks[]</code>, <code>devices[]</code>, <code>network</code></td></tr><tr id="post-webhooks-add" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/add</code></td><td><code>ip</code>, optional <code>name</code>, <code>events</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Controller added&quot;}</code>; <code>400</code>/<code>409</code></td></tr><tr id="post-webhooks-update" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/update</code></td><td><code>ip</code>, optional <code>name</code>, <code>events</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Controller updated&quot;}</code>; <code>404</code></td></tr><tr id="post-webhooks-remove" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/remove</code></td><td><code>ip</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Controller removed&quot;}</code>; <code>404</code></td></tr><tr id="post-webhooks-clear" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/clear</code></td><td>—</td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;All controllers removed&quot;}</code></td></tr><tr id="post-webhooks-enable" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/enable</code></td><td><code>enabled=1|0</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Race events on/off&quot;}</code></td></tr><tr id="post-webhooks-send" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/send</code></td><td>JSON <code>{ip,effect,color[r,g,b],brightness,speed}</code></td><td><code>202 {&quot;status&quot;:&quot;OK&quot;,&quot;queued&quot;:N}</code>; <code>404</code>/<code>409</code></td></tr><tr id="post-webhooks-trigger-flash" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/trigger/flash</code></td><td>optional <code>ip</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Sent&quot;,&quot;queued&quot;:N}</code></td></tr><tr id="post-webhooks-trigger-off" class="route"><td><span class="method method-post">POST</span></td><td><code>/webhooks/trigger/off</code></td><td>optional <code>ip</code></td><td>Same as flash</td></tr></tbody></table></div>
+<p><code>events</code> is a bit mask. <code>ip</code> may be <code>all</code> for <code>/webhooks/send</code> and the manual
+triggers.</p>
+<p>Device discovery:</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="post-api-network-devices-scan" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/network/devices/scan</code></td><td><code>202 {&quot;status&quot;:&quot;OK&quot;,&quot;message&quot;:&quot;Searching&quot;}</code>; <code>409</code> during a race, <code>503</code> if it cannot start</td></tr><tr id="get-api-network-devices" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/network/devices</code></td><td><code>state</code> (<code>idle</code>/<code>scanning</code>/<code>done</code>), <code>ageMs</code>, <code>devices[]</code>, <code>network</code></td></tr></tbody></table></div>
+<p>Each found device may include <code>ip</code>, <code>mac</code>, <code>name</code>, <code>service</code>, <code>hotspot</code>,
+<code>mdns</code>, <code>web</code> and <code>added</code>.</p>
+<hr>
+<h2 id="11-legacy-passrssi-bridge">11. Legacy pass/RSSI bridge<a class="heading-anchor" href="#11-legacy-passrssi-bridge" aria-label="Link to this section">#</a></h2>
+<p>These routes are a compatibility bridge for clients that expect the older
+pass/RSSI shape. They are independent of the v1 API and remain available in
+v1.9.1.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-api-rh-info" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/rh/info</code></td><td>—</td><td><code>api</code> (<code>2</code>), <code>version</code>, <code>board</code>, <code>radio</code>, <code>rssiMax</code>, <code>rawMax</code>, <code>filter</code>, <code>minMhz</code>, <code>maxMhz</code>, <code>nodes[]</code>, <code>us</code></td></tr><tr id="get-api-rh-clock" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/rh/clock</code></td><td>—</td><td><code>{&quot;us&quot;:N}</code>; also renews the bridge lease</td></tr><tr id="post-api-rh-testpass" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/rh/testPass</code></td><td><code>node</code></td><td><code>{&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> bad node, <code>409</code> bridge not linked, <code>503</code> queue full</td></tr><tr id="post-api-rh-node" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/rh/node</code></td><td>JSON <code>{node,frequency,enter,exit}</code></td><td>Stored slot as <code>{node,frequency,enter,exit}</code>; <code>400</code> bad node</td></tr></tbody></table></div>
+<p><code>/api/rh/events</code> is an SSE stream:</p>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr id="11-legacy-pass-rssi-bridge-rhpass"><td><code>rhPass</code></td><td><code>node</code>, <code>us</code>, <code>peak</code>, optional <code>rawPeak</code>, optional <code>levelUs</code></td></tr><tr id="11-legacy-pass-rssi-bridge-rhrssi"><td><code>rhRssi</code></td><td><code>rssi[]</code>, <code>raw[]</code> (C5), <code>us</code>, <code>peakAge[]</code>, <code>levelPeakAge[]</code> (C5), <code>in</code></td></tr></tbody></table></div>
+<p>The bridge sends passes and RSSI only while a client has renewed the lease via
+<code>/api/rh/clock</code>.</p>
+<hr>
+<h2 id="12-legacy-sse-stream-events">12. Legacy SSE stream <code>/events</code><a class="heading-anchor" href="#12-legacy-sse-stream-events" aria-label="Link to this section">#</a></h2>
+<p><code>GET /events</code> is an EventSource stream used by the built-in UI.</p>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td>default (<code>message</code>)</td><td>Initial <code>start</code> payload with an event ID and a 1 s reconnect hint</td></tr><tr id="12-legacy-sse-stream-events-lap"><td><code>lap</code></td><td>Lap time in milliseconds as a number</td></tr><tr id="12-legacy-sse-stream-events-rssi"><td><code>rssi</code></td><td>Single-pilot RSSI as a number</td></tr><tr id="12-legacy-sse-stream-events-racestate"><td><code>raceState</code></td><td><code>started</code>, <code>stopped</code>, <code>cleared</code></td></tr><tr id="12-legacy-sse-stream-events-slavelap"><td><code>slaveLap</code></td><td><code>lapTimeMs</code>, <code>pilotName</code>, <code>pilotPhonetic</code>, <code>pilotColor</code>, <code>slaveHostname</code></td></tr><tr id="12-legacy-sse-stream-events-c5rssi"><td><code>c5Rssi</code></td><td><code>rssi[]</code>, <code>freq[]</code>, <code>in[]</code>, link counters, <code>on</code>, <code>hears</code>, <code>state</code>, <code>gain</code>, etc.</td></tr><tr id="12-legacy-sse-stream-events-c5timing"><td><code>c5Timing</code></td><td><code>tuneToTuningUs</code>, <code>tuningToReadyUs</code>, <code>readyToFirstSampleUs</code>, <code>tuneToFirstSampleUs</code></td></tr><tr id="12-legacy-sse-stream-events-c5lap"><td><code>c5Lap</code></td><td><code>pilot</code>, <code>lap</code>, <code>lapTimeMs</code>, <code>racer</code>, <code>countedLap</code>, <code>countedMs</code></td></tr><tr id="12-legacy-sse-stream-events-c5rssifast"><td><code>c5RssiFast</code></td><td><code>v[]</code> (0–1023 peaks) and <code>in</code> (bit mask)</td></tr><tr id="12-legacy-sse-stream-events-configupdated"><td><code>configUpdated</code></td><td><code>updated</code></td></tr><tr id="12-legacy-sse-stream-events-c5racesync"><td><code>c5RaceSync</code></td><td><code>sync</code></td></tr><tr id="12-legacy-sse-stream-events-keepalive"><td><code>keepalive</code></td><td>Periodic ping with a timestamp</td></tr></tbody></table></div>
+<hr>
+<h2 id="13-static-files-audio-and-updater">13. Static files, audio and updater<a class="heading-anchor" href="#13-static-files-audio-and-updater" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="get" class="route"><td><span class="method method-get">GET</span></td><td><code>/</code>, <code>/generate_204</code>, <code>/gen_204</code>, <code>/library/test/success.html</code>, <code>/hotspot-detect.html</code>, <code>/connectivity-check.html</code>, <code>/check_network_status.txt</code>, <code>/ncsi.txt</code>, <code>/fwlink</code>, <code>/connecttest.txt</code>, <code>/connecttest.txt.gz</code>, <code>/connecttest.txt/index.htm</code>, <code>/connecttest.txt/index.htm.gz</code></td><td>Captive-portal page</td></tr><tr id="get-vert-osd" class="route"><td><span class="method method-get">GET</span></td><td><code>/vert-OSD</code></td><td><code>vert-osd.html</code></td></tr><tr id="get-handcamoverlay" class="route"><td><span class="method method-get">GET</span></td><td><code>/handcamOverlay</code></td><td><code>handcamOverlay.html</code></td></tr><tr id="get-voice_default_en" class="route"><td><span class="method method-get">GET</span></td><td><code>/voice_default_en/*</code>, <code>/voice_rachel_en/*</code>, <code>/voice_adam_en/*</code>, <code>/voice_antoni_en/*</code>, <code>/voice_matilda_en/*</code>, <code>/voice_german_de/*</code>, <code>/voice_spanish_es/*</code>, <code>/voice_french_fr/*</code>, <code>/voice_en/*</code>, <code>/voice_de/*</code>, <code>/voice_es/*</code>, <code>/voice_fr/*</code>, <code>/sounds_default/*</code>, <code>/sounds_rachel/*</code>, <code>/sounds_adam/*</code>, <code>/sounds_antoni/*</code>, <code>/sounds_matilda/*</code>, <code>/sounds/*</code></td><td><code>audio/mpeg</code> from SD or LittleFS</td></tr><tr class="route"><td><span class="method method-get">GET</span></td><td>everything else</td><td>Static file from LittleFS, or <code>404</code></td></tr><tr id="update" class="route"><td><span class="method method-any">*</span></td><td><code>/update</code></td><td>Built-in web firmware/filesystem updater</td></tr></tbody></table></div>
+<p>The web updater is configured <strong>not</strong> to reboot automatically: a full update
+is a filesystem upload followed by a firmware upload, and the client calls
+<code>/api/system/reboot</code> or <code>/reboot</code> once both have landed. See §14 for the
+programmatic OTA and firmware release endpoints.</p>
+<hr>
+<h2 id="14-firmware-releases-and-ota-updates">14. Firmware releases and OTA updates<a class="heading-anchor" href="#14-firmware-releases-and-ota-updates" aria-label="Link to this section">#</a></h2>
+<p>Third-party flashers, timer plugins and scripts can fetch official firmware
+binaries directly from <code>https://api.fpvgate.xyz</code> (without using the GitHub API)
+and flash them either over USB (<code>esptool</code> / WebSerial) or over the air to a
+running gate.</p>
+<h3 id="141-firmware-releases-api-httpsapifpvgatexyz">14.1 Firmware Releases API (<code>https://api.fpvgate.xyz</code>)<a class="heading-anchor" href="#141-firmware-releases-api-httpsapifpvgatexyz" aria-label="Link to this section">#</a></h3>
+<p>Base URL: <code>https://api.fpvgate.xyz</code>. Both the index and binary downloads send
+<code>Access-Control-Allow-Origin: *</code>, so browser-based web flashers can fetch
+directly cross-origin.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>URL</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-https-api-fpvgate-xyz-firmware" class="route"><td><span class="method method-get">GET</span></td><td><code>https://api.fpvgate.xyz/firmware</code></td><td>—</td><td>FPVGate (ESP32-S3) stable release index (<code>schema: 1</code>); also at <code>/v1/releases</code></td></tr><tr id="get-https-api-fpvgate-xyz-firmware-c5mk" class="route"><td><span class="method method-get">GET</span></td><td><code>https://api.fpvgate.xyz/firmware/c5mk</code></td><td>—</td><td>FPVGate C5MK (ESP32-C5) stable release index (<code>schema: 1</code>); also at <code>/v1/c5mk/releases</code></td></tr><tr id="get-https-api-fpvgate-xyz-dl-version-board-file" class="route"><td><span class="method method-get">GET</span></td><td><code>https://api.fpvgate.xyz/dl/{version}/{board}/{file}</code></td><td><code>src</code>, <code>key</code> (or <code>X-API-Key</code>), optional <code>cv</code></td><td>Raw S3 <code>.bin</code> image with <code>X-Firmware-SHA256</code> header</td></tr><tr id="get-https-api-fpvgate-xyz-dl-c5mk-version-board-file" class="route"><td><span class="method method-get">GET</span></td><td><code>https://api.fpvgate.xyz/dl/c5mk/{version}/{board}/{file}</code></td><td><code>src</code>, <code>key</code> (or <code>X-API-Key</code>), optional <code>cv</code></td><td>Raw C5MK <code>.bin</code> image with <code>X-Firmware-SHA256</code> header</td></tr><tr id="post-https-api-fpvgate-xyz-firmware-keys-request" class="route"><td><span class="method method-post">POST</span></td><td><code>https://api.fpvgate.xyz/firmware/keys/request</code></td><td>JSON <code>{src,project_name,email,project_url,notes}</code></td><td>Requests a free developer API key (pending admin approval)</td></tr><tr id="post-https-api-fpvgate-xyz-track" class="route"><td><span class="method method-post">POST</span></td><td><code>https://api.fpvgate.xyz/track</code></td><td>JSON flash telemetry</td><td>Optional flash-outcome reporting</td></tr></tbody></table></div>
+<h4 id="release-index">Release index<a class="heading-anchor" href="#release-index" aria-label="Link to this section">#</a></h4>
+<p><code>GET https://api.fpvgate.xyz/firmware</code> (or <code>/v1/releases</code>) lists stable
+releases using the same board layouts and verified flash offsets as the
+official web flasher:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schema"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"latest"</span>: <span class="tok-str">"v1.9.0"</span>,
+  <span class="tok-key">"download"</span>: <span class="tok-str">"https://api.fpvgate.xyz/dl/&lt;version&gt;/&lt;board&gt;/&lt;file&gt;?src=&lt;your tool&gt;"</span>,
+  <span class="tok-key">"versions"</span>: {
+    <span class="tok-key">"v1.9.0"</span>: {
+      <span class="tok-key">"release_notes"</span>: <span class="tok-str">"https://fpvgate.xyz/firmware/v1.9.0/Release_Notes.txt"</span>,
+      <span class="tok-key">"boards"</span>: {
+        <span class="tok-key">"fpvgateaio"</span>: {
+          <span class="tok-key">"name"</span>: <span class="tok-str">"FPVGate AIO"</span>,
+          <span class="tok-key">"chip"</span>: <span class="tok-str">"esp32s3"</span>,
+          <span class="tok-key">"parts"</span>: [
+            {
+              <span class="tok-key">"file"</span>: <span class="tok-str">"bootloader.bin"</span>,
+              <span class="tok-key">"offset"</span>: <span class="tok-num">0</span>,
+              <span class="tok-key">"offset_hex"</span>: <span class="tok-str">"0x0"</span>,
+              <span class="tok-key">"size"</span>: <span class="tok-num">15104</span>,
+              <span class="tok-key">"sha256"</span>: <span class="tok-str">"1776e4dd...f343"</span>,
+              <span class="tok-key">"url"</span>: <span class="tok-str">"https://api.fpvgate.xyz/dl/v1.9.0/fpvgateaio/bootloader.bin"</span>
+            }
+          ]
+        }
+      }
+    }
+  }
+}</code></pre></div>
+<ul><li>Board keys match the lowercase IDs used by the web flasher (<code>fpvgateaio</code>,
+<code>esp32s3</code>, <code>seeedxiaos3</code>, <code>fpvgatesolo</code>, <code>xiaos3plus</code>, etc. for S3;
+<code>c5mkaio</code>, <code>c5zero</code>, <code>xiaoc5</code> for C5MK) and match <code>board.toLowerCase()</code> from
+<code>GET /api/v1/info</code> or <code>GET /api/system/info</code>.</li><li>C5MK entries use <code>chip: &quot;esp32c5&quot;</code> with offsets <code>0x2000</code> (<code>bootloader.bin</code>),
+<code>0x8000</code> (<code>partitions.bin</code>), <code>0xf000</code> (<code>ota_data_initial.bin</code>), and <code>0x20000</code>
+(<code>firmware.bin</code>), plus optional <code>app_version</code> and <code>uart</code> metadata.</li><li><code>schema</code> only increments on breaking changes; ignore unrecognised fields.</li><li>Pre-release builds are indexed separately at
+<code>https://fpvgate.xyz/preRelease/index.json</code> with binaries under
+<code>https://fpvgate.xyz/preRelease/{tag}/{board}/</code>.</li></ul>
+<h4 id="downloading-binaries">Downloading binaries<a class="heading-anchor" href="#downloading-binaries" aria-label="Link to this section">#</a></h4>
+<p>Third-party tools need a free developer API key tied to their <code>src</code> ID.
+Request one at <a href="https://fpvgate.xyz/firmware-api-key.html">fpvgate.xyz/firmware-api-key.html</a>
+(or via <code>POST https://api.fpvgate.xyz/firmware/keys/request</code>). Append <code>src</code>
+and <code>key</code> (or send an <code>X-API-Key</code> header) to each part's <code>url</code>:</p>
+<div class="code-block"><div class="code-head"><span>TEXT</span></div><pre><code class="language-text">https://api.fpvgate.xyz/dl/v1.9.0/fpvgateaio/firmware.bin?src=rotorhazard&amp;key=fgk_...&amp;cv=1.2.0</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Required</th><th>Meaning</th></tr></thead><tbody><tr id="14-1-firmware-releases-api-https-api-fpvgate-xyz-src"><td><code>src</code></td><td>Yes</td><td>Registered tool identifier: lowercase letters, digits, <code>-</code> and <code>_</code>, up to 32 characters</td></tr><tr id="14-1-firmware-releases-api-https-api-fpvgate-xyz-key"><td><code>key</code></td><td>Yes*</td><td>Issued developer API key (or <code>X-API-Key</code> header). \*Built-in <code>gate-ota</code> is exempt.</td></tr><tr id="14-1-firmware-releases-api-https-api-fpvgate-xyz-cv"><td><code>cv</code></td><td>No</td><td>Client tool version</td></tr></tbody></table></div>
+<p>Requests without a valid <code>src</code> return <code>400</code>; missing <code>key</code> returns <code>401</code>;
+invalid, revoked or mismatched keys return <code>403</code>. <code>404</code> means the file is not
+in the index; <code>502</code> / <code>503</code> are transient. Responses include an
+<code>X-Firmware-SHA256</code> header — verify each file against its <code>sha256</code> from the
+index before flashing, and cache downloaded binaries for offline race-day use.</p>
+<h4 id="wired-flashing-esptool--webserial">Wired flashing (<code>esptool</code> / WebSerial)<a class="heading-anchor" href="#wired-flashing-esptool--webserial" aria-label="Link to this section">#</a></h4>
+<p>Write <strong>every</strong> part in <code>parts[]</code> at its listed <code>offset</code> in a single flash
+command. FPVGate is not a single merged binary: the <code>littlefs.bin</code> offset
+depends on flash size (<code>0x410000</code> on 8 MB boards, <code>0x610000</code> on 16 MB boards),
+and v1.9.0+ includes <code>boot_app0.bin</code> at <code>0xe000</code>.</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash">esptool <span class="tok-flag">--chip</span> esp32s3 write_flash <span class="tok-flag">-z</span> \
+  0x0 bootloader.bin \
+  0x8000 partitions.bin \
+  0xe000 boot_app0.bin \
+  0x10000 firmware.bin \
+  0x410000 littlefs.bin</code></pre></div>
+<h4 id="optional-flash-reporting">Optional flash reporting<a class="heading-anchor" href="#optional-flash-reporting" aria-label="Link to this section">#</a></h4>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">POST https://api.fpvgate.xyz/track
+Content-Type: application/json
+
+{
+  <span class="tok-key">"event"</span>: <span class="tok-str">"api_flash_complete"</span>,
+  <span class="tok-key">"board"</span>: <span class="tok-str">"fpvgateaio"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"v1.9.0"</span>,
+  <span class="tok-key">"event_data"</span>: { <span class="tok-key">"source"</span>: <span class="tok-str">"rotorhazard"</span> }
+}</code></pre></div>
+<p><code>event</code> is <code>api_flash_started</code>, <code>api_flash_complete</code> or <code>api_flash_failed</code>
+(with a short <code>error_message</code> excluding local paths/ports). Treat reporting as
+best-effort: never block or retry a flash if it fails.</p>
+<h3 id="142-on-device-ota-updates-esp32-s3">14.2 On-device OTA updates (ESP32-S3)<a class="heading-anchor" href="#142-on-device-ota-updates-esp32-s3" aria-label="Link to this section">#</a></h3>
+<p>To update a running gate over HTTP without USB, read its <code>board</code> from
+<code>GET /api/v1/info</code> (or <code>GET /api/system/info</code>), download <code>littlefs.bin</code> and
+<code>firmware.bin</code> for that board, and upload them via the built-in ElegantOTA
+routes:</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters / Body</th><th>Meaning</th></tr></thead><tbody><tr id="get-ota-start" class="route"><td><span class="method method-get">GET</span></td><td><code>/ota/start</code></td><td><code>mode=fs</code> or <code>mode=firmware</code>, optional <code>hash</code> (MD5)</td><td>Prepares the target OTA partition</td></tr><tr id="post-ota-upload" class="route"><td><span class="method method-post">POST</span></td><td><code>/ota/upload</code></td><td><code>multipart/form-data</code> binary file</td><td>Streams the image to flash</td></tr><tr id="post-api-system-reboot-1" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/system/reboot</code></td><td>—</td><td>Reboots into the updated firmware</td></tr></tbody></table></div>
+<p>Upload order matters because auto-reboot is disabled:</p>
+<ol><li><code>GET /ota/start?mode=fs</code> → <code>POST /ota/upload</code> with <code>littlefs.bin</code></li><li><code>GET /ota/start?mode=firmware</code> → <code>POST /ota/upload</code> with <code>firmware.bin</code></li><li><code>POST /api/system/reboot</code></li></ol>
+<p>OTA cannot change the partition table (upgrades across partition-layout changes
+require a wired flash). For ESP32-C5 receiver firmware updates, use
+<code>POST /api/c5/firmware</code> and <code>POST /api/c5/update</code> (see §3.5).</p>
+<hr>
+<h2 id="appendix-a-error-responses">Appendix A. Error responses<a class="heading-anchor" href="#appendix-a-error-responses" aria-label="Link to this section">#</a></h2>
+<p>Most legacy routes use one of:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"status"</span>:<span class="tok-str">"ERROR"</span>,<span class="tok-key">"message"</span>:<span class="tok-str">"..."</span>}</code></pre></div>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"error"</span>:<span class="tok-str">"..."</span>}</code></pre></div>
+<p>v1 routes use HTTP status codes and either <code>{&quot;ok&quot;:true}</code> or
+<code>{&quot;error&quot;:&quot;...&quot;}</code>. Common codes:</p>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr id="appendix-a-error-responses-400"><td><code>400</code></td><td>Missing or invalid parameter/body</td></tr><tr id="appendix-a-error-responses-404"><td><code>404</code></td><td>No such race, trace, event, track or endpoint</td></tr><tr id="appendix-a-error-responses-409"><td><code>409</code></td><td>Busy, race running, unsaved race, wrong receiver mode, or update in progress</td></tr><tr id="appendix-a-error-responses-413"><td><code>413</code></td><td>Event document too large</td></tr><tr id="appendix-a-error-responses-500"><td><code>500</code></td><td>Internal write or read failure</td></tr><tr id="appendix-a-error-responses-501"><td><code>501</code></td><td>Feature not built on this board</td></tr><tr id="appendix-a-error-responses-503"><td><code>503</code></td><td>Temporary unavailability (history busy, snapshot unavailable, C5 offline)</td></tr></tbody></table></div>
+<h2 id="appendix-b-build-flag-routes">Appendix B. Build-flag routes<a class="heading-anchor" href="#appendix-b-build-flag-routes" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Flag</th><th>Routes</th></tr></thead><tbody><tr id="appendix-b-build-flag-routes-c5_timing_trace"><td><code>C5_TIMING_TRACE</code></td><td><code>/api/c5/trace</code>, <code>/api/c5/trace.bin</code></td></tr><tr id="appendix-b-build-flag-routes-c5_uart_trace"><td><code>C5_UART_TRACE</code></td><td><code>/api/c5/diagState</code>, <code>/api/c5/diagPriority</code></td></tr><tr id="appendix-b-build-flag-routes-fpvgate_usb_net"><td><code>FPVGATE_USB_NET</code></td><td><code>/api/usbnet/status</code>, <code>/api/usbnet/regs</code></td></tr><tr id="appendix-b-build-flag-routes-has_sd_card_support"><td><code>HAS_SD_CARD_SUPPORT</code></td><td><code>/storage/initsd</code>, <code>/storage/sdtest</code>, <code>/api/storage/sd-retry</code></td></tr><tr id="appendix-b-build-flag-routes-fpvgate_eth_w5500"><td><code>FPVGATE_ETH_W5500</code></td><td><code>ethernet</code> object in <code>/api/system/info</code>, <code>/api/wifi</code> and <code>/status</code></td></tr></tbody></table></div>
+</article>
+<nav class="dev-pager" aria-label="Pages"><a class="prev" href="developers.html"><span>Previous</span>Quickstart</a><a class="next" href="development-guide.html"><span>Next</span>Development Guide</a></nav>
+</main>
+</div>
+<div class="dev-search" id="dev-search" hidden>
+<div class="dev-search-panel" role="dialog" aria-modal="true" aria-label="Search developer docs">
+<input type="search" id="dev-search-input" placeholder="Search routes, events, fields and sections" autocomplete="off" spellcheck="false" aria-controls="dev-search-results">
+<ul id="dev-search-results" role="listbox"></ul>
+<p class="dev-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open &middot; <kbd>Esc</kbd> to close</p>
+</div>
+</div>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="shop.html">All products</a></li><li><a href="shop-fpvgate.html">FPVGate hardware</a></li><li><a href="shop-components.html">Components</a></li><li><a href="shop-misc.html">Tools &amp; accessories</a></li><li><a href="distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="quickstart.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="flasher.html">Flash firmware</a></li><li><a href="c5.html">C5 Radio</a></li><li><a href="print-files.html">3D print files</a></li><li><a href="developers.html">Developer API</a></li><li><a href="firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="help.html">Help centre</a></li><li><a href="support.html">Order support</a></li><li><a href="shipping.html">Shipping</a></li><li><a href="returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="privacy.html">Privacy policy</a><a href="data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<script src="developers.js?v=20261211b"></script>
+<script src="theme.js"></script>
+</body>
+</html>
