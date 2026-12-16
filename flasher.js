@@ -198,6 +198,13 @@ const RELEASE_BOARDS = {
 
 // Releases that ship boot_app0.bin (the OTA selector) next to app0.
 const BOOT_APP0_RELEASES = ['v1.9.0-alpha-6', 'v1.9.0'];
+const SHIPPING_BOARDS_V191_PLUS = ['seeedxiaos3', 'waveshares3eth', 'esp32s3', 'fpvgateaio', 'fpvgatesolo', 'fpvgatec5mkaio'];
+
+function supportedBoardsForRelease(tag) {
+    if (RELEASE_BOARDS[tag]) return RELEASE_BOARDS[tag];
+    if (isVersionAtLeast(tag, 'v1.9.1')) return SHIPPING_BOARDS_V191_PLUS;
+    return null;
+}
 
 // Fetch something that changes when a release is published, bypassing the
 // browser's HTTP cache.
@@ -442,12 +449,12 @@ function updateFlashInfo() {
 
     // This dedicated C5-only target first ships in Alpha 5. Unknown/older
     // releases must not fall back to another AIO's images.
-    if (selectedBoard === 'fpvgatec5mkaio' && !RELEASE_BOARDS[selectedVersion.tag_name]?.includes(selectedBoard)) {
+    const supportedBoards = supportedBoardsForRelease(selectedVersion.tag_name);
+    if (selectedBoard === 'fpvgatec5mkaio' && !supportedBoards?.includes(selectedBoard)) {
         showError(`${selectedVersion.tag_name} has no build for ${boardConfig.name}. Choose v1.9.0 or later.`);
         document.getElementById('flash-section').style.display = 'none';
         return false;
     }
-    const supportedBoards = RELEASE_BOARDS[selectedVersion.tag_name];
     if (supportedBoards && !supportedBoards.includes(selectedBoard)) {
         showError(`${selectedVersion.tag_name} has no build for ${boardConfig.name}. Choose an earlier release or a supported board.`);
         document.getElementById('flash-section').style.display = 'none';
@@ -544,9 +551,12 @@ function generateManifest() {
     
     // Alpha-6 and later ship an OTA selector as well as app0. Without it, keeping
     // NVS on a board previously updated over the air can leave app1 selected.
-    if (BOOT_APP0_RELEASES.includes(version)) {
+    if (BOOT_APP0_RELEASES.includes(version) || isVersionAtLeast(version, 'v1.9.1')) {
+        const bootApp0Path = isVersionAtLeast(version, 'v1.9.1')
+            ? `${firmwareBaseUrl}boot_app0.bin`
+            : new URL(`${firmwareFolder}/${version}/boot_app0.bin`, baseUrl).href;
         parts.splice(2, 0, {
-            path: new URL(`${firmwareFolder}/${version}/boot_app0.bin`, baseUrl).href,
+            path: bootApp0Path,
             offset: 0xe000
         });
     }
