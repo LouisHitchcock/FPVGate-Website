@@ -81,7 +81,7 @@
 </section>
 <div class="dev-shell">
 <aside class="dev-side" id="dev-side" aria-label="Developer docs">
-<div class="dev-side-inner"><div class="dev-side-group"><p class="dev-side-title">Docs</p><ul><li><a class="dev-side-doc" href="developers.html">Quickstart</a></li><li><a class="dev-side-doc" href="api-reference.html">API Reference</a></li><li><a class="dev-side-doc" href="development-guide.html" aria-current="page">Development Guide</a><ul class="dev-side-sections"><li><a href="#table-of-contents">Table of Contents</a></li><li><a href="#development-setup">Development Setup</a></li><li><a href="#building-from-source">Building from Source</a></li><li><a href="#project-structure">Project Structure</a></li><li><a href="#firmware-development">Firmware Development</a></li><li><a href="#web-interface-development">Web Interface Development</a></li><li><a href="#testing">Testing</a></li><li><a href="#contributing">Contributing</a></li><li><a href="#release-process">Release Process</a></li><li><a href="#troubleshooting-build-issues">Troubleshooting Build Issues</a></li><li><a href="#next-steps">Next Steps</a></li></ul></li></ul></div><div class="dev-side-group"><p class="dev-side-title">For AI agents</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="developers/quickstart.md">quickstart.md</a></li><li><a href="developers/api-reference.md">api-reference.md</a></li><li><a href="developers/development-guide.md">development-guide.md</a></li></ul></div><div class="dev-side-group"><p class="dev-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="firmware-api-key.html">Request API key</a></li><li><a href="docs.html">User documentation</a></li></ul></div></div>
+<div class="dev-side-inner"><div class="dev-side-group"><p class="dev-side-title">Docs</p><ul><li><a class="dev-side-doc" href="developers.html">Quickstart</a></li><li><a class="dev-side-doc" href="api-reference.html">API Reference</a></li><li><a class="dev-side-doc" href="development-guide.html" aria-current="page">Development Guide</a><ul class="dev-side-sections"><li><a href="#development-setup">Development Setup</a></li><li><a href="#building-from-source">Building from Source</a></li><li><a href="#project-structure">Project Structure</a></li><li><a href="#firmware-development">Firmware Development</a></li><li><a href="#web-interface-development">Web Interface Development</a></li><li><a href="#testing">Testing</a></li><li><a href="#contributing">Contributing</a></li><li><a href="#release-process">Release Process</a></li><li><a href="#troubleshooting-build-issues">Troubleshooting Build Issues</a></li></ul></li></ul></div><div class="dev-side-group"><p class="dev-side-title">For AI agents</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="developers/quickstart.md">quickstart.md</a></li><li><a href="developers/api-reference.md">api-reference.md</a></li><li><a href="developers/development-guide.md">development-guide.md</a></li></ul></div><div class="dev-side-group"><p class="dev-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="firmware-api-key.html">Request API key</a></li><li><a href="docs.html">User documentation</a></li></ul></div></div>
 </aside>
 <main class="dev-main" id="main">
 <div class="dev-toolbar">
@@ -96,549 +96,488 @@
 </div>
 </div>
 <article class="dev-content">
-<p>Guide for building, modifying, and contributing to FPVGate.</p>
-<p><strong>Navigation:</strong> <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/README.md" target="_blank" rel="noopener">Home</a> | <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/GETTING_STARTED.md" target="_blank" rel="noopener">Getting Started</a> | <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a> | <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/HARDWARE_GUIDE.md" target="_blank" rel="noopener">Hardware Guide</a> | <a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/FEATURES.md" target="_blank" rel="noopener">Features</a></p>
-<hr>
-<h2 id="table-of-contents">Table of Contents<a class="heading-anchor" href="#table-of-contents" aria-label="Link to this section">#</a></h2>
-<ol><li><a href="#development-setup">Development Setup</a></li><li><a href="#building-from-source">Building from Source</a></li><li><a href="#project-structure">Project Structure</a></li><li><a href="#firmware-development">Firmware Development</a></li><li><a href="#web-interface-development">Web Interface Development</a></li><li><a href="#testing">Testing</a></li><li><a href="#contributing">Contributing</a></li><li><a href="#release-process">Release Process</a></li><li><a href="#troubleshooting-build-issues">Troubleshooting Build Issues</a></li></ol>
+<p>Build, test and contribute to FPVGate firmware (<code>v1.9.1</code>) and its embedded web
+interface. Every command, target name and file path on this page is verified
+against the <code>v1.9.1-rc.1</code> source tree (<code>b69631b6</code>).</p>
 <hr>
 <h2 id="development-setup">Development Setup<a class="heading-anchor" href="#development-setup" aria-label="Link to this section">#</a></h2>
 <h3 id="prerequisites">Prerequisites<a class="heading-anchor" href="#prerequisites" aria-label="Link to this section">#</a></h3>
-<p><strong>Required Tools:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Version</th><th>Purpose</th></tr></thead><tbody><tr><td><strong>PlatformIO</strong></td><td>Latest</td><td>ESP32 firmware compilation</td></tr><tr><td><strong>Python</strong></td><td>3.7+</td><td>Build scripts, TTS generation</td></tr><tr><td><strong>Git</strong></td><td>2.0+</td><td>Version control</td></tr><tr><td><strong>VS Code</strong></td><td>Latest</td><td>Recommended IDE</td></tr></tbody></table></div>
-<h3 id="installing-platformio">Installing PlatformIO<a class="heading-anchor" href="#installing-platformio" aria-label="Link to this section">#</a></h3>
-<p><strong>Option 1: VS Code Extension (Recommended)</strong></p>
-<ol><li>Install VS Code</li><li>Open Extensions (Ctrl+Shift+X)</li><li>Search "PlatformIO IDE"</li><li>Click Install</li><li>Restart VS Code</li></ol>
-<p><strong>Option 2: CLI Only</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pip</span> install platformio</code></pre></div>
-<h3 id="installing-python-dependencies">Installing Python Dependencies<a class="heading-anchor" href="#installing-python-dependencies" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">cd</span> FPVGate
-<span class="tok-kw">pip</span> install <span class="tok-flag">-r</span> requirements.txt</code></pre></div>
-<p><strong>Included Packages:</strong></p>
-<ul><li><code>elevenlabs</code> - TTS generation</li><li><code>esptool</code> - ESP32 flashing</li><li><code>pyserial</code> - Serial communication</li></ul>
-<h3 id="cloning-the-repository">Cloning the Repository<a class="heading-anchor" href="#cloning-the-repository" aria-label="Link to this section">#</a></h3>
+<p>Install the tools required for the part of the codebase you are changing:</p>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Verified version</th><th>Used for</th></tr></thead><tbody><tr><td><strong>PlatformIO Core</strong></td><td><code>6.1.18</code> (CLI or VS Code extension)</td><td>Building S3 firmware and LittleFS images</td></tr><tr><td><strong>Git</strong></td><td><code>2.30+</code></td><td>Cloning and branching the repository</td></tr><tr><td><strong>Python</strong></td><td><code>3.11+</code></td><td>Packaging scripts, Python unit tests and optional audio tools</td></tr><tr><td><strong>Node.js</strong></td><td><code>24+</code> (includes <code>npm</code>)</td><td>Jest frontend tests, native <code>node --test</code> checks and live API smoke tests</td></tr><tr><td><strong>C++17 compiler (<code>g++</code>)</strong></td><td>GCC <code>11+</code> (MinGW-w64 / MSYS2 on Windows, <code>g++</code> on Linux/macOS)</td><td>Host-side C++ timing, Event Director and config tests</td></tr></tbody></table></div>
+<h3 id="clone-the-repository-first">Clone the repository first<a class="heading-anchor" href="#clone-the-repository-first" aria-label="Link to this section">#</a></h3>
+<p>Clone the repository and move into the working directory before installing any
+dependencies or running build commands:</p>
 <div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> clone https://github.com/LouisHitchcock/FPVGate.git
 <span class="tok-kw">cd</span> FPVGate</code></pre></div>
+<h3 id="install-platformio-core">Install PlatformIO Core<a class="heading-anchor" href="#install-platformio-core" aria-label="Link to this section">#</a></h3>
+<p>Use either the VS Code extension or the standalone CLI:</p>
+<ul><li><strong>VS Code:</strong> install the <strong>PlatformIO IDE</strong> extension, open the <code>FPVGate</code>
+folder, and wait for PlatformIO to finish initialising.</li><li><strong>CLI (matches CI):</strong></li></ul>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">python</span> <span class="tok-flag">-m</span> pip install platformio==6.1.18</code></pre></div>
+<p>On Windows, run PlatformIO commands from <strong>PowerShell</strong> (or Command Prompt),
+not Git Bash. PlatformIO's <code>esptool</code> package installation and <code>buildfs</code> steps
+fail under MSYS/Git Bash.</p>
+<h3 id="install-test-and-optional-tool-dependencies">Install test and optional tool dependencies<a class="heading-anchor" href="#install-test-and-optional-tool-dependencies" aria-label="Link to this section">#</a></h3>
+<p>Firmware compilation needs only PlatformIO. Install additional dependencies
+only for the workflows you run:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Frontend and config test suite (Jest + jsdom)</span>
+<span class="tok-kw">npm</span> install <span class="tok-flag">--prefix</span> tests
+
+<span class="tok-com"># Optional: voice-pack generation and serial flashing scripts</span>
+<span class="tok-kw">python</span> <span class="tok-flag">-m</span> pip install esptool pyserial elevenlabs</code></pre></div>
 <hr>
 <h2 id="building-from-source">Building from Source<a class="heading-anchor" href="#building-from-source" aria-label="Link to this section">#</a></h2>
-<h3 id="quick-build">Quick Build<a class="heading-anchor" href="#quick-build" aria-label="Link to this section">#</a></h3>
-<p><strong>Using PlatformIO IDE (VS Code):</strong></p>
-<ol><li>Open FPVGate folder in VS Code</li><li>PlatformIO sidebar → PROJECT TASKS</li><li><code>esp32-s3-devkitc-1</code> → General → Build</li><li>Wait for compilation (~2-3 minutes first time)</li></ol>
-<p><strong>Using CLI:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1</code></pre></div>
-<h3 id="uploading-firmware">Uploading Firmware<a class="heading-anchor" href="#uploading-firmware" aria-label="Link to this section">#</a></h3>
-<p><strong>With USB Connected:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Auto-detect port and upload</span>
-<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1 <span class="tok-flag">-t</span> upload
+<h3 id="choose-the-right-platformio-environment">Choose the right PlatformIO environment<a class="heading-anchor" href="#choose-the-right-platformio-environment" aria-label="Link to this section">#</a></h3>
+<p>PlatformIO environments live in <code>targets/*.ini</code> and are included automatically
+by <code>platformio.ini</code>. Do not replace the checked-in target definitions with a
+generic <code>[env:...]</code> block: each target pins tested framework, library and USB
+driver settings (<code>espressif32@6.9.0</code>, <code>AsyncTCP@3.5.0</code>,
+<code>ESPAsyncWebServer@3.12.1</code>, <code>ArduinoJson@7.2.0</code>, <code>ElegantOTA@3.1.7</code>,
+<code>FastLED@3.10.3</code>).</p>
+<p>Note that an environment name (such as <code>ESP32S3</code>) is distinct from the
+PlatformIO board identifier inside it (<code>esp32-s3-devkitc-1</code>).</p>
+<div class="table-wrap"><table><thead><tr><th>PlatformIO environment (<code>-e</code>)</th><th>Board identifier</th><th>Flash</th><th>Scope</th></tr></thead><tbody><tr><td><code>FPVGateC5MKAIO</code></td><td><code>seeed_xiao_esp32s3</code></td><td>8 MB</td><td>Shipping prebuilt (C5MK multi-pilot AIO)</td></tr><tr><td><code>FPVGateAIO</code></td><td><code>seeed_xiao_esp32s3</code></td><td>8 MB</td><td>Shipping prebuilt (Novacore AIO)</td></tr><tr><td><code>SeeedXIAOESP32S3</code></td><td><code>seeed_xiao_esp32s3</code></td><td>8 MB</td><td>Shipping DIY target</td></tr><tr><td><code>ESP32S3</code></td><td><code>esp32-s3-devkitc-1</code></td><td>8 MB (N8, no PSRAM)</td><td>Shipping DIY target (DevKitC-1 N8)</td></tr><tr><td><code>WaveshareS3ETH</code></td><td><code>esp32-s3-devkitc-1</code></td><td>16 MB (8 MB OPI PSRAM)</td><td>Shipping DIY target (W5500 Ethernet)</td></tr><tr><td><code>XIAOS3Plus</code></td><td><code>seeed_xiao_esp32s3</code></td><td>16 MB</td><td>Community target (build from source, no USB net)</td></tr><tr><td><code>LilyGOTEnergyS3</code></td><td><code>esp32-s3-devkitc-1</code></td><td>8 MB</td><td>Community target (build from source, no USB net)</td></tr></tbody></table></div>
+<p>If you already have a working gate connected, query <code>GET /api/system/info</code> and
+read the <code>board</code> field to confirm which environment to build:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">curl</span> http://192.168.7.1/api/system/info</code></pre></div>
+<h3 id="build-application-and-filesystem-images">Build application and filesystem images<a class="heading-anchor" href="#build-application-and-filesystem-images" aria-label="Link to this section">#</a></h3>
+<p>Compiling locally does not touch any connected hardware. From the repository
+root, build both the application binary and the matching compressed LittleFS
+filesystem image:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Example: 8 MB ESP32-S3 DevKitC-1 N8</span>
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> ESP32S3
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> ESP32S3 <span class="tok-flag">-t</span> buildfs
 
-<span class="tok-com"># Or specify port</span>
-<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1 <span class="tok-flag">-t</span> upload <span class="tok-flag">--upload-port</span> COM12</code></pre></div>
-<p><strong>Manual Upload (esptool):</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Erase flash first (clean install)</span>
-<span class="tok-kw">python</span> <span class="tok-flag">-m</span> esptool <span class="tok-flag">--port</span> COM12 erase_flash
+<span class="tok-com"># Example: FPVGate C5MK AIO</span>
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> buildfs</code></pre></div>
+<p>A successful build writes both artefacts under <code>.pio/build/&lt;ENV&gt;/</code>:</p>
+<ul><li><code>.pio/build/&lt;ENV&gt;/firmware.bin</code> (application image)</li><li><code>.pio/build/&lt;ENV&gt;/littlefs.bin</code> (pre-gzipped web interface from <code>data/</code>)</li><li><code>.pio/build/&lt;ENV&gt;/bootloader.bin</code> and <code>.pio/build/&lt;ENV&gt;/partitions.bin</code></li></ul>
+<h3 id="upload-to-a-connected-board">Upload to a connected board<a class="heading-anchor" href="#upload-to-a-connected-board" aria-label="Link to this section">#</a></h3>
+<blockquote><p><strong>Back up before running <code>uploadfs</code>:</strong> uploading a LittleFS image replaces
+the internal flash filesystem (which holds LittleFS-stored web assets and
+any fallback config or history stored in internal flash when no microSD card
+is fitted). Download a configuration backup from **Configuration -&gt; Firmware
+&amp; backup** and export any saved races or events before flashing.</p></blockquote>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Upload application firmware only (keeps existing LittleFS image)</span>
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> upload
 
-<span class="tok-com"># Upload firmware</span>
-<span class="tok-kw">python</span> <span class="tok-flag">-m</span> esptool <span class="tok-flag">--port</span> COM12 <span class="tok-flag">--baud</span> 460800 write_flash 0x0 .pio/build/esp32-s3-devkitc-1/firmware.bin</code></pre></div>
-<h3 id="build-targets">Build Targets<a class="heading-anchor" href="#build-targets" aria-label="Link to this section">#</a></h3>
-<p><strong>platformio.ini Environments:</strong></p>
-<div class="code-block"><div class="code-head"><span>INI</span></div><pre><code class="language-ini">[env:esp32-s3-devkitc-1]
-platform = espressif32
-board = esp32-s3-devkitc-1
-framework = arduino</code></pre></div>
-<p><strong>Available Targets:</strong></p>
-<div class="table-wrap"><table><thead><tr><th>Target</th><th>Description</th></tr></thead><tbody><tr><td><code>build</code></td><td>Compile firmware only</td></tr><tr><td><code>upload</code></td><td>Compile and upload</td></tr><tr><td><code>uploadfs</code></td><td>Upload filesystem (LittleFS)</td></tr><tr><td><code>monitor</code></td><td>Open serial monitor</td></tr><tr><td><code>clean</code></td><td>Clean build cache</td></tr><tr><td><code>erase</code></td><td>Erase entire flash</td></tr></tbody></table></div>
-<h3 id="building-filesystem">Building Filesystem<a class="heading-anchor" href="#building-filesystem" aria-label="Link to this section">#</a></h3>
-<p><strong>LittleFS contains:</strong></p>
-<ul><li>Web interface files (data/)</li><li>Configuration defaults</li><li>PiperTTS model</li></ul>
-<p><strong>Build and Upload:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Build filesystem image</span>
-<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1 <span class="tok-flag">-t</span> buildfs
+<span class="tok-com"># Upload matching LittleFS web interface</span>
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> uploadfs
 
-<span class="tok-com"># Upload to ESP32</span>
-<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1 <span class="tok-flag">-t</span> uploadfs</code></pre></div>
-<p><strong>Note:</strong> Uploadfs erases <code>/config.json</code> and <code>/races.json</code> - backup first!</p>
+<span class="tok-com"># Specify a serial port explicitly when more than one board is attached</span>
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> upload <span class="tok-flag">--upload-port</span> COM18
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> uploadfs <span class="tok-flag">--upload-port</span> COM18</code></pre></div>
+<p>When you change files in <code>data/</code>, run <code>-t uploadfs</code> for the same <code>-e &lt;ENV&gt;</code> so
+the web UI stays matched to the application binary.</p>
+<h3 id="full-wired-recovery-with-esptool">Full wired recovery with <code>esptool</code><a class="heading-anchor" href="#full-wired-recovery-with-esptool" aria-label="Link to this section">#</a></h3>
+<p>Do <strong>not</strong> run <code>erase_flash</code> followed by writing <code>firmware.bin</code> to <code>0x0</code>. On
+ESP32-S3, <code>0x0</code> holds the second-stage bootloader (<code>bootloader.bin</code>), while the
+application starts at <code>0x10000</code>. Writing <code>firmware.bin</code> to <code>0x0</code> leaves the
+board unable to boot.</p>
+<p>If you need a clean recovery flash (or an upgrade from <code>v1.7.x</code>), back up your
+config first, keep a known-good official release bundle on hand, and flash all
+five matching images (<code>bootloader</code>, <code>partitions</code>, <code>boot_app0.bin</code>, <code>firmware</code>,
+and <code>littlefs</code>) at the exact board offsets listed in
+<a href="api-reference.html#14-firmware-releases-and-ota-updates">Firmware releases and OTA updates</a>.</p>
 <hr>
 <h2 id="project-structure">Project Structure<a class="heading-anchor" href="#project-structure" aria-label="Link to this section">#</a></h2>
-<h3 id="firmware-architecture">Firmware Architecture<a class="heading-anchor" href="#firmware-architecture" aria-label="Link to this section">#</a></h3>
-<div class="code-block"><div class="code-head"><span>Text</span></div><pre><code class="language-text">FPVGate/
+<h3 id="repository-entry-points">Repository entry points<a class="heading-anchor" href="#repository-entry-points" aria-label="Link to this section">#</a></h3>
+<p>The active <code>v1.9.1</code> codebase splits firmware into focused PlatformIO libraries
+under <code>lib/</code>, uncompressed web sources under <code>data/</code>, board definitions under
+<code>targets/</code> and automated host tests under <code>tests/</code>:</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">FPVGate/
 ├── src/
-│   └── main.cpp                  # Entry point
-├── lib/                          # Custom libraries
-│   ├── CALIBRATION/
-│   │   ├── calibration.h
-│   │   └── calibration.cpp       # RSSI calibration logic
-│   ├── CONFIG/
-│   │   ├── config.h
-│   │   └── config.cpp            # Configuration management
-│   ├── FASTLED/
-│   │   ├── fastled_control.h
-│   │   └── fastled_control.cpp   # LED animations
-│   ├── FREQUENCY/
-│   │   ├── frequency.h
-│   │   └── frequency.cpp         # Band/channel/MHz conversion
-│   ├── RACEHISTORY/
-│   │   ├── racehistory.h
-│   │   └── racehistory.cpp       # Race storage, export/import
-│   ├── RACELOGIC/
-│   │   ├── racelogic.h
-│   │   └── racelogic.cpp         # Timing state machine
-│   ├── RX5808/
-│   │   ├── rx5808.h
-│   │   └── rx5808.cpp            # RX5808 SPI driver
-│   ├── SELFTEST/
-│   │   ├── selftest.h
-│   │   └── selftest.cpp          # Hardware diagnostics
-│   ├── TRANSPORT/
-│   │   ├── transport.h           # Transport abstraction
-│   │   └── transport.cpp
-│   ├── TTS/
-│   │   ├── tts.h
-│   │   └── tts.cpp               # Text-to-speech management
-│   ├── USB/
-│   │   ├── usb.h
-│   │   └── usb.cpp               # USB Serial CDC transport
-│   ├── LCD_UI/                    # Optional touchscreen UI (Waveshare LCD board only)
-│   │   ├── fpv_lcd_ui.h
-│   │   ├── fpv_lcd_ui.cpp         # LVGL touchscreen UI (ported from StarForgeOS)
-│   │   ├── lv_conf.h              # LVGL configuration
-│   │   ├── CST820.h/.cpp          # Capacitive touch driver
-│   │   └── spi_mutex.h            # SPI bus sharing (LCD + SD card)
-│   ├── WEBSERVER/
-│   │   ├── webserver.h
-│   │   └── webserver.cpp         # HTTP + WebSocket server
-│   └── WIFIMAN/
-│       ├── wifiman.h
-│       └── wifiman.cpp           # WiFi AP management
-├── data/                         # Web interface (uploaded to LittleFS)
-│   ├── index.html
-│   ├── style.css
-│   ├── script.js
-│   ├── usb-transport.js
-│   └── themes.css
-├── tools/                        # Python utilities
-│   ├── tts_generator.py
-│   ├── upload_to_sd.py
-│   └── ...
-├── platformio.ini                # PlatformIO config
-└── README.md</code></pre></div>
-<h3 id="key-files">Key Files<a class="heading-anchor" href="#key-files" aria-label="Link to this section">#</a></h3>
-<h4 id="maincpp">main.cpp<a class="heading-anchor" href="#maincpp" aria-label="Link to this section">#</a></h4>
-<p><strong>Entry point</strong> - Setup and main loop.</p>
-<p><strong>Key Functions:</strong></p>
-<ul><li><code>setup()</code> - Initialize all subsystems</li><li><code>loop()</code> - Main event loop</li></ul>
-<p><strong>Subsystem Init Order:</strong></p>
-<ol><li>Serial (debug output)</li><li>LittleFS (filesystem)</li><li>Config (load settings)</li><li>RX5808 (SPI + frequency)</li><li>FastLED (RGB LEDs)</li><li>WiFi (Access Point)</li><li>WebServer (HTTP + WebSocket)</li><li>USB (Serial CDC)</li><li>TTS (voice system)</li></ol>
-<h4 id="libracelogicracelogiccpp">lib/RACELOGIC/racelogic.cpp<a class="heading-anchor" href="#libracelogicracelogiccpp" aria-label="Link to this section">#</a></h4>
-<p><strong>Core timing logic</strong> - State machine for lap detection.</p>
-<p><strong>States:</strong></p>
-<ul><li><code>IDLE</code> - Waiting for RSSI rise</li><li><code>CROSSING</code> - In gate, watching for peak</li><li><code>COOLDOWN</code> - Minimum lap time delay</li></ul>
-<p><strong>Key Methods:</strong></p>
-<ul><li><code>update()</code> - Called every loop (~100Hz)</li><li><code>startRace()</code> - Begin countdown</li><li><code>stopRace()</code> - End race, save</li><li><code>addManualLap()</code> - Force lap at current time</li></ul>
-<h4 id="libwebserverwebservercpp">lib/WEBSERVER/webserver.cpp<a class="heading-anchor" href="#libwebserverwebservercpp" aria-label="Link to this section">#</a></h4>
-<p><strong>HTTP + WebSocket server</strong> - API endpoints and real-time events.</p>
-<p><strong>API Endpoints:</strong> see <a href="api-reference.html">API_REFERENCE.md</a> for the full,
-current route list, parameters and response shapes. The HTTP/SSE routes are
-registered in <code>lib/WEBSERVER/webserver.cpp</code>; the v1 timing API is in
-<code>lib/WEBSERVER/api_v1.cpp</code>.</p>
-<p><strong>WebSocket Events:</strong></p>
-<ul><li><code>lap</code> - Lap detected</li><li><code>raceStart</code> - Race starting</li><li><code>raceStop</code> - Race stopped</li><li><code>rssiUpdate</code> - RSSI value (calibration)</li></ul>
-<h4 id="libusbusbcpp">lib/USB/usb.cpp<a class="heading-anchor" href="#libusbusbcpp" aria-label="Link to this section">#</a></h4>
-<p><strong>USB Serial CDC transport</strong> - JSON command/event protocol.</p>
-<p><strong>Command Format:</strong></p>
-<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"method"</span>:<span class="tok-str">"POST"</span>,<span class="tok-key">"path"</span>:<span class="tok-str">"timer/start"</span>,<span class="tok-key">"data"</span>:{}}</code></pre></div>
-<p><strong>Event Format:</strong></p>
-<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">EVENT:{<span class="tok-key">"type"</span>:<span class="tok-str">"lap"</span>,<span class="tok-key">"data"</span>:{...}}</code></pre></div>
+│   └── main.cpp                  # FreeRTOS setup, main loop and subsystem wiring
+├── lib/
+│   ├── VERSION/version.h         # Authoritative FPVGATE_VERSION and stage macros
+│   ├── CONFIG/                   # Pin maps per board, EEPROM config (v26) and JSON I/O
+│   ├── C5LINK/                   # ESP32-C5 UART protocol (921600 8N1) &amp; multi-pilot detector
+│   ├── RX5808/                   # RX5808 SPI tuner and Novacore receiver filtering
+│   ├── LAPTIMER/                 # Single-pilot RSSI crossing detector and calibration
+│   ├── RACECONTROL/              # C5 gate-managed race lifecycle, Practice Mode &amp; lap edits
+│   ├── EVENTDIRECTOR/            # /event.json (schema v3), schedule progression &amp; review
+│   ├── RACEHISTORY/              # Saved race store, pagination and binary RSSI traces
+│   ├── WEBSERVER/                # webserver.cpp (UI/legacy routes) &amp; api_v1.cpp (Timing API v1)
+│   ├── USBNET/                   # TinyUSB RNDIS + CDC composite networking (192.168.7.1)
+│   ├── ETHNET/                   # W5500 wired Ethernet stack (WaveshareS3ETH only)
+│   ├── STORAGE/                  # microSD + LittleFS mount, atomic file replacement &amp; logs
+│   ├── SELFTEST/                 # 18 baseline + conditional C5 identity self-test suite
+│   ├── ELRSBACKPACK/             # ExpressLRS backpack binding &amp; race switch control (NVS)
+│   ├── RGBLED/ &amp; WEBHOOK/        # Onboard WS2812 strips and remote LED controller triggers
+│   ├── BUZZER/, LED/, BATTERY/, TRACKMANAGER/, TRANSPORT/, DEBUG/
+│   └── Optional / disabled: LCD_UI (Waveshare LCD), AUDIO (I2S disabled), NODEMODE (disabled)
+├── data/                         # Uncompressed web UI (gzipped at buildfs time)
+│   ├── index.html                # Main single-page app shell
+│   ├── style.css                 # Layout + all 23 [data-theme="..."] definitions
+│   ├── script.js                 # Core UI, audio beeps, SSE client and legacy calibration
+│   ├── c5-multipilot.js          # C5 multi-pilot race table, live edits and calibration
+│   ├── event.js, event-director-ui.js, event-graph.js, event-graph.css
+│   ├── settings-ui.js, receiver-tuning.js, race-trace.js, history-ui.js, audio-announcer.js
+│   ├── osd.html, vert-osd.html, handcamOverlay.html, rssi-debug.html
+│   └── locales/{en,de,es,fr,zh-CN}.json
+├── scripts/
+│   ├── gzip_assets.py            # Pre-compresses data/ into .pio/build/&lt;ENV&gt;/data_gz/
+│   └── patch_async_sse_modern.py # Cross-task SSE locking patch for ESPAsyncWebServer
+├── targets/                      # Per-board PlatformIO .ini files and partition CSVs
+├── tests/                        # Jest, Node, Python, Playwright and native C++17 harnesses
+└── tools/                        # package_release.py, soak tests and diagnostics utilities</code></pre></div>
+<h3 id="data-path-from-rf-sample-to-browser-and-api">Data path from RF sample to browser and API<a class="heading-anchor" href="#data-path-from-rf-sample-to-browser-and-api" aria-label="Link to this section">#</a></h3>
+<ol><li><strong>Receiver input:</strong> on C5 boards, <code>lib/C5LINK</code> reads 921600-baud UART1
+frames from the ESP32-C5 scanner (<code>C5Link</code>), applies the board filter
+(<code>shared-median</code> 95 ms on <code>FPVGateC5MKAIO</code>), and feeds <code>C5MultiPilot</code>. On
+single-pilot boards, <code>RX5808</code> samples the ADC and feeds <code>LapTimer</code>.</li><li><strong>Crossing detection:</strong> when a slot crosses above <code>enter</code>, tracks peak or
+plateau midpoint, and stays below <code>exit</code> (for 300 ms on C5), the detector
+finalises a pass with microsecond timestamps (<code>us</code>, <code>levelUs</code>, <code>enterUs</code>,
+<code>exitUs</code>).</li><li><strong>Race state and storage:</strong> <code>C5RaceControl</code> (or <code>LapTimer</code>) records the lap,
+updates <code>EventDirector</code> when an Event Mode heat is running, and writes the
+finished race and optional binary RSSI trace through <code>RaceHistory</code> and
+<code>Storage</code> (SD card first, LittleFS fallback).</li><li><strong>Live delivery:</strong> <code>lib/WEBSERVER/api_v1.cpp</code> appends finalised passes to
+the 64-entry Timing API v1 ring and streams <code>pass</code>, <code>enter</code>, <code>exit</code>, <code>rssi</code>,
+<code>rssiBatch</code> and <code>race</code> frames over WebSocket (<code>/api/v1/ws</code>) and SSE
+(<code>/api/v1/events</code>). Legacy UI views subscribe to <code>/events</code> (<code>webserver.cpp</code>).</li></ol>
+<h3 id="usb-networking-vs-serial-transport">USB networking vs serial transport<a class="heading-anchor" href="#usb-networking-vs-serial-transport" aria-label="Link to this section">#</a></h3>
+<p>Do not confuse the two USB interfaces exposed by shipping ESP32-S3 targets:</p>
+<ul><li><strong>USB networking (<code>lib/USBNET</code>):</strong> exposes a TinyUSB RNDIS network adapter on
+Windows and Linux so the browser and API clients talk standard HTTP,
+WebSocket and SSE to <code>http://192.168.7.1</code>.</li><li><strong>USB serial CDC (<code>lib/TRANSPORT</code>):</strong> provides serial debug output at
+<code>460800</code> baud and an optional line-delimited JSON command/event channel over
+the COM port.</li></ul>
+<p>Serial CDC command lines are single-line JSON objects; outbound events use an
+<code>EVENT:</code> text prefix followed by a JSON object on the same line:</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">{"method":"POST","path":"/timer/start","data":{}}
+EVENT:{"type":"raceState","data":{"state":"running","elapsedMs":0}}</code></pre></div>
 <hr>
 <h2 id="firmware-development">Firmware Development<a class="heading-anchor" href="#firmware-development" aria-label="Link to this section">#</a></h2>
-<h3 id="adding-a-new-feature">Adding a New Feature<a class="heading-anchor" href="#adding-a-new-feature" aria-label="Link to this section">#</a></h3>
-<p><strong>Example: Add "Fastest Lap Voice Callout"</strong></p>
-<h4 id="step-1-update-core-logic">Step 1: Update Core Logic<a class="heading-anchor" href="#step-1-update-core-logic" aria-label="Link to this section">#</a></h4>
-<p><strong>lib/RACELOGIC/racelogic.cpp:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-kw">void</span> RaceLogic::addLap(<span class="tok-kw">unsigned</span> <span class="tok-kw">long</span> lapTime) {
-  <span class="tok-com">// Existing code...</span>
-  laps.push_back(lap);
-  
-  <span class="tok-com">// NEW: Check if fastest lap</span>
-  <span class="tok-kw">if</span> (lapTime &lt; fastestLap || fastestLap == <span class="tok-num">0</span>) {
-    fastestLap = lapTime;
-    
-    <span class="tok-com">// Trigger TTS announcement</span>
-    TTS::announceMessage(<span class="tok-str">"Fastest lap!"</span>);
-  }
-  
-  <span class="tok-com">// Broadcast event</span>
-  TransportManager::broadcast(<span class="tok-com">/* ... */</span>);
-}</code></pre></div>
-<h4 id="step-2-add-api-endpoint-if-needed">Step 2: Add API Endpoint (if needed)<a class="heading-anchor" href="#step-2-add-api-endpoint-if-needed" aria-label="Link to this section">#</a></h4>
-<p><strong>lib/WEBSERVER/webserver.cpp:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp">server.on(<span class="tok-str">"/api/race/fastest"</span>, HTTP_GET, [](AsyncWebServerRequest *request) {
-  StaticJsonDocument&lt;<span class="tok-num">200</span>&gt; doc;
-  doc[<span class="tok-str">"fastest_lap"</span>] = RaceLogic::getFastestLap();
-  doc[<span class="tok-str">"lap_number"</span>] = RaceLogic::getFastestLapNumber();
-  
-  String response;
-  serializeJson(doc, response);
-  request-&gt;send(<span class="tok-num">200</span>, <span class="tok-str">"application/json"</span>, response);
-});</code></pre></div>
-<h4 id="step-3-update-frontend">Step 3: Update Frontend<a class="heading-anchor" href="#step-3-update-frontend" aria-label="Link to this section">#</a></h4>
-<p><strong>data/script.js:</strong></p>
-<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">function</span> handleLapEvent(data) {
-  <span class="tok-com">// Existing lap handling...</span>
-  
-  <span class="tok-com">// Check if fastest lap</span>
-  <span class="tok-kw">if</span> (data.isFastestLap) {
-    showNotification(<span class="tok-str">" Fastest Lap!"</span>);
-  }
-}</code></pre></div>
-<h4 id="step-4-test">Step 4: Test<a class="heading-anchor" href="#step-4-test" aria-label="Link to this section">#</a></h4>
-<ol><li>Build and upload firmware</li><li>Test in browser</li><li>Verify voice announcement</li><li>Check API response</li></ol>
-<h3 id="debugging-techniques">Debugging Techniques<a class="heading-anchor" href="#debugging-techniques" aria-label="Link to this section">#</a></h3>
-<h4 id="serial-monitor">Serial Monitor<a class="heading-anchor" href="#serial-monitor" aria-label="Link to this section">#</a></h4>
-<p><strong>Enable Debug Output:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-com">// main.cpp</span>
-#<span class="tok-kw">define</span> DEBUG_MODE <span class="tok-num">1</span>
+<h3 id="task-layout-and-runtime-boundaries">Task layout and runtime boundaries<a class="heading-anchor" href="#task-layout-and-runtime-boundaries" aria-label="Link to this section">#</a></h3>
+<ul><li>The Arduino <code>loopTask</code> runs on core 1 with a 16 KB stack
+(<code>SET_LOOP_TASK_STACK_SIZE(16384)</code> in <code>src/main.cpp</code>).</li><li><code>AsyncTCP</code> runs on core 0 (<code>-DCONFIG_ASYNC_TCP_RUNNING_CORE=0</code>, queue size
+<code>256</code>).</li><li>All audio callouts and browser crossing beeps are rendered in the <strong>browser</strong>
+(<code>data/script.js</code> and <code>data/audio-announcer.js</code>), not on the ESP32-S3. The
+gate itself only drives its onboard passive piezo buzzer (<code>lib/BUZZER</code>,
+2700 Hz PWM when <code>BUZZER_PASSIVE=1</code>) and serves recorded MP3 voice clips from
+the microSD card.</li></ul>
+<h3 id="worked-example-expose-a-field-in-get-apisysteminfo">Worked example: expose a field in <code>GET /api/system/info</code><a class="heading-anchor" href="#worked-example-expose-a-field-in-get-apisysteminfo" aria-label="Link to this section">#</a></h3>
+<p>This walkthrough traces a real route in the <code>v1.9.1-rc.1</code> tree so you can see
+how firmware data flows from C++ to the web UI without inventing APIs:</p>
+<ol><li><strong>Inspect the owning module:</strong> system health and flash slot metadata are
+assembled in <code>lib/WEBSERVER/webserver.cpp</code> inside the <code>/api/system/info</code>
+handler using ArduinoJson 7 (<code>JsonDocument</code>).</li><li><strong>Add a read-only field in <code>lib/WEBSERVER/webserver.cpp</code></strong> (partial excerpt,
+not standalone):</li></ol>
+<div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp">server.on(<span class="tok-str">"/api/system/info"</span>, HTTP_GET, [this](AsyncWebServerRequest *request) {
+    JsonDocument doc;
+    doc[<span class="tok-str">"version"</span>] = FPVGATE_VERSION_STRING();
+    doc[<span class="tok-str">"board"</span>] = BOARD_NAME;
+    doc[<span class="tok-str">"heapFree"</span>] = ESP.getFreeHeap();
+    doc[<span class="tok-str">"heapLargest"</span>] = ESP.getMaxAllocHeap();
+    <span class="tok-com">// Add your new read-only diagnostic field here:</span>
+    doc[<span class="tok-str">"buildStage"</span>] = FPVGATE_VERSION_STAGE;
 
-#<span class="tok-kw">ifdef</span> DEBUG_MODE
-  Serial.println(<span class="tok-str">"RX5808 initialized"</span>);
-  Serial.printf(<span class="tok-str">"RSSI: %d\n"</span>, rssi);
-#<span class="tok-kw">endif</span></code></pre></div>
-<p><strong>View Output:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> device monitor <span class="tok-flag">-b</span> 115200</code></pre></div>
-<h4 id="led-debugging">LED Debugging<a class="heading-anchor" href="#led-debugging" aria-label="Link to this section">#</a></h4>
-<p><strong>Use LEDs for status:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-kw">void</span> showDebugStatus() {
-  <span class="tok-kw">if</span> (wifiConnected) {
-    FastLED::showColor(CRGB::Green);
-  } <span class="tok-kw">else</span> {
-    FastLED::showColor(CRGB::Red);
-  }
-  delay(<span class="tok-num">500</span>);
-  FastLED::clear();
-}</code></pre></div>
-<h4 id="remote-logging">Remote Logging<a class="heading-anchor" href="#remote-logging" aria-label="Link to this section">#</a></h4>
-<p><strong>Send debug messages to web clients:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-kw">void</span> debugLog(String message) {
-  StaticJsonDocument&lt;<span class="tok-num">200</span>&gt; doc;
-  doc[<span class="tok-str">"type"</span>] = <span class="tok-str">"debug"</span>;
-  doc[<span class="tok-str">"message"</span>] = message;
-  
-  String output;
-  serializeJson(doc, output);
-  TransportManager::broadcast(output);
-}</code></pre></div>
-<h3 id="memory-optimization">Memory Optimization<a class="heading-anchor" href="#memory-optimization" aria-label="Link to this section">#</a></h3>
-<p><strong>Check Memory Usage:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-kw">void</span> printMemoryStats() {
-  Serial.printf(<span class="tok-str">"Free heap: %d bytes\n"</span>, ESP.getFreeHeap());
-  Serial.printf(<span class="tok-str">"Largest free block: %d bytes\n"</span>, ESP.getMaxAllocHeap());
-  Serial.printf(<span class="tok-str">"Flash size: %d bytes\n"</span>, ESP.getFlashChipSize());
-}</code></pre></div>
-<p><strong>Optimize Techniques:</strong></p>
-<ul><li>Use <code>PROGMEM</code> for large const data</li><li>Minimize String usage (use char[])</li><li>Free unused memory promptly</li><li>Use <code>const</code> and <code>static</code> where possible</li></ul>
+    String out;
+    serializeJson(doc, out);
+    request-&gt;send(<span class="tok-num">200</span>, <span class="tok-str">"application/json"</span>, out);
+});</code></pre></div>
+<ol start="3"><li><strong>Consume it in Diagnostics (<code>data/script.js</code>):</strong> the Diagnostics tab polls
+<code>/api/system/info</code> every 1.5 seconds and renders the response inside
+<code>#diagS3Body</code>. Display the new field defensively with a fallback
+(<code>info.buildStage || &#x27;release&#x27;</code>) so older firmware builds do not break the
+UI.</li><li><strong>Build, upload and verify before/after output:</strong></li></ol>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> upload
+<span class="tok-kw">curl</span> <span class="tok-flag">-s</span> http://192.168.7.1/api/system/info</code></pre></div>
+<p>Before your change, the JSON object begins with <code>&quot;version&quot;:&quot;1.9.1-rc.1&quot;</code>. After
+uploading, the same request includes <code>&quot;buildStage&quot;:&quot;rc.1&quot;</code>, and the Diagnostics
+card shows the new value on the next 1.5-second poll.</p>
+<h3 id="serial-monitor-and-baud-rates">Serial monitor and baud rates<a class="heading-anchor" href="#serial-monitor-and-baud-rates" aria-label="Link to this section">#</a></h3>
+<p>Shipping ESP32-S3 targets configure <code>SERIAL_BAUD 460800</code> in
+<code>lib/DEBUG/debug.h</code> and <code>monitor_speed = 460800</code> in <code>targets/*.ini</code>. Always
+pass <code>-e &lt;ENV&gt;</code> so PlatformIO selects the target's configured speed instead of
+defaulting to <code>9600</code> or <code>115200</code>:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Application logs on S3 targets (460800 baud)</span>
+<span class="tok-kw">pio</span> device monitor <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">--port</span> COM18
+
+<span class="tok-com"># ESP32-S3 ROM bootloader or ESP32-C5 receiver console (115200 baud)</span>
+<span class="tok-kw">pio</span> device monitor <span class="tok-flag">-b</span> 115200 <span class="tok-flag">--port</span> COM18</code></pre></div>
+<p>Boot ROM messages (<code>ESP-ROM:esp32s3-...</code>) always print at <code>115200</code> baud before
+<code>setup()</code> switches the serial port to <code>460800</code> baud, so brief garbled bytes at
+reset are normal when monitoring at <code>460800</code>.</p>
+<h3 id="logging-and-memory-checks">Logging and memory checks<a class="heading-anchor" href="#logging-and-memory-checks" aria-label="Link to this section">#</a></h3>
+<ul><li>Use the <code>DEBUG(...)</code> macro defined in <code>lib/DEBUG/debug.h</code> (backed by
+<code>debuglogger.h</code>) rather than raw <code>Serial.println()</code> calls. Messages go to
+both serial and the in-memory ring buffer read by <code>GET /api/log</code> and the
+Diagnostics Live Event Monitor.</li><li>Watch internal heap and fragmentation directly via <code>GET /api/system/info</code>
+(<code>heapFree</code>, <code>heapLow</code>, <code>heapLargest</code>, <code>psramFree</code>, <code>busyRefusals</code>). For
+example, if <code>heapLargest</code> drops below <code>24576</code> bytes, <code>/api/v1/ws</code> refuses new
+WebSocket clients with close code <code>1013</code>, telling you to reduce stack or
+temporary buffer allocations before chasing a networking bug.</li><li>Prefer fixed buffers and <code>JsonDocument</code> (ArduinoJson 7) scoped inside request
+handlers rather than growing global <code>String</code> objects.</li></ul>
 <hr>
 <h2 id="web-interface-development">Web Interface Development<a class="heading-anchor" href="#web-interface-development" aria-label="Link to this section">#</a></h2>
-<h3 id="live-development-workflow">Live Development Workflow<a class="heading-anchor" href="#live-development-workflow" aria-label="Link to this section">#</a></h3>
-<p><strong>Option 1: Direct Edit on ESP32</strong></p>
-<ol><li>Edit <code>data/</code> files locally</li><li>Upload filesystem: <code>pio run -t uploadfs</code></li><li>Refresh browser</li></ol>
-<p><strong>Option 2: Local HTTP Server (Faster Iteration)</strong></p>
-<ol><li>Start local server:
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">cd</span> data/
-<span class="tok-kw">python</span> <span class="tok-flag">-m</span> http.server 8000</code></pre></div></li></ol>
-<ol start="2"><li>Update API calls to point to ESP32:
-<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">const</span> API_BASE = <span class="tok-str">'http://192.168.4.1'</span>;</code></pre></div></li></ol>
-<ol start="3"><li>Open <code>http://localhost:8000</code> in browser</li></ol>
-<ol start="4"><li>When done, revert API_BASE and upload to ESP32</li></ol>
-<h3 id="adding-a-new-ui-component">Adding a New UI Component<a class="heading-anchor" href="#adding-a-new-ui-component" aria-label="Link to this section">#</a></h3>
-<p><strong>Example: Add "Total Race Time" Display</strong></p>
-<h4 id="step-1-html-structure">Step 1: HTML Structure<a class="heading-anchor" href="#step-1-html-structure" aria-label="Link to this section">#</a></h4>
-<p><strong>data/index.html:</strong></p>
-<div class="code-block"><div class="code-head"><span>HTML</span></div><pre><code class="language-html">&lt;div class="race-controls"&gt;
-  &lt;!-- Existing controls --&gt;
-  
-  &lt;div class="stat-box"&gt;
-    &lt;h3&gt;Total Time&lt;/h3&gt;
-    &lt;p id="totalRaceTime"&gt;00:00:00&lt;/p&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre></div>
-<h4 id="step-2-styling">Step 2: Styling<a class="heading-anchor" href="#step-2-styling" aria-label="Link to this section">#</a></h4>
-<p><strong>data/style.css:</strong></p>
-<div class="code-block"><div class="code-head"><span>CSS</span></div><pre><code class="language-css">.stat-box {
-  background: <span class="tok-kw">var</span>(--card-bg);
-  border: 1px solid <span class="tok-kw">var</span>(--border-color);
-  border-radius: 8px;
-  padding: 1rem;
-  text-align: center;
+<h3 id="how-data-is-packaged-into-littlefs">How <code>data/</code> is packaged into LittleFS<a class="heading-anchor" href="#how-data-is-packaged-into-littlefs" aria-label="Link to this section">#</a></h3>
+<p>All HTML, CSS, JavaScript and locale JSON files in <code>data/</code> remain uncompressed
+in Git. Whenever you run <code>pio run -e &lt;ENV&gt; -t buildfs</code> or <code>-t uploadfs</code>,
+<code>scripts/gzip_assets.py</code> automatically compresses eligible text assets larger
+than 1 KB into <code>.pio/build/&lt;ENV&gt;/data_gz/</code> with <code>mtime=0</code> (for reproducible
+builds) and points LittleFS at that staged directory. You never need to create
+or commit <code>.gz</code> files by hand.</p>
+<h3 id="iterating-on-the-web-ui">Iterating on the web UI<a class="heading-anchor" href="#iterating-on-the-web-ui" aria-label="Link to this section">#</a></h3>
+<ol><li><strong>Fastest full-stack test against hardware:</strong> edit files in <code>data/</code>, run
+the relevant Jest test locally (<code>npm test --prefix tests</code>), then upload the
+filesystem to your bench gate (back up config first):</li></ol>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> uploadfs</code></pre></div>
+<p>Hard-refresh the browser (<code>Ctrl+Shift+R</code>) on <code>http://192.168.7.1</code>.</p>
+<ol start="2"><li><strong>Local iteration without editing request URLs:</strong> do not add a temporary
+<code>const API_BASE = ...</code> constant inside <code>data/script.js</code> (relative requests
+and SSE paths in <code>data/</code> do not read it, and temporary URL edits are easy to
+commit by mistake). Instead, serve <code>data/</code> behind a tiny local reverse proxy
+that forwards <code>/api/*</code>, <code>/config</code>, <code>/events</code>, <code>/timer/*</code>, <code>/races</code>,
+<code>/tracks</code> and <code>/led/*</code> to <code>http://192.168.7.1</code>, or run <code>tests/</code> with JSDOM
+fixtures for pure UI logic. Always verify at least one live request and SSE
+event against a real gate before opening a pull request.</li></ol>
+<h3 id="working-with-c5-lap-arrays-and-gate-1">Working with C5 lap arrays and Gate 1<a class="heading-anchor" href="#working-with-c5-lap-arrays-and-gate-1" aria-label="Link to this section">#</a></h3>
+<p>In C5 mode, <code>data/c5-multipilot.js</code> stores laps <strong>per pilot slot</strong> rather than
+in a single global array, and index <code>0</code> is always <strong>Gate 1</strong> (holeshot), not
+Lap 1. Counted lap times begin at index <code>1</code>, and discarded crossings are
+tracked separately so folding a false crossing preserves total elapsed time:</p>
+<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-com">/**
+ * Sum completed lap times (excluding Gate 1) for one pilot slot.
+ * Raw laps are milliseconds; index 0 is Gate 1.
+ */</span>
+<span class="tok-kw">function</span> sumCompletedLapMs(slotLapsMs, discardedIndices = <span class="tok-kw">new</span> Set()) {
+  <span class="tok-kw">if</span> (!Array.isArray(slotLapsMs) || slotLapsMs.length &lt;= <span class="tok-num">1</span>) {
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+  }
+  <span class="tok-kw">let</span> total = <span class="tok-num">0</span>;
+  <span class="tok-kw">for</span> (<span class="tok-kw">let</span> i = <span class="tok-num">1</span>; i &lt; slotLapsMs.length; i++) {
+    <span class="tok-kw">if</span> (!discardedIndices.has(i)) {
+      total += Number(slotLapsMs[i]) || <span class="tok-num">0</span>;
+    }
+  }
+  <span class="tok-kw">return</span> total;
 }
 
-.stat-box h3 {
-  font-size: <span class="tok-num">0</span>.9rem;
-  color: <span class="tok-kw">var</span>(--text-secondary);
-  margin-bottom: <span class="tok-num">0</span>.5rem;
-}
-
-.stat-box p {
-  font-size: <span class="tok-num">1</span>.5rem;
-  font-weight: bold;
-  color: <span class="tok-kw">var</span>(--accent-color);
+<span class="tok-com">// Normal slot: Gate 1 = 2000 ms, Lap 1 = 10200 ms, Lap 2 = 9800 ms -&gt; 20000 ms</span>
+<span class="tok-com">// Empty or Gate-1-only slot ([2000]) -&gt; 0 ms</span>
+<span class="tok-com">// Multi-pilot heat: call sumCompletedLapMs() per slot in race.pilots</span></code></pre></div>
+<h3 id="adding-or-editing-a-theme">Adding or editing a theme<a class="heading-anchor" href="#adding-or-editing-a-theme" aria-label="Link to this section">#</a></h3>
+<p>All 23 built-in themes live in <code>data/style.css</code> (there is no <code>data/themes.css</code>)
+as <code>[data-theme=&quot;&lt;id&gt;&quot;]</code> blocks overriding the CSS custom properties defined on
+<code>:root</code>:</p>
+<div class="code-block"><div class="code-head"><span>CSS</span></div><pre><code class="language-css"><span class="tok-com">/* Add inside data/style.css */</span>
+[data-theme=<span class="tok-str">"dark-slate"</span>] {
+  --primary-color: #38bdf8;
+  --primary-color-dark: #0284c7;
+  --secondary-color: #64748b;
+  --background-color: #0f172a;
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --text-color: #e2e8f0;
+  --border-color: #<span class="tok-num">334155</span>;
+  --table-even-bg: #<span class="tok-num">162032</span>;
+  --tabcontent-bg: #<span class="tok-num">162032</span>;
 }</code></pre></div>
-<h4 id="step-3-javascript-logic">Step 3: JavaScript Logic<a class="heading-anchor" href="#step-3-javascript-logic" aria-label="Link to this section">#</a></h4>
-<p><strong>data/script.js:</strong></p>
-<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">function</span> updateTotalRaceTime() {
-  <span class="tok-kw">const</span> totalMs = laps.reduce((sum, lap) =&gt; sum + lap.time, <span class="tok-num">0</span>);
-  <span class="tok-kw">const</span> formatted = formatTime(totalMs);
-  document.getElementById(<span class="tok-str">'totalRaceTime'</span>).textContent = formatted;
-}
-
-<span class="tok-com">// Call on lap events</span>
-<span class="tok-kw">function</span> handleLap(data) {
-  <span class="tok-com">// Existing code...</span>
-  updateTotalRaceTime();
-}</code></pre></div>
-<h3 id="theme-development">Theme Development<a class="heading-anchor" href="#theme-development" aria-label="Link to this section">#</a></h3>
-<p><strong>Adding a New Theme:</strong></p>
-<p><strong>data/themes.css:</strong></p>
-<div class="code-block"><div class="code-head"><span>CSS</span></div><pre><code class="language-css"><span class="tok-com">/* Custom Dark Blue Theme */</span>
-[data-theme=<span class="tok-str">"dark-blue"</span>] {
-  --bg-primary: #0a1929;
-  --bg-secondary: #132f4c;
-  --card-bg: #1a3a52;
-  --text-primary: #e7ebf0;
-  --text-secondary: #b0bec5;
-  --accent-color: #3399ff;
-  --accent-hover: #2288ee;
-  --border-color: #2d4a63;
-  --success-color: #4caf50;
-  --warning-color: #ff9800;
-  --error-color: #f44336;
-}</code></pre></div>
-<p><strong>Update Theme Selector:</strong></p>
-<p><strong>data/script.js:</strong></p>
-<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">const</span> themes = [
-  <span class="tok-com">// Existing themes...</span>
-  { value: <span class="tok-str">'dark-blue'</span>, label: <span class="tok-str">'Dark Blue'</span> }
-];</code></pre></div>
+<p>Then add <code>&lt;option value=&quot;dark-slate&quot;&gt;Dark Slate&lt;/option&gt;</code> inside
+<code>#themeSelect</code> in <code>data/index.html</code>, and verify theme preload behaviour with
+<code>npx --prefix tests jest preload-theme.test.js</code>.</p>
+<h3 id="adding-a-translated-ui-string-data-i18n">Adding a translated UI string (<code>data-i18n</code>)<a class="heading-anchor" href="#adding-a-translated-ui-string-data-i18n" aria-label="Link to this section">#</a></h3>
+<ol><li>Add a <code>data-i18n</code> attribute to the element in <code>data/index.html</code>, for
+example:</li></ol>
+<div class="code-block"><div class="code-head"><span>HTML</span></div><pre><code class="language-html">&lt;span data-i18n="settings.eth.identity_title"&gt;Gate Identity&lt;/span&gt;</code></pre></div>
+<ol start="2"><li>Add the matching key to <code>data/locales/en.json</code> and the four translated
+locales (<code>de.json</code>, <code>es.json</code>, <code>fr.json</code>, <code>zh-CN.json</code>).</li><li>Run the locale verification test from the repository root:</li></ol>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash">npx <span class="tok-flag">--prefix</span> tests jest locales.test.js</code></pre></div>
+<p><code>tests/locales.test.js</code> parses every JSON file in <code>data/locales/</code> and fails if
+any <code>data-i18n*</code> attribute in <code>data/index.html</code> or <code>settings.redesign.*</code> key in
+<code>data/settings-ui.js</code> is missing from <code>en.json</code>.</p>
 <hr>
 <h2 id="testing">Testing<a class="heading-anchor" href="#testing" aria-label="Link to this section">#</a></h2>
-<h3 id="unit-tests-future">Unit Tests (Future)<a class="heading-anchor" href="#unit-tests-future" aria-label="Link to this section">#</a></h3>
-<p><strong>Framework:</strong> PlatformIO Unit Testing</p>
-<p><strong>Example Test:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-com">// test/test_frequency.cpp</span>
-#<span class="tok-kw">include</span> &lt;unity.h&gt;
-#<span class="tok-kw">include</span> <span class="tok-str">"frequency.h"</span>
+<h3 id="automated-test-matrix">Automated test matrix<a class="heading-anchor" href="#automated-test-matrix" aria-label="Link to this section">#</a></h3>
+<p>FPVGate ships host-side tests across Jest, Node, Python and native C++17, plus
+optional live-gate and browser checks. Run all commands from the repository
+root:</p>
+<div class="table-wrap"><table><thead><tr><th>Suite</th><th>Command</th><th>Dependencies</th><th>Hardware needed?</th><th>What it covers</th></tr></thead><tbody><tr><td><strong>Jest frontend &amp; C++ config/storage</strong></td><td><code>npm test --prefix tests -- --runInBand</code></td><td>Node 24+, <code>npm install --prefix tests</code>, <code>g++</code></td><td>No</td><td>Browser beeps, locales, Event Director, lap discard, C5 calibration preview, OTA size guard, <code>config-c5mk-aio.test.js</code> (compiles <code>Config</code> for all 6 shipping boards), <code>storage-replacement.test.js</code></td></tr><tr><td><strong>FPVScores offline export</strong></td><td><code>node --test tests/event-fpvscores.test.mjs</code></td><td>Node 24+</td><td>No</td><td>Event JSON to FPVScores export payload</td></tr><tr><td><strong>Python uploader &amp; release contracts</strong></td><td><code>python -m unittest discover -s tests -p &quot;test_*release.py&quot; -v</code> and <code>python -m unittest discover -s tests -p test_fpvscores_uploader.py -v</code></td><td>Python 3.11+</td><td>No</td><td><code>package_release.py</code> manifest/offsets, R2 delivery checks, FPVScores uploader</td></tr><tr><td><strong>Native C++ eight-slot C5 test</strong></td><td><code>bash tests/native/build_c5_slot_test.sh</code></td><td><code>g++</code> (C++17), Bash</td><td>No</td><td>Eight clock-mapped C5 slots with legacy EMA and 95 ms shared-median filters</td></tr><tr><td><strong>Native C++ lap discard</strong></td><td><code>./tests/native/build_lap_discard.ps1</code></td><td><code>g++</code>, PowerShell</td><td>No</td><td>Production <code>C5RaceControl</code> lap discard/restore folding</td></tr><tr><td><strong>Native C++ race control &amp; Event Director</strong></td><td><code>./tests/native/build_race_control.ps1</code> and <code>./tests/native/build_event_director.ps1</code></td><td><code>g++</code>, PowerShell, ArduinoJson headers</td><td>No</td><td>Gate completion, RH pass continuation, Event schedule progression and journal recovery</td></tr><tr><td><strong>Native RH timing simulator</strong></td><td><code>bash tests/native/build_rh_timing_sim.sh</code></td><td><code>g++</code>, Bash</td><td>No</td><td>Runs production <code>lib/C5LINK/c5multipilot.*</code> on PC for RotorHazard timing parity</td></tr><tr><td><strong>Post-soak Python diagnostics</strong></td><td><code>python -m unittest discover -s tests/native -p test_post_soak_diagnostics.py -v</code></td><td>Python 3.11+</td><td>No</td><td>Post-soak trace diagnostics (cross-repo cases skip unless <code>RH_SOURCE</code>/<code>C5_SOURCE</code> are set)</td></tr><tr><td><strong>Live Timing API v1 smoke test</strong></td><td><code>node tests/api-v1-live.mjs http://192.168.7.1</code></td><td>Node 24+</td><td><strong>Yes (live v1.9.1 gate)</strong></td><td>End-to-end <code>/api/v1/info</code>, WebSocket <code>hello</code>/<code>ping</code>/<code>replay</code>, slots and pass checks</td></tr><tr><td><strong>Browser UI checks</strong></td><td><code>node tests/browser/history-ui.cjs</code> and <code>node tests/browser/mobile-ui.cjs</code></td><td>Node 24+, Playwright</td><td>Optional / mock or live gate</td><td>History filters and responsive mobile layouts</td></tr></tbody></table></div>
+<h3 id="quick-first-test-browser-beep-parity">Quick first test: browser beep parity<a class="heading-anchor" href="#quick-first-test-browser-beep-parity" aria-label="Link to this section">#</a></h3>
+<p>Running a single isolated Jest file takes under two seconds and is a good check
+that your local test environment works:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash">npx <span class="tok-flag">--prefix</span> tests jest browser-beep.test.js</code></pre></div>
+<p>Expected passing output:</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">PASS tests/browser-beep.test.js
+  ✓ default and unknown style null preserve the classic crossing beep
+  ✓ soft preset is scheduled and does not change the race start tone
+  ✓ preview and crossing tones wait for suspended browser audio to resume
+  ✓ muted style silences crossing beeps and the race start tone</code></pre></div>
+<p>If someone accidentally changed the <code>classic</code> crossing frequency in
+<code>data/script.js</code> from <code>330</code> Hz to <code>880</code> Hz, Jest fails immediately with
+<code>Expected: 330 / Received: 880</code> on the classic crossing beep assertion.</p>
+<h3 id="hardware-bench-verification-cases">Hardware bench verification cases<a class="heading-anchor" href="#hardware-bench-verification-cases" aria-label="Link to this section">#</a></h3>
+<p>Before merging firmware changes that affect hardware, timing or storage, verify
+each case on a connected board and confirm its explicit pass proof:</p>
+<ol><li><strong>Connectivity:</strong> open <code>http://192.168.4.1</code> (hotspot) and <code>http://192.168.7.1</code>
+(Windows/Linux USB). Pass proof: <code>GET /api/system/info</code> returns HTTP <code>200</code>
+with the expected <code>version</code> and <code>board</code>.</li><li><strong>Self-test and C5 link:</strong> run <code>Run all tests</code> and <code>Run C5 Checks</code> in
+<strong>Configuration -&gt; Diagnostics</strong>. Pass proof: zero <code>fail</code> statuses, C5
+reports <code>online: true</code>, <code>hearsS3: true</code> and <code>0</code> UART errors.</li><li><strong>Lap detection (real VTX):</strong> fly three passes at race power after
+calibration. Pass proof: crossing 1 records Gate 1, crossings 2 and 3 record
+Lap 1 and Lap 2 with zero double counts.</li><li><strong>Configuration persistence:</strong> change <code>minLap</code>, save and reboot the gate.
+Pass proof: <code>GET /config</code> returns the saved value after reboot.</li><li><strong>History and traces:</strong> stop a timed race and open <strong>Race History</strong>. Pass
+proof: the race appears with accurate lap times, exports cleanly to JSON,
+and opens in Visual Marshal when a trace was recorded.</li><li><strong>Offline voice pack:</strong> download a voice pack, disconnect from the internet
+and press <code>Test Callout</code>. Pass proof: spoken audio plays from IndexedDB
+without network errors.</li></ol>
+<h3 id="detector-simulation-vs-synthetic-api-tests">Detector simulation vs synthetic API tests<a class="heading-anchor" href="#detector-simulation-vs-synthetic-api-tests" aria-label="Link to this section">#</a></h3>
+<p>Separate the three levels of timing verification:</p>
+<ul><li><strong>Host C++ detector tests (<code>tests/native/</code>):</strong> feed deterministic RSSI curves
+directly into the production detector. Always start and end each simulated
+pass cleanly <strong>below <code>exit</code></strong> and include dwell time below <code>exit</code> (at least
+300 ms on C5) so the crossing closes cleanly before the next pass begins:</li></ul>
+<div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp"><span class="tok-com">// Example RSSI sweep for enter = 72, exit = 68 (0-255 display scale).</span>
+<span class="tok-com">// Starts at noise floor 45 (below exit), peaks at 155, returns to 45 and</span>
+<span class="tok-com">// dwells below exit for 400 ms before the next pass.</span>
+<span class="tok-kw">const</span> uint8_t kFloor = <span class="tok-num">45</span>;
+<span class="tok-kw">const</span> uint8_t kPeak = <span class="tok-num">155</span>;
+uint64_t tUs = <span class="tok-num">1000000</span>;
 
-<span class="tok-kw">void</span> test_frequency_calculation() {
-  <span class="tok-kw">int</span> freq = Frequency::calculate(<span class="tok-str">'R'</span>, <span class="tok-num">1</span>);
-  TEST_ASSERT_EQUAL(<span class="tok-num">5658</span>, freq);
-}
-
-<span class="tok-kw">void</span> test_invalid_band() {
-  <span class="tok-kw">int</span> freq = Frequency::calculate(<span class="tok-str">'Z'</span>, <span class="tok-num">1</span>);
-  TEST_ASSERT_EQUAL(-<span class="tok-num">1</span>, freq);
-}
-
-<span class="tok-kw">void</span> setup() {
-  UNITY_BEGIN();
-  RUN_TEST(test_frequency_calculation);
-  RUN_TEST(test_invalid_band);
-  UNITY_END();
-}
-
-<span class="tok-kw">void</span> loop() {}</code></pre></div>
-<p><strong>Run Tests:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> test <span class="tok-flag">-e</span> esp32-s3-devkitc-1</code></pre></div>
-<h3 id="integration-testing">Integration Testing<a class="heading-anchor" href="#integration-testing" aria-label="Link to this section">#</a></h3>
-<p><strong>Manual Test Checklist:</strong></p>
-<ul><li class="task"><input type="checkbox" disabled aria-label="To do"> WiFi AP starts and accepts connections</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Web interface loads correctly</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Race start/stop functions</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Lap detection works (real VTx)</li><li class="task"><input type="checkbox" disabled aria-label="To do"> RSSI calibration accurate</li><li class="task"><input type="checkbox" disabled aria-label="To do"> LED animations smooth</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Voice announcements play</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Configuration saves/loads</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Race history export/import</li><li class="task"><input type="checkbox" disabled aria-label="To do"> USB connection works (ESP32-S3)</li><li class="task"><input type="checkbox" disabled aria-label="To do"> Multi-client sync (WiFi + USB)</li></ul>
-<h3 id="hardware-in-loop-testing">Hardware-in-Loop Testing<a class="heading-anchor" href="#hardware-in-loop-testing" aria-label="Link to this section">#</a></h3>
-<p><strong>Automated RSSI Simulation:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-com">// test/simulate_race.cpp</span>
-<span class="tok-kw">void</span> simulateRace() {
-  Serial.println(<span class="tok-str">"Simulating race..."</span>);
-  
-  <span class="tok-com">// Simulate race start</span>
-  RaceLogic::startRace();
-  delay(<span class="tok-num">5000</span>);
-  
-  <span class="tok-com">// Simulate 5 laps with varying RSSI</span>
-  <span class="tok-kw">for</span> (<span class="tok-kw">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">5</span>; i++) {
-    <span class="tok-com">// Simulate RSSI rise</span>
-    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> rssi = <span class="tok-num">80</span>; rssi &lt; <span class="tok-num">150</span>; rssi += <span class="tok-num">5</span>) {
-      RaceLogic::update(rssi);
-      delay(<span class="tok-num">50</span>);
+<span class="tok-kw">for</span> (<span class="tok-kw">int</span> pass = <span class="tok-num">0</span>; pass &lt; <span class="tok-num">5</span>; pass++) {
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> r = kFloor; r &lt;= kPeak; r += <span class="tok-num">10</span>) {
+        feedSample(slot, tUs, r);
+        tUs += <span class="tok-num">20000</span>; <span class="tok-com">// 20 ms step</span>
     }
-    
-    <span class="tok-com">// Simulate RSSI fall</span>
-    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> rssi = <span class="tok-num">150</span>; rssi &gt; <span class="tok-num">80</span>; rssi -= <span class="tok-num">5</span>) {
-      RaceLogic::update(rssi);
-      delay(<span class="tok-num">50</span>);
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> r = kPeak; r &gt;= kFloor; r -= <span class="tok-num">10</span>) {
+        feedSample(slot, tUs, r);
+        tUs += <span class="tok-num">20000</span>;
     }
-    
-    delay(<span class="tok-num">2000</span>); <span class="tok-com">// Inter-lap delay</span>
-  }
-  
-  RaceLogic::stopRace();
-  Serial.println(<span class="tok-str">"Simulation complete"</span>);
-}</code></pre></div>
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> dwell = <span class="tok-num">0</span>; dwell &lt; <span class="tok-num">20</span>; dwell++) {
+        feedSample(slot, tUs, kFloor); <span class="tok-com">// 400 ms dwell below exit (68)</span>
+        tUs += <span class="tok-num">20000</span>;
+    }
+}
+<span class="tok-com">// Assert: 5 finalised crossings (Gate 1 + 4 timed laps).</span></code></pre></div>
+<ul><li><strong>Synthetic Timing API events (<code>POST /api/v1/passes/test</code>):</strong> tests your
+external client's WebSocket, SSE and replay handling without touching the RF
+receiver or the gate's internal race table.</li><li><strong>Physical RF testing:</strong> required to qualify antenna placement, adjacent-slot
+cross-talk, real VTX power levels and microSD write latency.</li></ul>
 <hr>
 <h2 id="contributing">Contributing<a class="heading-anchor" href="#contributing" aria-label="Link to this section">#</a></h2>
-<h3 id="contribution-workflow">Contribution Workflow<a class="heading-anchor" href="#contribution-workflow" aria-label="Link to this section">#</a></h3>
-<ol><li><strong>Fork Repository</strong>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Click "Fork" on GitHub</span>
-<span class="tok-kw">git</span> clone https://github.com/YOUR_USERNAME/FPVGate.git</code></pre></div></li></ol>
-<ol start="2"><li><strong>Create Feature Branch</strong>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> checkout <span class="tok-flag">-b</span> feature/your-feature-name</code></pre></div></li></ol>
-<ol start="3"><li><strong>Make Changes</strong>
-<ul><li>Write code</li><li>Test thoroughly</li><li>Update documentation</li></ul></li></ol>
-<ol start="4"><li><strong>Commit Changes</strong>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> add .
-<span class="tok-kw">git</span> commit <span class="tok-flag">-m</span> <span class="tok-str">"Add: Brief description of change"</span></code></pre></div>
-<p><strong>Commit Message Format:</strong></p>
-<ul><li><code>Add:</code> - New feature</li><li><code>Fix:</code> - Bug fix</li><li><code>Update:</code> - Modify existing feature</li><li><code>Docs:</code> - Documentation only</li><li><code>Refactor:</code> - Code restructure</li></ul></li></ol>
-<ol start="5"><li><strong>Push to Fork</strong>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> push origin feature/your-feature-name</code></pre></div></li></ol>
-<ol start="6"><li><strong>Create Pull Request</strong>
-<ul><li>Go to original repository on GitHub</li><li>Click "Pull Requests" → "New Pull Request"</li><li>Select your fork and branch</li><li>Describe changes</li><li>Submit</li></ul></li></ol>
-<h3 id="code-style-guidelines">Code Style Guidelines<a class="heading-anchor" href="#code-style-guidelines" aria-label="Link to this section">#</a></h3>
-<p><strong>C++ (Firmware):</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-com">// Use camelCase for variables</span>
-<span class="tok-kw">int</span> currentLapTime = <span class="tok-num">0</span>;
-
-<span class="tok-com">// Use PascalCase for classes</span>
-<span class="tok-kw">class</span> RaceLogic {
-  <span class="tok-com">// Public first, then private</span>
-  <span class="tok-kw">public</span>:
-    <span class="tok-kw">void</span> startRace();
-  
-  <span class="tok-kw">private</span>:
-    <span class="tok-kw">int</span> lapCount;
-};
-
-<span class="tok-com">// Use UPPER_CASE for constants</span>
-<span class="tok-kw">const</span> <span class="tok-kw">int</span> MAX_LAPS = <span class="tok-num">50</span>;
-
-<span class="tok-com">// Comment complex logic</span>
-<span class="tok-kw">void</span> calculateStatistics() {
-  <span class="tok-com">// Sort laps by time for median calculation</span>
-  std::sort(laps.begin(), laps.end());
-  
-  <span class="tok-com">// Find middle value</span>
-  <span class="tok-kw">int</span> medianIndex = laps.size() / <span class="tok-num">2</span>;
-  medianLap = laps[medianIndex];
-}</code></pre></div>
-<p><strong>JavaScript (Web Interface):</strong></p>
-<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-com">// Use camelCase for variables and functions</span>
-<span class="tok-kw">let</span> currentLapTime = <span class="tok-num">0</span>;
-
-<span class="tok-kw">function</span> startRace() {
-  <span class="tok-com">// Clear existing state</span>
-  clearLaps();
-  
-  <span class="tok-com">// Send start command to ESP32</span>
-  fetch(<span class="tok-str">'/timer/start'</span>, { method: <span class="tok-str">'POST'</span> })
-    .then(response =&gt; response.json())
-    .then(data =&gt; console.log(<span class="tok-str">'Race started'</span>, data))
-    .<span class="tok-kw">catch</span>(error =&gt; console.error(<span class="tok-str">'Error:'</span>, error));
-}
-
-<span class="tok-com">// Use descriptive names</span>
-<span class="tok-kw">function</span> calculateMedianLapTime(laps) {
-  <span class="tok-kw">const</span> sorted = [...laps].sort((a, b) =&gt; a.time - b.time);
-  <span class="tok-kw">const</span> mid = Math.floor(sorted.length / <span class="tok-num">2</span>);
-  <span class="tok-kw">return</span> sorted.length % <span class="tok-num">2</span> === <span class="tok-num">0</span>
-    ? (sorted[mid - <span class="tok-num">1</span>].time + sorted[mid].time) / <span class="tok-num">2</span>
-    : sorted[mid].time;
-}</code></pre></div>
-<h3 id="documentation-standards">Documentation Standards<a class="heading-anchor" href="#documentation-standards" aria-label="Link to this section">#</a></h3>
-<p><strong>Code Documentation:</strong></p>
-<div class="code-block"><div class="code-head"><span>C++</span></div><pre><code class="language-cpp"><span class="tok-com">/**
- * Calculate median lap time from array of laps
- * 
- * @param laps Vector of lap times in milliseconds
- * @return Median lap time, or 0 if no laps
- * 
- * @note Excludes "Gate 1" from calculation
- */</span>
-<span class="tok-kw">unsigned</span> <span class="tok-kw">long</span> calculateMedianLap(std::vector&lt;<span class="tok-kw">unsigned</span> <span class="tok-kw">long</span>&gt;&amp; laps) {
-  <span class="tok-com">// Implementation...</span>
-}</code></pre></div>
-<p><strong>README Updates:</strong></p>
-<ul><li>Add new features to feature list</li><li>Update wiring diagrams if hardware changes</li><li>Include screenshots for UI changes</li><li>Update version number</li></ul>
+<h3 id="contributor-pull-request-workflow">Contributor pull request workflow<a class="heading-anchor" href="#contributor-pull-request-workflow" aria-label="Link to this section">#</a></h3>
+<ol><li><strong>Fork and clone</strong> the repository, then enter the directory before creating
+your branch:</li></ol>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> clone https://github.com/YOUR_USERNAME/FPVGate.git
+<span class="tok-kw">cd</span> FPVGate
+<span class="tok-kw">git</span> checkout <span class="tok-flag">-b</span> fix/your-short-topic</code></pre></div>
+<ol start="2"><li><p><strong>Make a focused change</strong> and run the matching checks before committing. For
+example, for a web UI or locale fix:</p>
+<ul><li>Edit the specific file(s) in <code>data/</code> (for example <code>data/index.html</code> and
+<code>data/locales/*.json</code>).</li><li>Run <code>npm test --prefix tests -- --runInBand</code>.</li><li>Build both <code>ESP32S3</code> and <code>FPVGateC5MKAIO</code> (app + <code>buildfs</code>) if you touched
+firmware or shared headers.</li></ul></li><li><strong>Commit and push</strong> to your fork:</li></ol>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">git</span> add &lt;changed-files&gt;
+<span class="tok-kw">git</span> commit <span class="tok-flag">-m</span> <span class="tok-str">"Fix: concise description of the change"</span>
+<span class="tok-kw">git</span> push origin fix/your-short-topic</code></pre></div>
+<ol start="4"><li><p><strong>Open a pull request against <code>main</code>.</strong> The <code>Contributor validation</code> GitHub
+Actions workflow (<code>.github/workflows/contributor-validation.yml</code>)
+automatically runs:</p>
+<ul><li>Jest (<code>npm test --prefix tests -- --runInBand</code>),</li><li>native C++ checks (<code>build_c5_slot_test.sh</code>, <code>build_lap_discard.ps1</code>),</li><li>Node and Python contract tests (<code>event-fpvscores.test.mjs</code>,
+<code>test_fpvscores_uploader.py</code>, <code>test_*release.py</code>), and</li><li>full application + LittleFS builds for <code>ESP32S3</code> and <code>FPVGateC5MKAIO</code>.</li></ul></li></ol>
+<p>Include in your PR description which board(s) you tested on (if hardware was
+involved), the commands you ran and before/after behaviour.</p>
+<h3 id="code-style">Code style<a class="heading-anchor" href="#code-style" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>C++ (<code>src/</code>, <code>lib/</code>):</strong> <code>PascalCase</code> for classes and structs, <code>camelCase</code>
+for functions and variables, <code>UPPER_SNAKE_CASE</code> for macros and compile-time
+constants. Keep interrupt and high-rate receiver paths free of heap
+allocations.</li><li><strong>JavaScript (<code>data/</code>):</strong> <code>camelCase</code> for functions and variables, plain ES
+syntax without an external bundler step so <code>data/</code> stays directly readable
+and gzippable by <code>scripts/gzip_assets.py</code>.</li><li><strong>Documentation:</strong> British English, sentence-case headings, exact on-screen
+labels and API field names, and verified commands only.</li></ul>
 <hr>
 <h2 id="release-process">Release Process<a class="heading-anchor" href="#release-process" aria-label="Link to this section">#</a></h2>
-<h3 id="version-numbering">Version Numbering<a class="heading-anchor" href="#version-numbering" aria-label="Link to this section">#</a></h3>
-<p><strong>Semantic Versioning:</strong> <code>MAJOR.MINOR.PATCH</code></p>
-<ul><li><strong>MAJOR:</strong> Breaking changes</li><li><strong>MINOR:</strong> New features (backward compatible)</li><li><strong>PATCH:</strong> Bug fixes</li></ul>
-<p><strong>Example:</strong> <code>v1.2.1</code></p>
-<h3 id="creating-a-release">Creating a Release<a class="heading-anchor" href="#creating-a-release" aria-label="Link to this section">#</a></h3>
-<h4 id="step-1-update-version">Step 1: Update Version<a class="heading-anchor" href="#step-1-update-version" aria-label="Link to this section">#</a></h4>
-<p><strong>platformio.ini:</strong></p>
-<div class="code-block"><div class="code-head"><span>INI</span></div><pre><code class="language-ini">build_flags = 
-  <span class="tok-flag">-D</span> VERSION=<span class="tok-str">"1.3.0"</span></code></pre></div>
-<h4 id="step-2-update-changelogmd">Step 2: Update CHANGELOG.md<a class="heading-anchor" href="#step-2-update-changelogmd" aria-label="Link to this section">#</a></h4>
-<div class="code-block"><div class="code-head"><span>Markdown</span></div><pre><code class="language-markdown">## [1.3.0] - 2024-12-04
+<h3 id="version-numbering-and-source-of-truth">Version numbering and source of truth<a class="heading-anchor" href="#version-numbering-and-source-of-truth" aria-label="Link to this section">#</a></h3>
+<p>FPVGate follows semantic versioning (<code>MAJOR.MINOR.PATCH</code>, with optional stage
+tags such as <code>rc.1</code>). The single source of truth for the firmware version is
+<code>lib/VERSION/version.h</code> (not <code>platformio.ini</code>):</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp">#<span class="tok-kw">define</span> FPVGATE_VERSION <span class="tok-str">"1.9.1"</span>
+#<span class="tok-kw">define</span> FPVGATE_VERSION_STAGE <span class="tok-str">"rc.1"</span></code></pre></div>
+<p>When <code>FPVGATE_VERSION_STAGE</code> is empty (<code>&quot;&quot;</code>), <code>FPVGATE_VERSION_STRING()</code>
+resolves to <code>&quot;1.9.1&quot;</code>. When set to <code>&quot;rc.1&quot;</code>, it resolves to <code>&quot;1.9.1-rc.1&quot;</code>.
+ESP32-C5 receiver firmware (<code>FPVGateC5MK</code>, e.g. <code>v1.3.1</code>) is versioned and
+released in its own repository independently of the S3 firmware number.</p>
+<h3 id="packaging-a-release-locally-or-in-ci">Packaging a release locally or in CI<a class="heading-anchor" href="#packaging-a-release-locally-or-in-ci" aria-label="Link to this section">#</a></h3>
+<p>Maintainers build and assemble all six shipping boards with
+<code>tools/package_release.py</code> (which stays in step with
+<code>.github/workflows/manual-release-build.yml</code> and
+<code>.github/workflows/publish-firmware-r2.yml</code>):</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># Build all 6 shipping boards (app + littlefs) and generate manifests/checksums</span>
+<span class="tok-kw">python</span> tools/package_release.py <span class="tok-flag">--version</span> v1.9.1
 
-### Added
-- Fastest lap voice callout
-- Total race time display
-- New "Dark Blue" theme
-
-### Fixed
-- RSSI calibration edge case
-- LED flicker on startup
-- USB disconnect handling
-
-### Changed
-- Improved race history performance
-- Updated voice announcement timing</code></pre></div>
-<h4 id="step-3-build-release-binaries">Step 3: Build Release Binaries<a class="heading-anchor" href="#step-3-build-release-binaries" aria-label="Link to this section">#</a></h4>
-<p><strong>Firmware:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1
-<span class="tok-kw">cp</span> .pio/build/esp32-s3-devkitc-1/firmware.bin release/fpvgate_v1.3.0_firmware.bin</code></pre></div>
-<p><strong>Filesystem:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> esp32-s3-devkitc-1 <span class="tok-flag">-t</span> buildfs
-<span class="tok-kw">cp</span> .pio/build/esp32-s3-devkitc-1/littlefs.bin release/fpvgate_v1.3.0_filesystem.bin</code></pre></div>
-<h4 id="step-4-create-github-release">Step 4: Create GitHub Release<a class="heading-anchor" href="#step-4-create-github-release" aria-label="Link to this section">#</a></h4>
-<ol><li>Go to GitHub repository</li><li>Releases → "Draft a new release"</li><li>Tag: <code>v1.3.0</code></li><li>Title: <code>FPVGate v1.3.0</code></li><li>Description: Copy from CHANGELOG</li><li>Attach binaries:
-<ul><li><code>fpvgate_v1.3.0_firmware.bin</code></li><li><code>fpvgate_v1.3.0_filesystem.bin</code></li><li><code>FPVGate-Setup-1.3.0.exe</code> (Windows)</li><li><code>FPVGate-1.3.0.dmg</code> (macOS)</li><li><code>FPVGate-1.3.0.AppImage</code> (Linux)</li></ul></li><li>Publish release</li></ol>
-<h4 id="step-5-announce">Step 5: Announce<a class="heading-anchor" href="#step-5-announce" aria-label="Link to this section">#</a></h4>
-<ul><li>GitHub Discussions</li><li>Project README</li><li>Social media (if applicable)</li></ul>
+<span class="tok-com"># Re-package already-built .pio/build/&lt;ENV&gt; outputs without recompiling</span>
+<span class="tok-kw">python</span> tools/package_release.py <span class="tok-flag">--version</span> v1.9.1 <span class="tok-flag">--skip-build</span></code></pre></div>
+<p>The packaging script builds the shipping release targets (including <code>ESP32S3</code>,
+<code>FPVGateAIO</code>, <code>FPVGateC5MKAIO</code>, <code>SeeedXIAOESP32S3</code>, <code>WaveshareS3ETH</code>) and
+writes:</p>
+<ul><li>Matched <code>bootloader</code>, <code>partitions</code>, <code>firmware</code> and <code>littlefs</code> binaries plus
+<code>boot_app0.bin</code>.</li><li>Board-specific flash instructions generated directly from each target's
+partition CSV (preventing hardcoded offset drift between 8 MB and 16 MB
+boards).</li><li><code>SHA256SUMS</code> digests checked against the staged binaries before upload.</li></ul>
+<p>Release acceptance requires exact commit SHA provenance, passing host and CI
+builds, matched <code>firmware.bin</code> + <code>littlefs.bin</code> pairs, SHA-256 verification and
+live hardware checks before maintainers publish to Cloudflare R2 and GitHub
+Releases. Contributors do not need to run publication workflows.</p>
 <hr>
 <h2 id="troubleshooting-build-issues">Troubleshooting Build Issues<a class="heading-anchor" href="#troubleshooting-build-issues" aria-label="Link to this section">#</a></h2>
-<h3 id="platformio-issues">PlatformIO Issues<a class="heading-anchor" href="#platformio-issues" aria-label="Link to this section">#</a></h3>
-<p><strong>Problem:</strong> <code>Error: Could not find the package with &#x27;espressif32&#x27; requirements</code></p>
-<p><strong>Solution:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> platform install espressif32</code></pre></div>
-<p><strong>Problem:</strong> <code>Error: Please upgrade PlatformIO</code></p>
-<p><strong>Solution:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> upgrade</code></pre></div>
-<p><strong>Problem:</strong> <code>Upload failed</code></p>
-<p><strong>Solution:</strong></p>
-<ul><li>Check USB cable (data cable, not charge-only)</li><li>Hold BOOT button while uploading</li><li>Try different USB port</li><li>Manually specify port: <code>--upload-port COM12</code></li></ul>
-<h3 id="compilation-errors">Compilation Errors<a class="heading-anchor" href="#compilation-errors" aria-label="Link to this section">#</a></h3>
-<p><strong>Problem:</strong> <code>fatal error: WiFi.h: No such file or directory</code></p>
-<p><strong>Solution:</strong> Ensure <code>framework = arduino</code> in platformio.ini</p>
-<p><strong>Problem:</strong> <code>undefined reference to &#x27;FastLED&#x27;</code></p>
-<p><strong>Solution:</strong> Add to platformio.ini:</p>
-<div class="code-block"><div class="code-head"><span>INI</span></div><pre><code class="language-ini">lib_deps = 
-  fastled/FastLED@^3.6.0</code></pre></div>
-<p><strong>Problem:</strong> <code>region &#x27;iram0_0_seg&#x27; overflowed</code></p>
-<p><strong>Solution:</strong> Enable PSRAM or reduce code size:</p>
-<div class="code-block"><div class="code-head"><span>INI</span></div><pre><code class="language-ini">board_build.arduino.memory_type = qio_opi
-board_build.partitions = custom_8mb.csv</code></pre></div>
-<h3 id="filesystem-upload-issues">Filesystem Upload Issues<a class="heading-anchor" href="#filesystem-upload-issues" aria-label="Link to this section">#</a></h3>
-<p><strong>Problem:</strong> <code>Error: File system image not found</code></p>
-<p><strong>Solution:</strong></p>
-<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-t</span> buildfs</code></pre></div>
-<p><strong>Problem:</strong> <code>Upload failed: No such file or directory</code></p>
-<p><strong>Solution:</strong> Ensure ESP32 connected and in download mode</p>
-<hr>
-<h2 id="next-steps">Next Steps<a class="heading-anchor" href="#next-steps" aria-label="Link to this section">#</a></h2>
-<p><strong>Ready to develop</strong><br>
-<strong><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener">User Guide</a></strong> - Master the features first<br>
-<strong><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/HARDWARE_GUIDE.md" target="_blank" rel="noopener">Hardware Guide</a></strong> - Understand the hardware<br>
-<strong><a href="https://github.com/LouisHitchcock/FPVGate/blob/main/docs/FEATURES.md" target="_blank" rel="noopener">Features Guide</a></strong> - Learn the architecture</p>
-<hr>
-<p><strong>Questions? <a href="https://github.com/LouisHitchcock/FPVGate/discussions" target="_blank" rel="noopener">GitHub Discussions</a> | <a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener">Report Issues</a></strong></p>
+<p>Diagnose build and upload failures by stage rather than changing board memory
+modes or partition tables blindly. Always start by noting your exact <code>-e &lt;ENV&gt;</code>
+name, current <code>git rev-parse --short HEAD</code> and the <strong>first</strong> error line printed
+by PlatformIO.</p>
+<h3 id="package-resolution-errors">Package resolution errors<a class="heading-anchor" href="#package-resolution-errors" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>Error: Could not find the package with &#x27;espressif32&#x27; requirements</code>
+or library version mismatch.</li><li><strong>Cause:</strong> stale PlatformIO cache or running under MSYS/Git Bash on Windows.</li><li><strong>Fix:</strong> run from PowerShell (Windows) or a standard shell (Linux/macOS),
+keep the exact pinned versions declared in <code>targets/*.ini</code>
+(<code>espressif32@6.9.0</code>, <code>FastLED@3.10.3</code>, <code>AsyncTCP@3.5.0</code>,
+<code>ESPAsyncWebServer@3.12.1</code>, <code>ArduinoJson@7.2.0</code>, <code>ElegantOTA@3.1.7</code>), and
+refresh the environment dependencies:</li></ul>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> pkg install <span class="tok-flag">-e</span> FPVGateC5MKAIO</code></pre></div>
+<ul><li><strong>Success signal:</strong> <code>pio run -e FPVGateC5MKAIO</code> proceeds directly to
+compiling <code>.pio/build/FPVGateC5MKAIO/src/main.cpp.o</code>.</li></ul>
+<h3 id="compiler-errors">Compiler errors<a class="heading-anchor" href="#compiler-errors" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>fatal error: ArduinoJson.h: No such file or directory</code> or
+missing header under <code>lib/</code>.</li><li><strong>Cause:</strong> building without <code>-e &lt;ENV&gt;</code> (or editing <code>platformio.ini</code> instead
+of selecting a checked-in target).</li><li><strong>Fix:</strong> pass an explicit target (<code>pio run -e ESP32S3</code>), and confirm the
+missing file exists in the repository before modifying build flags.</li><li><strong>Success signal:</strong> zero compiler errors and a clean <code>Linking .pio/build/&lt;ENV&gt;/firmware.elf</code> line.</li></ul>
+<h3 id="linker-and-memory-overflow-errors">Linker and memory overflow errors<a class="heading-anchor" href="#linker-and-memory-overflow-errors" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>region &#x27;iram0_0_seg&#x27; overflowed</code> or <code>section &#x27;.flash.text&#x27; will not fit</code>.</li><li><strong>Do not</strong> add <code>board_build.arduino.memory_type = qio_opi</code> or swap partition
+tables as a blanket fix. <code>ESP32S3</code> (DevKitC-1 N8) has <strong>no PSRAM</strong>; forcing
+<code>qio_opi</code> on an N8 module stops it from booting, and flash partition size is
+a separate constraint from instruction RAM (<code>iram0_0_seg</code>).</li><li><strong>Fix:</strong> inspect what changed since the last clean commit, remove unnecessary
+<code>IRAM_ATTR</code> placements from non-ISR functions, and inspect the memory summary
+printed by PlatformIO (<code>RAM:</code> and <code>Flash:</code> percentages) or the <code>.map</code> file.</li><li><strong>Success signal:</strong> <code>Checking size .pio/build/&lt;ENV&gt;/firmware.elf</code> completes
+with <code>SUCCESS</code> and <code>firmware.bin</code> stays within the 2 MB (<code>2097152</code> byte) app
+slot verified by <code>tests/ota-size-guard.test.js</code>.</li></ul>
+<h3 id="littlefs-filesystem-build-or-upload-errors">LittleFS filesystem build or upload errors<a class="heading-anchor" href="#littlefs-filesystem-build-or-upload-errors" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>Error: File system image not found</code> or <code>gzip_assets</code> fails
+under Git Bash on Windows.</li><li><strong>Fix:</strong> run from PowerShell and build the filesystem explicitly for the same
+environment before uploading:</li></ul>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> buildfs
+<span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> uploadfs</code></pre></div>
+<ul><li><strong>Success signal:</strong> <code>gzip_assets:</code> prints the compressed KB savings and
+PlatformIO outputs <code>Building .pio/build/&lt;ENV&gt;/littlefs.bin</code>.</li></ul>
+<h3 id="usb-enumeration-and-upload-errors">USB enumeration and upload errors<a class="heading-anchor" href="#usb-enumeration-and-upload-errors" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>A fatal error occurred: Failed to connect to ESP32-S3: No serial data received</code>
+or <code>could not open port &#x27;COM18&#x27;</code>.</li><li><strong>Cause:</strong> charge-only USB cable, plugging into the C5 socket instead of the
+S3 socket on a C5MK AIO, another terminal holding the COM port open, or the
+board not entering download mode.</li><li><strong>Fix:</strong> close any open serial monitor, confirm you are connected to the S3
+USB-C port with a data cable, pass <code>--upload-port &lt;PORT&gt;</code> explicitly, and if
+the port still refuses sync, hold <strong>BOOT</strong>, tap <strong>RESET</strong>, release <strong>BOOT</strong>
+and retry.</li><li><strong>Success signal:</strong> <code>Hash of data verified.</code> followed by <code>Hard resetting via RTS pin...</code>.</li></ul>
+<h3 id="board-fails-to-boot-after-flashing">Board fails to boot after flashing<a class="heading-anchor" href="#board-fails-to-boot-after-flashing" aria-label="Link to this section">#</a></h3>
+<ul><li><strong>Symptom:</strong> <code>Upload</code> reported <code>Hash of data verified.</code>, but no hotspot or
+<code>192.168.7.1</code> adapter appears.</li><li><strong>Cause:</strong> flashing a PSRAM environment (<code>FPVGateC5MKAIO</code> / <code>WaveshareS3ETH</code>)
+onto a non-PSRAM DevKitC-1 N8, or missing <code>boot_app0.bin</code> / <code>partitions.bin</code>
+after a chip erase.</li><li><strong>Fix:</strong> open <code>pio device monitor -b 115200</code> and press <strong>RESET</strong> to read the
+ROM boot message, confirm your target matches the physical board, and perform
+a full five-part recovery flash from
+<a href="api-reference.html#14-firmware-releases-and-ota-updates">Firmware releases and OTA updates</a>.</li></ul>
+<h3 id="what-to-include-in-a-build-issue-report">What to include in a build issue report<a class="heading-anchor" href="#what-to-include-in-a-build-issue-report" aria-label="Link to this section">#</a></h3>
+<p>When opening a GitHub issue for a build problem, include:</p>
+<ol><li>Your operating system, shell (for example PowerShell 5.1 on Windows 11) and
+<code>pio --version</code>.</li><li>The commit hash (<code>git rev-parse --short HEAD</code>) and exact <code>-e &lt;ENV&gt;</code> target.</li><li>The full command you ran and the <strong>first</strong> error block (not only the final
+<code>[FAILED]</code> summary line).</li></ol>
 </article>
 <nav class="dev-pager" aria-label="Pages"><a class="prev" href="api-reference.html"><span>Previous</span>API Reference</a></nav>
 </main>

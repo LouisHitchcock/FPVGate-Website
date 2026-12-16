@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Device settings | FPVGate Docs</title>
+<meta name="description" content="Receiver selection, Novacore filtering, battery monitoring safety, connections, ELRS and LEDs.">
+<link rel="alternate" type="text/markdown" href="md/settings-device.md" title="Device (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/settings-device.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs-mockups/settings-device.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Device settings | FPVGate Docs">
+<meta property="og:description" content="Receiver selection, Novacore filtering, battery monitoring safety, connections, ELRS and LEDs.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Configure &amp; race</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Device</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html" aria-current="page">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/settings-device.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="device-settings">Device settings</h1>
+<p class="mk-lead">Configure receiver mode, Novacore filtering, battery monitoring, Wi-Fi/Ethernet, ELRS and LEDs.</p>
+<dl class="mk-glance"><div><dt>Audience</dt><dd>Everyone</dd></div><div><dt>Before you start</dt><dd>Configuration open on the gate</dd></div></dl>
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#receiver-battery">Receiver &amp; battery</a></li><li class="lvl3"><a href="#receiver-and-signal-filtering">Receiver and signal filtering</a></li><li class="lvl3"><a href="#battery-monitoring">Battery monitoring</a></li><li class="lvl2"><a href="#connections">Connections</a></li><li class="lvl2"><a href="#radio-control-elrs">Radio control (ELRS)</a></li><li class="lvl2"><a href="#leds-gate-control">LEDs &amp; gate control</a></li></ul></details>
+<div class="mk-body">
+<div id="settingsAccordion"><section class="mk-setting-group"><h2 id="receiver-battery">Receiver &amp; battery</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/novacore-config-device.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Receiver &amp; battery on a Novacore AIO showing receiver selection and signal filtering controls"><img src="../images/docs/firmware/novacore-config-device.webp" width="1600" height="1000" alt="Receiver &amp; battery on a Novacore AIO showing receiver selection and signal filtering controls" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/novacore-config-device-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Receiver &amp; battery on a Novacore AIO showing receiver selection and signal filtering controls"><img src="../images/docs/firmware/novacore-config-device-light.webp" width="1600" height="1000" alt="Receiver &amp; battery on a Novacore AIO showing receiver selection and signal filtering controls" loading="lazy" decoding="async"></a><figcaption>Receiver &amp; battery on a Novacore AIO showing receiver selection and signal filtering controls.</figcaption></figure>
+                                <h3 id="receiver-and-signal-filtering">Receiver and signal filtering</h3>
+                                <ul>
+                                    <li><strong>Receiver Module</strong> (Gate EEPROM): choose <strong>RX5808</strong>, <strong>Novacore</strong>, or <strong>ESP32-C5 Multi-Pilot</strong>. On a <strong>FPVGate C5MK AIO</strong>, firmware locks receiver mode to ESP32-C5 Multi-Pilot.</li>
+                                    <li><strong>Novacore signal filtering</strong> (visible only when Receiver Module is <strong>Novacore</strong>):
+                                        <ul>
+                                            <li><strong>Kalman Filter</strong> (on, Strength <code>2.0</code>, range <code>1.0&ndash;15.0</code>, step <code>0.5</code>)</li>
+                                            <li><strong>Median Filter</strong> (off, 3-sample median)</li>
+                                            <li><strong>Moving Average</strong> (off, 7-sample window)</li>
+                                            <li><strong>EMA Low-Pass</strong> (off, Alpha <code>0.15</code>, range <code>0.05&ndash;0.80</code>, step <code>0.05</code>)</li>
+                                            <li><strong>Step Limiter</strong> (on, Max Step <code>20</code>, range <code>5&ndash;50</code>)</li>
+                                        </ul>
+                                        Stacking multiple smoothing filters adds detection lag and flattens brief pass peaks. Click <strong>Restore Defaults</strong> before retuning if passes begin to feel delayed.</li>
+                                </ul>
+                                <h3 id="battery-monitoring">Battery monitoring</h3>
+                                <p>Stock firmware compiles battery telemetry for <code>SeeedXIAOESP32S3</code>, <code>ESP32S3</code>, <code>XIAOS3Plus</code>, and <code>LilyGOTEnergyS3</code>. Stock <code>FPVGateC5MKAIO</code>, <code>FPVGateAIO</code>, and <code>WaveshareS3ETH</code> builds do not compile the battery monitor UI.</p>
+                                <div class="warning-box">
+                                    <p><strong>Hardware voltage-divider warning:</strong> Changing <strong>Voltage Divider Ratio</strong> in software only scales the displayed reading; it cannot protect the ESP32-S3 ADC pin from overvoltage. The default <code>2.0</code> ratio is for a 1S (4.2&nbsp;V) 2:1 divider only. For 2S&ndash;6S packs on DIY boards, fit a resistor pair from the <a href="wiring.html">wiring divider table</a> and measure the ADC pin with a multimeter before connecting.</p>
+                                </div>
+                                <ul>
+                                    <li><strong>Battery Monitoring</strong> (Gate EEPROM, default off): enables the header voltage indicator and low-voltage alarm modal.</li>
+                                    <li><strong>Battery Type:</strong> LiPo (<code>3.0&ndash;4.2&nbsp;V</code>, default), LiPoHV (<code>3.0&ndash;4.35&nbsp;V</code>), or Li-Ion/18650 (<code>2.5&ndash;4.2&nbsp;V</code>).</li>
+                                    <li><strong>Cell Count:</strong> <code>1S&ndash;6S</code> (default <code>4S</code>), <strong>Voltage Divider Ratio</strong> (<code>1.0&ndash;20.0</code>, step <code>0.1</code>, default <code>2.0</code>), and <strong>Low Battery Alarm (per cell)</strong> (default <code>3.50&nbsp;V</code>, <code>0.1&nbsp;V</code> hysteresis, 30&nbsp;s dismiss cooldown).</li>
+                                </ul>
+                            </section><section class="mk-setting-group"><h2 id="connections">Connections</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/config-wifi.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Connections"><img src="../images/docs/firmware/config-wifi.webp" width="1600" height="1123" alt="Connections" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/config-wifi-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Connections"><img src="../images/docs/firmware/config-wifi-light.png" width="1600" height="1123" alt="Connections" loading="lazy" decoding="async"></a><figcaption>Connections: Wi-Fi station settings, custom Gate Name, linked timers and LED controller list.</figcaption></figure>
+                                <ul>
+                                    <li><strong>Wi-Fi network:</strong> SSID and password (max 32 chars each). Clicking <strong>Apply WiFi Settings</strong> saves to EEPROM and reboots the gate to join your network.</li>
+                                    <li><strong>Gate identity:</strong> custom <strong>Gate Name</strong> (up to 23 chars), advertised in UDP discovery, Timing API v1, RotorHazard, and scoring apps.</li>
+                                    <li><strong>Ethernet (Wired LAN)</strong> (visible on Ethernet boards such as Waveshare S3-ETH only): <strong>Use Static IP</strong> (default off), <strong>Static / Fallback IP</strong> (<code>192.168.8.1</code>), <strong>Subnet Mask</strong> (<code>255.255.255.0</code>), optional Gateway/DNS, and <strong>DHCP Fallback Timeout</strong> (default <code>45&nbsp;s</code>, range <code>5&ndash;120&nbsp;s</code>).</li>
+                                    <li><strong>LED controllers:</strong> add up to 10 network IPv4 HTTP controllers (other FPVGate units, WLED/custom gate boxes). Click <strong>Find devices</strong> to scan hotspot clients and mDNS, enter an IP manually if discovery finds nothing, then press <strong>Flash</strong> to verify reachability. Controllers that fail 3 consecutive deliveries back off automatically for 30&nbsp;s.</li>
+                                    <li><strong>Linked timers</strong> (RX5808 and Novacore only; hidden in C5 multi-pilot mode): assign <strong>Personal</strong>, <strong>Master</strong>, or <strong>Slave</strong> roles across up to 6 gates on one LAN. See <a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a> for full setup and drop-out recovery.</li>
+                                </ul>
+                            </section><section class="mk-setting-group"><h2 id="radio-control-elrs">Radio control (ELRS)</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/config-elrs.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Radio control (ELRS)"><img src="../images/docs/firmware/config-elrs.webp" width="1600" height="1123" alt="Radio control (ELRS)" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/config-elrs-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Radio control (ELRS)"><img src="../images/docs/firmware/config-elrs-light.png" width="1600" height="1123" alt="Radio control (ELRS)" loading="lazy" decoding="async"></a><figcaption>Radio control (ELRS): bind a dedicated DVR Rec switch on hotspot Wi-Fi channel 1.</figcaption></figure>
+                                <p>Start and stop races from an ExpressLRS transmitter switch via ESP-NOW backpack packets. Stored in ESP32 NVS (not included in Config Backup).</p>
+                                <p><strong>Prerequisites:</strong> requires an <strong>ESP32-C5</strong> receiver and the gate running in <strong>Wi-Fi hotspot mode</strong> (moves the AP to Wi-Fi channel 1).</p>
+                                <div class="warning-box">
+                                    <p><strong>Never map the ELRS race trigger to your arm switch.</strong> Map ExpressLRS <strong>DVR Rec</strong> to a dedicated spare toggle or momentary switch so arming a quad never starts or stops a heat accidentally.</p>
+                                </div>
+                                <ol>
+                                    <li>Switch on <strong>Enable ELRS backpack</strong>, enter your ExpressLRS <strong>Binding phrase</strong> (1&ndash;63 chars; hashed on the gate into your UID and never stored in plaintext), and leave <strong>Start and stop races from the radio</strong> ticked.</li>
+                                    <li>Click <strong>Save and restart</strong> (the gate reboots in 2&nbsp;seconds).</li>
+                                    <li>Test safely with no live heat: flip your mapped <strong>DVR Rec</strong> switch and confirm incoming switch frames increment under Radio control (ELRS) status. Use <strong>Swap the Start and Stop positions</strong> if the switch direction is inverted, or disable the backpack and tick <strong>Forget pairing</strong> to clear the UID.</li>
+                                </ol>
+                            </section><section class="mk-setting-group"><h2 id="leds-gate-control">LEDs &amp; gate control</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/config-led.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: LEDs &amp; gate control"><img src="../images/docs/firmware/config-led.webp" width="1600" height="1123" alt="LEDs &amp; gate control" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/config-led-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: LEDs &amp; gate control"><img src="../images/docs/firmware/config-led-light.png" width="1600" height="1123" alt="LEDs &amp; gate control" loading="lazy" decoding="async"></a><figcaption>LEDs &amp; gate control: configure onboard strip length, preset animation and remote controller triggers.</figcaption></figure>
+                                <p><strong>Strip length vs network controllers:</strong> <strong>Number of LEDs</strong> (<code>1&ndash;64</code>) sets the physical WS2812 LED count wired to this gate's data pin. Separate network gate LED controllers (up to 10) are registered under <strong>Connections &rarr; LED controllers</strong>.</p>
+                                <ul>
+                                    <li><strong>Device LEDs (Gate EEPROM, instant apply):</strong> 10 presets (<code>Off</code>, <code>Solid Colour</code>, <code>Rainbow Wave</code>, <code>Color Fade</code> default, <code>Fire</code>, <code>Ocean</code>, <code>Police</code>, <code>Strobe</code>, <code>Comet</code>, <code>Pilot Colour</code>), preset colours, <strong>Animation Speed</strong> (<code>1&ndash;20</code>, default <code>5</code>), <strong>LED Brightness</strong> (<code>0&ndash;255</code>, default <code>120</code>), <strong>Number of LEDs</strong> (<code>1&ndash;64</code>), and <strong>Manual LED Control</strong> (blocks race events from overriding the strip).</li>
+                                </ul>
+                                <div class="c5-table-scroll"><table class="c5-table"><caption>LED trigger behaviour by target</caption><thead><tr><th scope="col">Setting</th><th scope="col">Gate onboard/strip LEDs</th><th scope="col">Browser (<code>localStorage</code>)</th><th scope="col">Remote HTTP LED controllers</th></tr></thead><tbody>
+                                    <tr><th scope="row">Manual LED Control</th><td>Locks strip to selected preset</td><td>Not affected</td><td>Not affected</td></tr>
+                                    <tr><th scope="row">Light gates on race events</th><td>Always follows gate events unless Manual override is on</td><td>Not affected</td><td>Master switch enabling Start, Stop, Lap, and Leader Colour webhooks</td></tr>
+                                    <tr><th scope="row">Per-controller event chips</th><td>Not affected</td><td>Not affected</td><td>Selects which events (<code>Race start</code>, <code>Race stop</code>, <code>Every lap</code>, <code>Leader colour</code>) fire for each IP</td></tr>
+                                    <tr><th scope="row">Leader colour rule</th><td>Updates when Leader colour fires</td><td>Stored per browser (<code>Off</code>, Most laps, Fastest lap, Fastest 3, Most recent, Fastest average)</td><td>Sends <code>POST /RaceColor?color=RRGGBB</code> when enabled</td></tr>
+                                </tbody></table></div>
+                            </section></div>
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="settings-race.html"><span>&larr; Previous</span><strong>Race setup</strong><em>Configure lap and time limits, pilot channels, IMD6 presets and saved tracks.</em></a><a class="mk-next-card is-next" href="settings-interface.html"><span>Next &rarr;</span><strong>Interface</strong><em>Switch Event and Practice workflows, choose an Event Director layout, set themes and copy OBS URLs.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20settings-device.html%20-%20&amp;body=Page%3A%20settings-device.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/settings-device.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="settings-race.html">&larr; Race setup</a><a class="next" href="settings-interface.html">Interface &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#receiver-battery">Receiver &amp; battery</a></li><li class="lvl3"><a href="#receiver-and-signal-filtering">Receiver and signal filtering</a></li><li class="lvl3"><a href="#battery-monitoring">Battery monitoring</a></li><li class="lvl2"><a href="#connections">Connections</a></li><li class="lvl2"><a href="#radio-control-elrs">Radio control (ELRS)</a></li><li class="lvl2"><a href="#leds-gate-control">LEDs &amp; gate control</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

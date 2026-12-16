@@ -1,0 +1,55 @@
+# FPVGate documentation
+
+> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Preview documentation for firmware v1.9.1-rc.1 (paired with C5MK v1.3.1). Timing API v1 (HTTP/JSON, WebSocket, Server-Sent Events and UDP discovery on port 39491) was introduced in v1.9.1. Legacy RotorHazard bridge routes are also documented.
+
+Focused topics grouped by intent. Fetch a page Markdown file for detail, or llms-full.txt for everything.
+
+## Start here
+- [Introduction](md/introduction.md): How FPVGate times laps from your 5.8 GHz VTX signal, and whether to take the prebuilt or DIY path.
+- [Official hardware](md/official-hardware.md): Compare C5MK AIO and Novacore AIO, identify ports, and record your first timed lap.
+
+## Build & flash
+- [Wiring & 3D prints](md/wiring.md): Interactive board wiring configurator with verified pin maps, battery divider sizing and printable enclosures.
+- [Flash firmware](md/flashing.md): Update a working gate, install on a blank board, or recover a gate that will not boot.
+- [SD card](md/sdcard.md): Format a FAT32 microSD card, lay out voice packs cleanly and recover from stalled saves.
+- [Networking](md/networking.md): Connect over Wi-Fi hotspot (192.168.4.1), USB (192.168.7.1), router Wi-Fi or Waveshare Ethernet (192.168.8.1).
+
+## Configure & race
+- [Settings overview](md/settings.md): Navigate the four Configuration groups and understand where each setting is stored.
+- [Race setup](md/settings-race.md): Lap and heat limits, pilots and channels, IMD6 presets, audio summary and saved tracks.
+- [Device](md/settings-device.md): Receiver selection, Novacore filtering, battery monitoring safety, connections, ELRS and LEDs.
+- [Interface](md/settings-interface.md): Event and Practice workflow toggles, all four Event Director layouts, themes and OBS overlays.
+- [Maintenance](md/settings-maintenance.md): Receiver Tuning waterfall, firmware updates, backup coverage and Diagnostics.
+- [Calibration](md/calibration.md): Calibrate RX5808, Novacore and C5MK gates, understand crossing detection and fix laps with Visual Marshal.
+- [Practice & race history](md/practice.md): Gate 1 timing, Practice Mode 63-lap window, live false-lap discard and Race History exports.
+- [Voice & audio](md/audio.md): Firmware-accurate beep samples, spoken callouts, Muted behaviour and offline voice packs.
+- [Event mode](md/event-mode.md): Complete 12-pilot club night walkthrough covering Guided, Club, Node Editor and Custom layouts.
+- [Node editor](md/node-editor.md): Visual multi-stage event builder: 12-pilot A/B-Main walkthrough, all 15 node types, drafts and seeding.
+- [Multi-pilot & multi-timer](md/multi-pilot.md): Choose between one 8-pilot C5MK gate and linked RX5808/Novacore timers on a shared LAN.
+
+## Reference
+- [Troubleshooting](md/troubleshooting.md): Symptom decision table for connection, SD card, C5 link, lap counting, audio and update problems.
+- [Integrations & API](md/integrations.md): Connect RotorHazard, OBS overlays, ELRS radios and custom timing software to FPVGate.
+
+## Developers
+- [Integration quickstart](md/quickstart.md): Discover a gate, stream passes over WebSocket, replay missed passes, tune slots, control races and fetch results, with curl, JavaScript and Python examples.
+- [API overview](md/api-overview.md): Base URLs, route map, error response shapes and build-flag behaviour.
+- [Timing API v1](md/api-timing.md): Discovery, gate identity, pass replay, slot tuning, race state and results.
+- [Streams & events](md/api-streams.md): WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.
+- [Race control](md/api-race.md): C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.
+- [History & events](md/api-history.md): Saved races, uploads, Event Director document revisions and binary RSSI traces.
+- [Configuration routes](md/api-config.md): Tracks, configuration fields, ELRS, system info, logs, storage and self-test.
+- [LEDs & calibration routes](md/api-devices.md): WS2812 LED control, buzzer volume, calibration samples and LED controller webhooks.
+- [Firmware & OTA API](md/api-firmware.md): Hosted S3 & C5MK Firmware Releases API (api.fpvgate.xyz), esptool offsets and on-device OTA.
+- [Legacy endpoints](md/api-legacy.md): Legacy timer control, RotorHazard bridge and GET /api/rh/passes replay.
+- [Setup & build](md/dev-setup.md): Install PlatformIO, build firmware and LittleFS images, and upload safely.
+- [Project structure](md/dev-structure.md): Repository entry points, firmware modules, web assets, targets and tests.
+- [Firmware](md/dev-firmware.md): Task layout, verified route example, debugging macros and target monitor baud rates.
+- [Web UI](md/dev-web.md): Editing data/, LittleFS gzip staging, C5 lap arrays, themes and i18n locale keys.
+- [Testing](md/dev-testing.md): Verified Jest, Python, native C++, Playwright and live Timing API test matrix.
+- [Contributing](md/dev-contributing.md): Patch workflow, lib/VERSION/version.h, package_release.py and CI release gates.
+- [Build troubleshooting](md/dev-troubleshooting.md): Diagnose PlatformIO package, compiler, linker, LittleFS, USB and boot errors.
+
+## Tools
+- [llms-full.txt](llms-full.txt): every topic above concatenated.
+- [search-index.json](search-index.json): pages, sections, aliases and API endpoints for search.

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="442" viewBox="0 0 960 442" role="img" aria-label="FPVGate networking topology showing four connection paths: Wi-Fi Hotspot, USB-C RNDIS, Router Wi-Fi, and Wired Ethernet">
+  <defs>
+    
+    <marker id="arrAcc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#6FB2F2"/></marker>
+    <marker id="arrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#55A06E"/></marker>
+    <marker id="arrWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#C48A2C"/></marker>
+    <marker id="arrErr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#D2543F"/></marker>
+    <marker id="arrInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#A0A4AB"/></marker>
+    
+    <style>
+      .bg { fill: #14161A; }
+      .panel { fill: #1B1E23; stroke: #2B2F36; stroke-width: 1; }
+      .sub { fill: #22262C; stroke: #2B2F36; stroke-width: 1; }
+      .inset { fill: #101216; stroke: #2B2F36; stroke-width: 1; }
+      .grid { stroke: #2B2F36; stroke-width: 1; }
+      .rule { stroke: #3D434C; stroke-width: 1; }
+      .title { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+      .subt { fill: #A0A4AB; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; }
+      .kicker { fill: #71767E; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.06em; }
+      .h3 { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; }
+      .lbl { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 500; }
+      .body { fill: #A0A4AB; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; }
+      .muted { fill: #71767E; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11px; }
+      .mono { fill: #E9EAEC; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }
+      .mono-m { fill: #A0A4AB; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; }
+      .mono-a { fill: #6FB2F2; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-ok { fill: #55A06E; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-w { fill: #C48A2C; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-e { fill: #D2543F; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="960" height="442" rx="8" class="bg"/>
+  <rect x="16" y="16" width="928" height="410" rx="5" class="panel"/>
+
+  <text x="36" y="46" class="title">Four ways to connect to FPVGate</text>
+  <text x="36" y="65" class="subt">Choose the path that matches your board and operating system; every path serves the same web app and API</text>
+  <line x1="36" y1="78" x2="924" y2="78" class="rule"/>
+
+  <text x="54" y="100" class="kicker">CONNECTION PATH</text>
+  <text x="228" y="100" class="kicker">HOW TO CONNECT</text>
+  <text x="524" y="100" class="kicker">GATE ADDRESS</text>
+  <text x="738" y="100" class="kicker">BOARDS / NOTES</text>
+  
+  <rect x="36" y="112" width="888" height="66" rx="4" class="inset"/>
+  <rect x="36" y="112" width="3" height="66" rx="1" fill="#55A06E"/>
+  <text x="54" y="140" class="h3">1. Wi-Fi hotspot</text>
+  <text x="54" y="158" class="muted">Phone, tablet or laptop</text>
+
+  <rect x="228" y="123" width="254" height="44" rx="3" class="sub"/>
+  <text x="240" y="141" class="body">Join SSID <tspan class="mono-ok">FPVGate_XXXX</tspan></text>
+  <text x="240" y="158" class="muted">Password: <tspan class="mono-ok">fpvgate1</tspan></text>
+
+  <line x1="484" y1="145" x2="516" y2="145" stroke="#55A06E" stroke-width="1.6" marker-end="url(#arrOk)"/>
+
+  <rect x="524" y="123" width="194" height="44" rx="3" class="panel" stroke="#55A06E" stroke-width="1.2"/>
+  <text x="621" y="149" text-anchor="middle" class="mono-ok">http://192.168.4.1</text>
+  
+
+  <text x="738" y="141" class="lbl">All boards</text>
+  <text x="738" y="158" class="muted">Works standalone at any field</text>
+  <rect x="36" y="188" width="888" height="66" rx="4" class="inset"/>
+  <rect x="36" y="188" width="3" height="66" rx="1" fill="#6FB2F2"/>
+  <text x="54" y="216" class="h3">2. USB-C (Win / Linux)</text>
+  <text x="54" y="234" class="muted">Direct tethered cable</text>
+
+  <rect x="228" y="199" width="254" height="44" rx="3" class="sub"/>
+  <text x="240" y="217" class="body">Native ESP32-S3 USB-C port</text>
+  <text x="240" y="234" class="muted">Creates RNDIS USB network adapter</text>
+
+  <line x1="484" y1="221" x2="516" y2="221" stroke="#6FB2F2" stroke-width="1.6" marker-end="url(#arrAcc)"/>
+
+  <rect x="524" y="199" width="194" height="44" rx="3" class="panel" stroke="#6FB2F2" stroke-width="1.2"/>
+  <text x="621" y="225" text-anchor="middle" class="mono-a">http://192.168.7.1</text>
+  
+
+  <text x="738" y="217" class="lbl">6 shipping S3 boards</text>
+  <text x="738" y="234" class="muted">Windows and Linux only (not macOS)</text>
+  <rect x="36" y="264" width="888" height="66" rx="4" class="inset"/>
+  <rect x="36" y="264" width="3" height="66" rx="1" fill="#C48A2C"/>
+  <text x="54" y="292" class="h3">3. Router Wi-Fi</text>
+  <text x="54" y="310" class="muted">Shared club or home LAN</text>
+
+  <rect x="228" y="275" width="254" height="44" rx="3" class="sub"/>
+  <text x="240" y="293" class="body">Save Wi-Fi SSID in Configuration</text>
+  <text x="240" y="310" class="muted">Gate obtains router DHCP lease</text>
+
+  <line x1="484" y1="297" x2="516" y2="297" stroke="#C48A2C" stroke-width="1.6" marker-end="url(#arrWarn)"/>
+
+  <rect x="524" y="275" width="194" height="44" rx="3" class="panel" stroke="#C48A2C" stroke-width="1.2"/>
+  <text x="621" y="294" text-anchor="middle" class="mono-w">http://fpvgate.local</text>
+  <text x="621" y="310" text-anchor="middle" class="muted">or router DHCP IP address</text>
+
+  <text x="738" y="293" class="lbl">All boards</text>
+  <text x="738" y="310" class="muted">Required for linked timers and LAN</text>
+  <rect x="36" y="340" width="888" height="66" rx="4" class="inset"/>
+  <rect x="36" y="340" width="3" height="66" rx="1" fill="#A0A4AB"/>
+  <text x="54" y="368" class="h3">4. Wired Ethernet</text>
+  <text x="54" y="386" class="muted">PoE / RJ45 cable</text>
+
+  <rect x="228" y="351" width="254" height="44" rx="3" class="sub"/>
+  <text x="240" y="369" class="body">Router DHCP or direct laptop</text>
+  <text x="240" y="386" class="muted">Direct laptop static IP: <tspan class="mono">192.168.8.2/24</tspan></text>
+
+  <line x1="484" y1="373" x2="516" y2="373" stroke="#A0A4AB" stroke-width="1.6" marker-end="url(#arrInk)"/>
+
+  <rect x="524" y="351" width="194" height="44" rx="3" class="panel" stroke="#A0A4AB" stroke-width="1.2"/>
+  <text x="621" y="370" text-anchor="middle" class="mono">http://192.168.8.1</text>
+  <text x="621" y="386" text-anchor="middle" class="muted">fallback (or router DHCP IP)</text>
+
+  <text x="738" y="369" class="lbl">Waveshare S3-ETH</text>
+  <text x="738" y="386" class="muted">Pauses USB net while ETH linked</text>
+</svg>

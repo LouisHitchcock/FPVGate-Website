@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Testing | FPVGate Docs</title>
+<meta name="description" content="Verified Jest, Python, native C++, Playwright and live Timing API test matrix.">
+<link rel="alternate" type="text/markdown" href="md/dev-testing.md" title="Testing (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/dev-testing.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs-mockups/dev-testing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Testing | FPVGate Docs">
+<meta property="og:description" content="Verified Jest, Python, native C++, Playwright and live Timing API test matrix.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Developers</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Testing</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html" aria-current="page">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/dev-testing.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="testing">Testing</h1>
+<p class="mk-lead">Verified Jest, Python, native C++, Playwright and live Timing API test matrix.</p>
+
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#automated-test-matrix">Automated test matrix</a></li><li class="lvl2"><a href="#quick-first-test-browser-beep-parity">Quick first test: browser beep parity</a></li><li class="lvl2"><a href="#hardware-bench-verification-cases">Hardware bench verification cases</a></li><li class="lvl2"><a href="#detector-simulation-vs-synthetic-api-tests">Detector simulation vs synthetic API tests</a></li></ul></details>
+<div class="mk-body">
+<h2 id="automated-test-matrix">Automated test matrix<a class="heading-anchor" href="#automated-test-matrix" aria-label="Link to this section">#</a></h2>
+<p>FPVGate ships host-side tests across Jest, Node, Python and native C++17, plus
+optional live-gate and browser checks. Run all commands from the repository
+root:</p>
+<div class="table-wrap"><table><thead><tr><th>Suite</th><th>Command</th><th>Dependencies</th><th>Hardware needed?</th><th>What it covers</th></tr></thead><tbody><tr><td><strong>Jest frontend &amp; C++ config/storage</strong></td><td><code>npm test --prefix tests -- --runInBand</code></td><td>Node 24+, <code>npm install --prefix tests</code>, <code>g++</code></td><td>No</td><td>Browser beeps, locales, Event Director, lap discard, C5 calibration preview, OTA size guard, <code>config-c5mk-aio.test.js</code> (compiles <code>Config</code> for all 6 shipping boards), <code>storage-replacement.test.js</code></td></tr><tr><td><strong>FPVScores offline export</strong></td><td><code>node --test tests/event-fpvscores.test.mjs</code></td><td>Node 24+</td><td>No</td><td>Event JSON to FPVScores export payload</td></tr><tr><td><strong>Python uploader &amp; release contracts</strong></td><td><code>python -m unittest discover -s tests -p &quot;test_*release.py&quot; -v</code> and <code>python -m unittest discover -s tests -p test_fpvscores_uploader.py -v</code></td><td>Python 3.11+</td><td>No</td><td><code>package_release.py</code> manifest/offsets, R2 delivery checks, FPVScores uploader</td></tr><tr><td><strong>Native C++ eight-slot C5 test</strong></td><td><code>bash tests/native/build_c5_slot_test.sh</code></td><td><code>g++</code> (C++17), Bash</td><td>No</td><td>Eight clock-mapped C5 slots with legacy EMA and 95 ms shared-median filters</td></tr><tr><td><strong>Native C++ lap discard</strong></td><td><code>./tests/native/build_lap_discard.ps1</code></td><td><code>g++</code>, PowerShell</td><td>No</td><td>Production <code>C5RaceControl</code> lap discard/restore folding</td></tr><tr><td><strong>Native C++ race control &amp; Event Director</strong></td><td><code>./tests/native/build_race_control.ps1</code> and <code>./tests/native/build_event_director.ps1</code></td><td><code>g++</code>, PowerShell, ArduinoJson headers</td><td>No</td><td>Gate completion, RH pass continuation, Event schedule progression and journal recovery</td></tr><tr><td><strong>Native RH timing simulator</strong></td><td><code>bash tests/native/build_rh_timing_sim.sh</code></td><td><code>g++</code>, Bash</td><td>No</td><td>Runs production <code>lib/C5LINK/c5multipilot.*</code> on PC for RotorHazard timing parity</td></tr><tr><td><strong>Post-soak Python diagnostics</strong></td><td><code>python -m unittest discover -s tests/native -p test_post_soak_diagnostics.py -v</code></td><td>Python 3.11+</td><td>No</td><td>Post-soak trace diagnostics (cross-repo cases skip unless <code>RH_SOURCE</code>/<code>C5_SOURCE</code> are set)</td></tr><tr><td><strong>Live Timing API v1 smoke test</strong></td><td><code>node tests/api-v1-live.mjs http://192.168.7.1</code></td><td>Node 24+</td><td><strong>Yes (live v1.9.1 gate)</strong></td><td>End-to-end <code>/api/v1/info</code>, WebSocket <code>hello</code>/<code>ping</code>/<code>replay</code>, slots and pass checks</td></tr><tr><td><strong>Browser UI checks</strong></td><td><code>node tests/browser/history-ui.cjs</code> and <code>node tests/browser/mobile-ui.cjs</code></td><td>Node 24+, Playwright</td><td>Optional / mock or live gate</td><td>History filters and responsive mobile layouts</td></tr></tbody></table></div>
+<h2 id="quick-first-test-browser-beep-parity">Quick first test: browser beep parity<a class="heading-anchor" href="#quick-first-test-browser-beep-parity" aria-label="Link to this section">#</a></h2>
+<p>Running a single isolated Jest file takes under two seconds and is a good check
+that your local test environment works:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash">npx <span class="tok-flag">--prefix</span> tests jest browser-beep.test.js</code></pre></div>
+<p>Expected passing output:</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">PASS tests/browser-beep.test.js
+  ✓ default and unknown style null preserve the classic crossing beep
+  ✓ soft preset is scheduled and does not change the race start tone
+  ✓ preview and crossing tones wait for suspended browser audio to resume
+  ✓ muted style silences crossing beeps and the race start tone</code></pre></div>
+<p>If someone accidentally changed the <code>classic</code> crossing frequency in
+<code>data/script.js</code> from <code>330</code> Hz to <code>880</code> Hz, Jest fails immediately with
+<code>Expected: 330 / Received: 880</code> on the classic crossing beep assertion.</p>
+<h2 id="hardware-bench-verification-cases">Hardware bench verification cases<a class="heading-anchor" href="#hardware-bench-verification-cases" aria-label="Link to this section">#</a></h2>
+<p>Before merging firmware changes that affect hardware, timing or storage, verify
+each case on a connected board and confirm its explicit pass proof:</p>
+<ol><li><strong>Connectivity:</strong> open <code>http://192.168.4.1</code> (hotspot) and <code>http://192.168.7.1</code>
+(Windows/Linux USB). Pass proof: <code>GET /api/system/info</code> returns HTTP <code>200</code>
+with the expected <code>version</code> and <code>board</code>.</li><li><strong>Self-test and C5 link:</strong> run <code>Run all tests</code> and <code>Run C5 Checks</code> in
+<strong>Configuration -&gt; Diagnostics</strong>. Pass proof: zero <code>fail</code> statuses, C5
+reports <code>online: true</code>, <code>hearsS3: true</code> and <code>0</code> UART errors.</li><li><strong>Lap detection (real VTX):</strong> fly three passes at race power after
+calibration. Pass proof: crossing 1 records Gate 1, crossings 2 and 3 record
+Lap 1 and Lap 2 with zero double counts.</li><li><strong>Configuration persistence:</strong> change <code>minLap</code>, save and reboot the gate.
+Pass proof: <code>GET /config</code> returns the saved value after reboot.</li><li><strong>History and traces:</strong> stop a timed race and open <strong>Race History</strong>. Pass
+proof: the race appears with accurate lap times, exports cleanly to JSON,
+and opens in Visual Marshal when a trace was recorded.</li><li><strong>Offline voice pack:</strong> download a voice pack, disconnect from the internet
+and press <code>Test Callout</code>. Pass proof: spoken audio plays from IndexedDB
+without network errors.</li></ol>
+<h2 id="detector-simulation-vs-synthetic-api-tests">Detector simulation vs synthetic API tests<a class="heading-anchor" href="#detector-simulation-vs-synthetic-api-tests" aria-label="Link to this section">#</a></h2>
+<p>Separate the three levels of timing verification:</p>
+<ul><li><strong>Host C++ detector tests (<code>tests/native/</code>):</strong> feed deterministic RSSI curves
+directly into the production detector. Always start and end each simulated
+pass cleanly <strong>below <code>exit</code></strong> and include dwell time below <code>exit</code> (at least
+300 ms on C5) so the crossing closes cleanly before the next pass begins:</li></ul>
+<div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp"><span class="tok-com">// Example RSSI sweep for enter = 72, exit = 68 (0-255 display scale).</span>
+<span class="tok-com">// Starts at noise floor 45 (below exit), peaks at 155, returns to 45 and</span>
+<span class="tok-com">// dwells below exit for 400 ms before the next pass.</span>
+<span class="tok-kw">const</span> uint8_t kFloor = <span class="tok-num">45</span>;
+<span class="tok-kw">const</span> uint8_t kPeak = <span class="tok-num">155</span>;
+uint64_t tUs = <span class="tok-num">1000000</span>;
+
+<span class="tok-kw">for</span> (<span class="tok-kw">int</span> pass = <span class="tok-num">0</span>; pass &lt; <span class="tok-num">5</span>; pass++) {
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> r = kFloor; r &lt;= kPeak; r += <span class="tok-num">10</span>) {
+        feedSample(slot, tUs, r);
+        tUs += <span class="tok-num">20000</span>; <span class="tok-com">// 20 ms step</span>
+    }
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> r = kPeak; r &gt;= kFloor; r -= <span class="tok-num">10</span>) {
+        feedSample(slot, tUs, r);
+        tUs += <span class="tok-num">20000</span>;
+    }
+    <span class="tok-kw">for</span> (<span class="tok-kw">int</span> dwell = <span class="tok-num">0</span>; dwell &lt; <span class="tok-num">20</span>; dwell++) {
+        feedSample(slot, tUs, kFloor); <span class="tok-com">// 400 ms dwell below exit (68)</span>
+        tUs += <span class="tok-num">20000</span>;
+    }
+}
+<span class="tok-com">// Assert: 5 finalised crossings (Gate 1 + 4 timed laps).</span></code></pre></div>
+<ul><li><strong>Synthetic Timing API events (<code>POST /api/v1/passes/test</code>):</strong> tests your
+external client's WebSocket, SSE and replay handling without touching the RF
+receiver or the gate's internal race table.</li><li><strong>Physical RF testing:</strong> required to qualify antenna placement, adjacent-slot
+cross-talk, real VTX power levels and microSD write latency.</li></ul>
+<hr>
+
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="dev-web.html"><span>&larr; Previous</span><strong>Web UI</strong><em>Editing data/, LittleFS gzip staging, C5 lap arrays, themes and i18n locale keys.</em></a><a class="mk-next-card is-next" href="dev-contributing.html"><span>Next &rarr;</span><strong>Contributing</strong><em>Patch workflow, lib/VERSION/version.h, package_release.py and CI release gates.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20dev-testing.html%20-%20&amp;body=Page%3A%20dev-testing.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/dev-testing.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="dev-web.html">&larr; Web UI</a><a class="next" href="dev-contributing.html">Contributing &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#automated-test-matrix">Automated test matrix</a></li><li class="lvl2"><a href="#quick-first-test-browser-beep-parity">Quick first test: browser beep parity</a></li><li class="lvl2"><a href="#hardware-bench-verification-cases">Hardware bench verification cases</a></li><li class="lvl2"><a href="#detector-simulation-vs-synthetic-api-tests">Detector simulation vs synthetic API tests</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

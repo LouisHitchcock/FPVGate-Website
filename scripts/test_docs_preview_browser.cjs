@@ -19,7 +19,9 @@ const failures = [];
 const fail = (msg) => failures.push(msg);
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({
+    args: ['--mute-audio', '--disable-audio-output', '--autoplay-policy=document-user-activation-required'],
+  });
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const errors = [];
@@ -40,9 +42,9 @@ const fail = (msg) => failures.push(msg);
     const url = BASE + file;
     await page.goto(url, { waitUntil: 'domcontentloaded' });
 
-    // Every content page has the same anatomy: h1, lede, glance row, next step.
+    // Every content page has the same anatomy: h1, lede, next step, markdown alternate.
     if (file !== 'index.html') {
-      for (const sel of ['h1', '.mk-lead', '.mk-glance', '.mk-next', 'link[rel=alternate][type="text/markdown"]']) {
+      for (const sel of ['h1', '.mk-lead', '.mk-next', 'link[rel=alternate][type="text/markdown"]']) {
         if (!(await page.$(sel))) fail(`${file}: missing ${sel}`);
       }
       if ((await page.$$('h1')).length !== 1) fail(`${file}: expected exactly one h1`);
@@ -58,9 +60,12 @@ const fail = (msg) => failures.push(msg);
     }
   }
 
-  // Search.
+  // Search (including all 11 Outline regression queries).
   await page.goto(BASE + 'introduction.html');
-  for (const q of ['calibrat', 'race/start', 'wiring', 'event mode', 'sd card']) {
+  for (const q of [
+    '192.168.7.1', 'COM port', 'no laps', 'enter threshold', 'C5 identity',
+    'R8', 'format SD', 'firmware.bin', '/api/v1/info', 'RSSI', 'USB'
+  ]) {
     await page.keyboard.press('/');
     await page.fill('#mk-search input', q);
     await page.waitForTimeout(100);
@@ -69,11 +74,20 @@ const fail = (msg) => failures.push(msg);
     await page.keyboard.press('Escape');
   }
 
-  // Settings filter keeps a group visible and hides non-matching settings.
-  await page.goto(BASE + 'settings-race.html');
-  await page.fill('#settingsFilter', 'countdown');
-  const groups = await page.$$eval('.mk-setting-group:not([hidden])', g => g.length);
-  if (groups !== 1) fail(`settings filter "countdown" showed ${groups} groups, expected 1`);
+  // Hardware configurator switches cleanly between Prebuilt and DIY modes.
+  await page.goto(BASE + 'wiring.html');
+  await page.click('[data-hw-mode="prebuilt"]');
+  const preText = await page.textContent('.wiring-content');
+  if (!preText || !preText.includes('FPVGate C5MK AIO')) fail('hardware configurator prebuilt mode failed');
+  await page.click('[data-hw-mode="diy"]');
+  await page.click('[data-hw-rx="rx5808"]');
+  const diyText = await page.textContent('.wiring-content');
+  if (!diyText || !diyText.includes('RX5808')) fail('hardware configurator DIY RX5808 mode failed');
+
+  // Playable audio sample buttons present on audio.html (5 firmware beep styles + Web Speech).
+  await page.goto(BASE + 'audio.html');
+  const demoCount = await page.$$eval('[data-audio-demo]', els => els.length);
+  if (demoCount < 6) fail(`audio.html expected >= 6 sample buttons, got ${demoCount}`);
 
   // Mobile drawer.
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -102,5 +116,5 @@ const fail = (msg) => failures.push(msg);
     console.error(`FAIL (${failures.length})\n  ` + failures.join('\n  '));
     process.exit(1);
   }
-  console.log(`OK: ${pages.length} pages, links, anatomy, search, settings filter, mobile drawer, agent endpoints`);
+  console.log(`OK: ${pages.length} pages, links, anatomy, search, hardware configurator, audio demos, mobile drawer, agent endpoints`);
 })();

@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" role="img" aria-label="EasyEDA style wiring schematic for LilyGO T-Energy S3 (Community) with ESP32-C5 Receiver">
+  <defs>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#EEF1F6" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#gridMinor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#DCE2EC" stroke-width="1.1"/>
+    </pattern>
+    <style>
+      .sheet-frame { fill: none; stroke: #1428A0; stroke-width: 1.8; }
+      .sheet-inner { fill: none; stroke: #1428A0; stroke-width: 0.9; }
+      .grid-lbl { fill: #6B7280; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
+      .ic-body { fill: #FFFFFF; stroke: #1428A0; stroke-width: 2; }
+      .ic-tint { fill: #F9FAFD; stroke: #1428A0; stroke-width: 1.8; }
+      .ic-res { fill: #F3F4F6; stroke: #64748B; stroke-width: 1.5; stroke-dasharray: 5,3; }
+      .wire { fill: none; stroke: #12227A; stroke-width: 1.65; stroke-linecap: square; stroke-linejoin: miter; }
+      .wire-pwr { fill: none; stroke: #B71C1C; stroke-width: 1.75; stroke-linecap: square; }
+      .ref { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 700; }
+      .part { fill: #1428A0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 12.5px; font-weight: 700; }
+      .part-sub { fill: #4B5563; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; }
+      .pin-in { fill: #111827; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; }
+      .pin-num { fill: #4B5563; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
+      .val { fill: #B71C1C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700; }
+      .pwr { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; }
+      .net-flag { fill: #B71C1C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700; }
+      .note-title { fill: #1428A0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .note-body { fill: #111827; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 10.8px; }
+      .note-mono { fill: #111827; font-family: 'IBM Plex Mono', monospace; font-size: 10.3px; }
+      .warn-title { fill: #B71C1C; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .tb-lbl { fill: #6B7280; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; }
+      .tb-val { fill: #111827; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 600; }
+      .tb-mono { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- White engineering sheet + grid -->
+  <rect width="1440" height="880" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="1392" height="832" fill="url(#gridMajor)"/>
+  <rect x="14" y="14" width="1412" height="852" class="sheet-frame"/>
+  <rect x="24" y="24" width="1392" height="832" class="sheet-inner"/>
+<text x="19" y="130" text-anchor="middle" class="grid-lbl">A</text>
+<text x="1421" y="130" text-anchor="middle" class="grid-lbl">A</text>
+<text x="19" y="340" text-anchor="middle" class="grid-lbl">B</text>
+<text x="1421" y="340" text-anchor="middle" class="grid-lbl">B</text>
+<text x="19" y="550" text-anchor="middle" class="grid-lbl">C</text>
+<text x="1421" y="550" text-anchor="middle" class="grid-lbl">C</text>
+<text x="19" y="760" text-anchor="middle" class="grid-lbl">D</text>
+<text x="1421" y="760" text-anchor="middle" class="grid-lbl">D</text>
+<text x="140" y="22" text-anchor="middle" class="grid-lbl">1</text>
+<text x="140" y="864" text-anchor="middle" class="grid-lbl">1</text>
+<text x="372" y="22" text-anchor="middle" class="grid-lbl">2</text>
+<text x="372" y="864" text-anchor="middle" class="grid-lbl">2</text>
+<text x="604" y="22" text-anchor="middle" class="grid-lbl">3</text>
+<text x="604" y="864" text-anchor="middle" class="grid-lbl">3</text>
+<text x="836" y="22" text-anchor="middle" class="grid-lbl">4</text>
+<text x="836" y="864" text-anchor="middle" class="grid-lbl">4</text>
+<text x="1068" y="22" text-anchor="middle" class="grid-lbl">5</text>
+<text x="1068" y="864" text-anchor="middle" class="grid-lbl">5</text>
+<text x="1300" y="22" text-anchor="middle" class="grid-lbl">6</text>
+<text x="1300" y="864" text-anchor="middle" class="grid-lbl">6</text>
+
+  <text x="42" y="54" class="part" style="font-size:16px">LilyGO T-Energy S3 (Community) + ESP32-C5 Receiver (Schematic)</text>
+  <text x="42" y="72" class="part-sub">Community target (build from source) · Onboard 18650 holder + 100k/100k 1S divider on GPIO3</text>
+
+  <text x="560" y="110" class="ref">U1</text>
+  <text x="840" y="110" text-anchor="end" class="part-sub">env: LilyGOTEnergyS3</text>
+  <rect x="560" y="120" width="280" height="500" class="ic-body"/>
+  <text x="560" y="639" class="part">LilyGO T-Energy S3 (Community)</text>
+  <text x="560" y="656" class="part-sub">8 MB layout · Community build</text>
+
+    <line x1="612" y1="120" x2="612" y2="106" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="602" y1="106" x2="622" y2="106" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="612" y="101" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<text x="612" y="136" text-anchor="middle" class="pin-in">5V</text>
+
+    <line x1="674" y1="120" x2="674" y2="106" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="664" y1="106" x2="684" y2="106" stroke="#1428A0" stroke-width="2.2"/>
+    <text x="674" y="101" text-anchor="middle" class="pwr" fill="#1428A0">+3V3</text>
+<text x="674" y="136" text-anchor="middle" class="pin-in">3V3</text>
+
+    <line x1="818" y1="620" x2="818" y2="634" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="807" y1="634" x2="829" y2="634" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="811" y1="639" x2="825" y2="639" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="815" y1="644" x2="821" y2="644" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="818" y="656" text-anchor="middle" class="pwr">GND</text>
+<text x="818" y="612" text-anchor="middle" class="pin-in">GND</text>
+
+  <text x="100" y="130" class="ref">U2</text>
+  <rect x="100" y="140" width="240" height="190" class="ic-tint"/>
+  <text x="220.0" y="174" text-anchor="middle" class="part">ESP32-C5 Receiver</text>
+  <text x="220.0" y="190" text-anchor="middle" class="part-sub">UART1 · 921600 8N1 · 3.3V</text>
+
+    <line x1="156" y1="140" x2="156" y2="126" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="146" y1="126" x2="166" y2="126" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="156" y="121" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<text x="156" y="154" text-anchor="middle" class="pin-num">5V</text>
+
+    <line x1="275" y1="330" x2="275" y2="344" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="264" y1="344" x2="286" y2="344" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="268" y1="349" x2="282" y2="349" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="272" y1="354" x2="278" y2="354" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="275" y="366" text-anchor="middle" class="pwr">GND</text>
+<text x="275" y="322" text-anchor="middle" class="pin-num">GND</text>
+<text x="330" y="220" text-anchor="end" class="pin-in">UART1_RX</text>
+<text x="570" y="220" class="pin-in">C5_TX (GPIO43)</text>
+<polyline points="340,216 560,216" class="wire"/>
+<text x="450.0" y="209" text-anchor="middle" class="val">S3 TX  -&gt;  C5 RX</text>
+<text x="330" y="270" text-anchor="end" class="pin-in">UART1_TX</text>
+<text x="570" y="270" class="pin-in">C5_RX (GPIO44)</text>
+<polyline points="340,266 560,266" class="wire"/>
+<text x="450.0" y="259" text-anchor="middle" class="val">C5 TX  -&gt;  S3 RX</text>
+<line x1="100" y1="216" x2="78" y2="216" class="wire"/>
+
+    <line x1="73" y1="211" x2="83" y2="221" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="83" y1="211" x2="73" y2="221" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="110" y="220" class="pin-num">3V3 (out)</text>
+<line x1="100" y1="266" x2="78" y2="266" class="wire"/>
+
+    <line x1="73" y1="261" x2="83" y2="271" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="83" y1="261" x2="73" y2="271" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="110" y="270" class="pin-num">BOOT/NC</text>
+
+  <rect x="60" y="366" width="420" height="118" fill="#F8FAFC" stroke="#1428A0" stroke-width="1.2"/>
+  <text x="72" y="385" class="note-title">C5MK v1.3.1 receiver board pin mapping (U2)</text>
+  <line x1="60" y1="393" x2="480" y2="393" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="72" y="410" class="note-mono">c5zero     : RX = GPIO4,       TX = GPIO5       [QUALIFIED]</text>
+  <text x="72" y="428" class="note-mono">xiaoc5     : RX = D4 (GPIO23), TX = D5 (GPIO24) [DIY built]</text>
+  <text x="72" y="446" class="note-mono">c5zero1112 : RX = GPIO12,      TX = GPIO11      [UNQUALIFIED]</text>
+  <text x="72" y="470" class="note-body">Power C5 from 5 V (VUSB) and tie GND directly to U1 GND.</text>
+<text x="570" y="592" class="pin-in">VBAT_ADC (GPIO3 (onboard))</text>
+<line x1="560" y1="588" x2="430" y2="588" class="wire"/>
+
+    <polygon points="430,588 420,579 295,579 295,597 420,597" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.5"/>
+    <text x="359.5" y="592" text-anchor="middle" class="net-flag">ONBOARD 100k/100k</text>
+
+  <rect x="60" y="616" width="420" height="72" fill="#F8FAFC" stroke="#1428A0" stroke-width="1.2"/>
+  <text x="72" y="636" class="note-title">Onboard 1S 18650 voltage divider (GPIO3)</text>
+  <text x="72" y="654" class="note-body">LilyGO T-Energy S3 includes an onboard 100k / 100k divider (ratio 2.0)</text>
+  <text x="72" y="670" class="note-body">for the single 18650 cell (max 4.2 V -&gt; 2.1 V at ADC). Do not feed 2S-6S.</text>
+
+  <text x="1070" y="120" class="ref">J1</text>
+  <rect x="1070" y="130" width="260" height="184" class="ic-tint"/>
+  <text x="1200.0" y="154" text-anchor="middle" class="part">microSD Breakout (HSPI)</text>
+  <text x="1200.0" y="170" text-anchor="middle" class="part-sub">4-32 GB FAT32 · 3.3V Logic</text>
+
+    <line x1="1140" y1="130" x2="1140" y2="116" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1130" y1="116" x2="1150" y2="116" stroke="#1428A0" stroke-width="2.2"/>
+    <text x="1140" y="111" text-anchor="middle" class="pwr" fill="#1428A0">+3V3</text>
+
+    <line x1="1260" y1="314" x2="1260" y2="328" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1249" y1="328" x2="1271" y2="328" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="1253" y1="333" x2="1267" y2="333" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="1257" y1="338" x2="1263" y2="338" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="1260" y="350" text-anchor="middle" class="pwr">GND</text>
+<text x="830" y="196" text-anchor="end" class="pin-in">SD_CS (GPIO39)</text>
+<text x="1080" y="196" class="pin-in">CS</text>
+<line x1="840" y1="192" x2="1070" y2="192" class="wire"/>
+<text x="830" y="228" text-anchor="end" class="pin-in">SD_SCK (GPIO36)</text>
+<text x="1080" y="228" class="pin-in">SCK</text>
+<line x1="840" y1="224" x2="1070" y2="224" class="wire"/>
+<text x="830" y="260" text-anchor="end" class="pin-in">SD_MOSI (GPIO35)</text>
+<text x="1080" y="260" class="pin-in">MOSI</text>
+<line x1="840" y1="256" x2="1070" y2="256" class="wire"/>
+<text x="830" y="292" text-anchor="end" class="pin-in">SD_MISO (GPIO37)</text>
+<text x="1080" y="292" class="pin-in">MISO</text>
+<line x1="840" y1="288" x2="1070" y2="288" class="wire"/>
+<text x="830" y="412" text-anchor="end" class="pin-in">BUZZER (GPIO5)</text>
+<line x1="840" y1="408" x2="1118" y2="408" class="wire"/>
+
+  <circle cx="1140" cy="408" r="22" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.8"/>
+  <rect x="1131" y="397" width="18" height="22" fill="none" stroke="#1428A0" stroke-width="1.4"/>
+  <text x="1138" y="380" text-anchor="middle" class="ref">BZ1</text>
+  <text x="1172" y="402" class="part">Passive Piezo Buzzer</text>
+  <text x="1172" y="418" class="part-sub">2.7 kHz PWM (BUZZER_PASSIVE=1)</text>
+  <text x="1172" y="433" class="part-sub">Active DC: -DBUZZER_PASSIVE=0</text>
+<line x1="1140" y1="430" x2="1140" y2="444" class="wire"/>
+
+    <line x1="1140" y1="444" x2="1140" y2="458" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1129" y1="458" x2="1151" y2="458" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="1133" y1="463" x2="1147" y2="463" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="1137" y1="468" x2="1143" y2="468" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="1140" y="480" text-anchor="middle" class="pwr">GND</text>
+<text x="830" y="554" text-anchor="end" class="pin-in">RGB_DATA (GPIO48)</text>
+<line x1="840" y1="550" x2="946" y2="550" class="wire"/>
+
+    <rect x="946" y="541" width="48" height="18" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.6"/>
+    <text x="970" y="537" text-anchor="middle" class="ref">R3</text>
+    <text x="970" y="554" text-anchor="middle" class="val">330Ω</text>
+<line x1="994" y1="550" x2="1110" y2="550" class="wire"/>
+
+  <text x="1110" y="512" class="ref">LED1</text>
+  <rect x="1110" y="522" width="220" height="84" class="ic-tint"/>
+  <text x="1220" y="544" text-anchor="middle" class="part">WS2812B LED Strip</text>
+  <text x="1220" y="562" text-anchor="middle" class="part-sub">Default: 2 LED(s) · Max 64</text>
+  <text x="1120" y="554" class="pin-in">DIN</text>
+  <text x="1220" y="586" text-anchor="middle" class="part-sub">Use external 5V BEC if &gt;8 LEDs</text>
+
+    <line x1="1180" y1="522" x2="1180" y2="508" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1170" y1="508" x2="1190" y2="508" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="1180" y="503" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<line x1="1180" y1="522" x2="1280" y2="522" class="wire-pwr"/>
+<circle cx="1180" cy="522" r="3.2" fill="#12227A"/>
+<polyline points="1180,522 1360,522 1360,552" class="wire-pwr"/>
+<line x1="1350" y1="552" x2="1370" y2="552" stroke="#1428A0" stroke-width="2"/>
+<line x1="1350" y1="560" x2="1370" y2="560" stroke="#1428A0" stroke-width="2"/>
+<text x="1344" y="548" class="val">+</text>
+<text x="1375" y="554" class="ref">C1</text>
+<text x="1375" y="569" class="val">470µF</text>
+<polyline points="1360,560 1360,616 1280,616" class="wire"/>
+<line x1="1280" y1="606" x2="1280" y2="616" class="wire"/>
+<circle cx="1280" cy="616" r="3.2" fill="#12227A"/>
+
+    <line x1="1280" y1="616" x2="1280" y2="630" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1269" y1="630" x2="1291" y2="630" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="1273" y1="635" x2="1287" y2="635" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="1277" y1="640" x2="1283" y2="640" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="1280" y="652" text-anchor="middle" class="pwr">GND</text>
+
+  <rect x="60" y="716" width="840" height="122" fill="#F8FAFC" stroke="#1428A0" stroke-width="1.2"/>
+  <text x="74" y="736" class="note-title">BUILD &amp; SAFETY NOTES (LilyGOTEnergyS3)</text>
+  <line x1="60" y1="744" x2="900" y2="744" stroke="#CBD5E1" stroke-width="1"/>
+<text x="74" y="764" class="note-body">1. Community target: compile and upload from source with PlatformIO (-e LilyGOTEnergyS3); USB networking is not enabled.</text>
+<text x="74" y="783" class="note-body">2. Manufacturer boards with octal PSRAM conflict with microSD GPIO35-37; test SD mounting before relying on SD storage.</text>
+<text x="74" y="802" class="note-body">3. Onboard 100k/100k divider on GPIO3 is sized for the single 18650 cell (ratio 2.0, 1S only).</text>
+<text x="74" y="821" class="note-body">4. Connect over the FPVGate_XXXX Wi-Fi hotspot (http://192.168.4.1) or router Wi-Fi.</text>
+
+  <rect x="924" y="716" width="480" height="122" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.8"/>
+  <line x1="924" y1="756" x2="1404" y2="756" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="924" y1="798" x2="1404" y2="798" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="1164" y1="756" x2="1164" y2="838" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="1284" y1="798" x2="1284" y2="838" stroke="#1428A0" stroke-width="1.2"/>
+
+  <text x="934" y="729" class="tb-lbl">TITLE</text>
+  <text x="934" y="747" class="tb-val">LilyGO T-Energy S3 (Community) + ESP32-C5 Receiver</text>
+
+  <text x="934" y="769" class="tb-lbl">PLATFORMIO TARGET</text>
+  <text x="934" y="788" class="tb-mono">-e LilyGOTEnergyS3</text>
+
+  <text x="1174" y="769" class="tb-lbl">FIRMWARE / SOURCE</text>
+  <text x="1174" y="788" class="tb-mono">v1.9.1-rc.1 (b69631b6)</text>
+
+  <text x="934" y="811" class="tb-lbl">PROJECT</text>
+  <text x="934" y="829" class="tb-val">FPVGate Open-Source Lap Timer</text>
+
+  <text x="1174" y="811" class="tb-lbl">SHEET</text>
+  <text x="1174" y="829" class="tb-mono">7/8</text>
+
+  <text x="1294" y="811" class="tb-lbl">STATUS</text>
+  <text x="1294" y="829" class="tb-mono">VERIFIED</text>
+</svg>

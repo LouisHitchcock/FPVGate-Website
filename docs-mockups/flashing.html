@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flash firmware | FPVGate Docs</title>
+<meta name="description" content="Update a working gate, install on a blank board, or recover a gate that will not boot.">
+<link rel="alternate" type="text/markdown" href="md/flashing.md" title="Flash firmware (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/flashing.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs-mockups/flashing.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Flash firmware | FPVGate Docs">
+<meta property="og:description" content="Update a working gate, install on a blank board, or recover a gate that will not boot.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Build &amp; flash</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Flash firmware</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html" aria-current="page">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/flashing.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="flash-firmware">Flash firmware</h1>
+<p class="mk-lead">Update a working gate over Wi-Fi/USB, install on a blank board, or recover a gate that will not boot.</p>
+<dl class="mk-glance"><div><dt>Audience</dt><dd>DIY builds, Official hardware</dd></div><div><dt>Before you start</dt><dd>Desktop Chrome or Edge for USB flashing and a USB data cable</dd></div></dl>
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#version-pairing">Firmware version pairing</a></li><li class="lvl2"><a href="#update-working-gate">Update a working gate (v1.9.0+)</a></li><li class="lvl2"><a href="#install-blank-board">Install on a blank board (Web Flasher)</a></li><li class="lvl3"><a href="#connect-the-s3-native-usb-port">Connect the S3 native USB port</a></li><li class="lvl3"><a href="#select-your-exact-board-and-release">Select your exact board and release</a></li><li class="lvl3"><a href="#connect-flash-and-power-cycle">Connect, flash, and power-cycle</a></li><li class="lvl3"><a href="#verify-the-running-version">Verify the running version</a></li><li class="lvl2"><a href="#recover-gate">Recover a gate that will not start</a></li><li class="lvl2"><a href="#what-did-the-flasher-say">What did the flasher say?</a></li></ul></details>
+<div class="mk-body">
+<p>Choose the route below that matches your gate's current state. Back up your saved races (<strong>Race History &rarr; Download All Races</strong>) and Event Mode file (<strong>Event &rarr; Export event</strong>) before updating.</p>
+
+                        <div class="warning-box">
+                            <p><strong>Upgrading from v1.7.x or v1.8.x:</strong> On 8&nbsp;MB boards, the LittleFS partition grew from 1&nbsp;MB to 3.875&nbsp;MB in v1.8.0. Do one full USB flash (bootloader, partition table, <code>boot_app0.bin</code>, firmware, and LittleFS) rather than over-the-air update. From v1.9.0 onwards, the built-in updater installs matching firmware and filesystem images together.</p>
+                        </div>
+
+                        <h2 id="version-pairing">Firmware version pairing</h2>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>Matched S3 timer and C5MK receiver releases (checked December 2026)</caption><thead><tr><th scope="col">Channel</th><th scope="col">S3 timer firmware</th><th scope="col">C5MK receiver firmware</th><th scope="col">Where to install</th></tr></thead><tbody>
+                            <tr><th scope="row">Preview (this portal)</th><td><code>v1.9.1-rc.1</code></td><td><code>v1.3.1</code></td><td>Gate UI with <strong>Pre-release</strong> toggled on, or staged release binaries</td></tr>
+                            <tr><th scope="row">Public stable</th><td><code>v1.9.0</code></td><td><code>v1.3.0</code></td><td>Web Flasher and gate UI default channel</td></tr>
+                        </tbody></table></div>
+
+                        <div class="info-box">
+                            <p><strong>S3 timer and C5 receiver are separate chips.</strong> Updating the S3 timer changes the web UI and race logic. Updating the C5 receiver changes RF scanning. On an existing C5MK AIO, update the S3 first, then update the onboard C5 through <strong>Configuration &rarr; Firmware &amp; backup &rarr; C5 receiver firmware</strong> using the <code>c5mkaio</code> image (never <code>xiaoc5</code>). Only use the C5's own USB port for a blank DIY C5 board or recovery.</p>
+                        </div>
+
+                        <h2 id="update-working-gate">Update a working gate (v1.9.0+)</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/config-maintenance.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Configuration -&gt; Firmware &amp; backup"><img src="../images/docs/firmware/config-maintenance.webp" width="1600" height="1123" alt="Configuration -&gt; Firmware &amp; backup" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/config-maintenance-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Configuration -&gt; Firmware &amp; backup"><img src="../images/docs/firmware/config-maintenance-light.png" width="1600" height="1123" alt="Configuration -&gt; Firmware &amp; backup" loading="lazy" decoding="async"></a><figcaption>Configuration -&gt; Firmware &amp; backup: install matching S3 firmware and filesystem updates, plus onboard C5 receiver updates.</figcaption></figure>
+                        <ol>
+                            <li>Connect your gate to Wi-Fi or open it from a laptop that has internet access (your browser downloads the release bundle from <code>api.fpvgate.xyz</code> and uploads it to the gate).</li>
+                            <li>Open <strong>Configuration &rarr; Firmware &amp; backup</strong>. Toggle <strong>Pre-release</strong> only if you want a release candidate such as <code>v1.9.1-rc.1</code>.</li>
+                            <li>Select the target release and click <strong>Install Update</strong>. Wait for both the firmware image and filesystem image to upload and for the gate to reboot.</li>
+                            <li>Reload the page, open <strong>Configuration &rarr; Diagnostics</strong>, and confirm the reported S3 version matches the release you selected.</li>
+                            <li>If you have a C5MK gate, return to <strong>Firmware &amp; backup &rarr; C5 receiver firmware</strong> and update to the paired C5MK release (<code>1.3.1</code> for <code>v1.9.1-rc.1</code>).</li>
+                        </ol>
+
+                        <h2 id="install-blank-board">Install on a blank board (Web Flasher)</h2>
+                        <p>Use desktop Chrome or Edge (Web Serial is not supported in Safari or Firefox).</p>
+                        <div class="steps-list">
+                            <div class="step-item"><div class="step-num">1</div><div class="step-content"><h3 id="connect-the-s3-native-usb-port">Connect the S3 native USB port</h3><p>Plug a USB data cable into the ESP32-S3's native USB-C port (on DevKitC-1, use the port labelled <strong>USB</strong>, not <strong>UART</strong>; on C5MK AIO, use the S3 timer socket).</p></div></div>
+                            <div class="step-item"><div class="step-num">2</div><div class="step-content"><h3 id="select-your-exact-board-and-release">Select your exact board and release</h3><p>Open the <a href="../flasher.html">Web Flasher</a> and pick the board that matches your hardware (for example <code>FPVGate C5MK AIO</code>, <code>FPVGate AIO V3</code>, <code>Seeed Studio XIAO ESP32S3</code>, <code>ESP32-S3 DevKitC-1 (8MB)</code>, or <code>Waveshare ESP32-S3-ETH (16MB)</code>).</p></div></div>
+                            <div class="step-item"><div class="step-num">3</div><div class="step-content"><h3 id="connect-flash-and-power-cycle">Connect, flash, and power-cycle</h3><p>Click <strong>Connect &amp; Flash Device</strong>, pick the ESP32-S3 serial port in the browser prompt, and wait for the verification confirmation. Unplug and replug USB power so the board exits download mode cleanly.</p></div></div>
+                            <div class="step-item"><div class="step-num">4</div><div class="step-content"><h3 id="verify-the-running-version">Verify the running version</h3><p>Open the gate UI, go to <strong>Configuration &rarr; Diagnostics</strong>, and verify the S3 version and board ID. For a DIY ESP32-C5, flash the matching C5MK image (<code>c5zero</code> or <code>xiaoc5</code>) from the <a href="../c5.html#flasher">C5 Radio flasher</a> over the C5's USB port.</p></div></div>
+                        </div>
+                        <p><a href="../flasher.html" class="btn btn-primary">Open Web Flasher</a> <a href="../c5.html#flasher" class="btn btn-secondary">Open C5 Radio Flasher</a></p>
+
+                        <h2 id="recover-gate">Recover a gate that will not start</h2>
+                        <ol>
+                            <li>Hold the <strong>BOOT</strong> button on the ESP32-S3 board.</li>
+                            <li>While holding BOOT, plug in USB (or tap <strong>RESET</strong>), then release BOOT. The board stays in ROM download mode and appears as a USB Serial/JTAG COM port.</li>
+                            <li>Run a full install in the <a href="../flasher.html">Web Flasher</a> (which writes bootloader, partitions, <code>boot_app0.bin</code> at <code>0xe000</code>, firmware, and LittleFS).</li>
+                            <li>Unplug and replug USB power, then confirm the web interface loads and reports the expected version.</li>
+                        </ol>
+                        <p>If flashing manually from the command line with <code>esptool</code>, always use the full five-file offset layout documented in the <a href="api-firmware.html">Firmware &amp; OTA API</a>. Never erase flash and write <code>firmware.bin</code> to <code>0x0</code>.</p>
+
+                        <h2 id="what-did-the-flasher-say">What did the flasher say?</h2>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>Interpreting flasher outcomes</caption><thead><tr><th scope="col">Observed message or symptom</th><th scope="col">What it means</th><th scope="col">Next step</th></tr></thead><tbody>
+                            <tr><th scope="row">No connection or write timeout before chip identification</th><td>No image was written or verified.</td><td>Swap to a known data cable, verify you are on the S3 native USB socket, enter BOOT mode manually, and retry.</td></tr>
+                            <tr><th scope="row">COM port disappears during reset</th><td>Normal on native USB ESP32-S3 when switching between ROM bootloader and running firmware.</td><td>Wait 2&nbsp;seconds, check the new enumerated port or RNDIS network adapter, and do not reflash blindly.</td></tr>
+                            <tr><th scope="row">"Hash of data verified", then no web UI response</th><td>The image verified in flash, but the board is still waiting in download mode or booted an older OTA slot.</td><td>Unplug and replug USB power, check the running version in Diagnostics, and confirm <code>boot_app0.bin</code> was included if using <code>esptool</code>.</td></tr>
+                            <tr><th scope="row">USB opens, but the gate still reports 1.9.0 after updating</th><td>The C5 receiver updated, or the S3 flash wrote to an unselected slot / did not finish.</td><td>Check the S3 version in Diagnostics separately from the C5 version. A C5 update changes only the receiver; re-run the S3 update if the S3 version did not change.</td></tr>
+                        </tbody></table></div>
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="wiring.html"><span>&larr; Previous</span><strong>Wiring &amp; 3D prints</strong><em>Choose your S3 host board and receiver to see verified pins, battery divider sizing and build targets.</em></a><a class="mk-next-card is-next" href="sdcard.html"><span>Next &rarr;</span><strong>SD card</strong><em>Format a 4-32 GB microSD card as FAT32, install voice packs and recover from stalled saves.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20flashing.html%20-%20&amp;body=Page%3A%20flashing.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/flashing.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="wiring.html">&larr; Wiring &amp; 3D prints</a><a class="next" href="sdcard.html">SD card &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#version-pairing">Firmware version pairing</a></li><li class="lvl2"><a href="#update-working-gate">Update a working gate (v1.9.0+)</a></li><li class="lvl2"><a href="#install-blank-board">Install on a blank board (Web Flasher)</a></li><li class="lvl3"><a href="#connect-the-s3-native-usb-port">Connect the S3 native USB port</a></li><li class="lvl3"><a href="#select-your-exact-board-and-release">Select your exact board and release</a></li><li class="lvl3"><a href="#connect-flash-and-power-cycle">Connect, flash, and power-cycle</a></li><li class="lvl3"><a href="#verify-the-running-version">Verify the running version</a></li><li class="lvl2"><a href="#recover-gate">Recover a gate that will not start</a></li><li class="lvl2"><a href="#what-did-the-flasher-say">What did the flasher say?</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

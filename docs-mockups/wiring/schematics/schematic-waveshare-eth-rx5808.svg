@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" role="img" aria-label="EasyEDA style wiring schematic for Waveshare ESP32-S3-ETH with RX5808 Receiver">
+  <defs>
+    <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#EEF1F6" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#gridMinor)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#DCE2EC" stroke-width="1.1"/>
+    </pattern>
+    <style>
+      .sheet-frame { fill: none; stroke: #1428A0; stroke-width: 1.8; }
+      .sheet-inner { fill: none; stroke: #1428A0; stroke-width: 0.9; }
+      .grid-lbl { fill: #6B7280; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
+      .ic-body { fill: #FFFFFF; stroke: #1428A0; stroke-width: 2; }
+      .ic-tint { fill: #F9FAFD; stroke: #1428A0; stroke-width: 1.8; }
+      .ic-res { fill: #F3F4F6; stroke: #64748B; stroke-width: 1.5; stroke-dasharray: 5,3; }
+      .wire { fill: none; stroke: #12227A; stroke-width: 1.65; stroke-linecap: square; stroke-linejoin: miter; }
+      .wire-pwr { fill: none; stroke: #B71C1C; stroke-width: 1.75; stroke-linecap: square; }
+      .ref { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 700; }
+      .part { fill: #1428A0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 12.5px; font-weight: 700; }
+      .part-sub { fill: #4B5563; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; }
+      .pin-in { fill: #111827; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; }
+      .pin-num { fill: #4B5563; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
+      .val { fill: #B71C1C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700; }
+      .pwr { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; }
+      .net-flag { fill: #B71C1C; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 700; }
+      .note-title { fill: #1428A0; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .note-body { fill: #111827; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 10.8px; }
+      .note-mono { fill: #111827; font-family: 'IBM Plex Mono', monospace; font-size: 10.3px; }
+      .warn-title { fill: #B71C1C; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 700; }
+      .tb-lbl { fill: #6B7280; font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600; }
+      .tb-val { fill: #111827; font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 11.5px; font-weight: 600; }
+      .tb-mono { fill: #1428A0; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <!-- White engineering sheet + grid -->
+  <rect width="1440" height="880" fill="#FFFFFF"/>
+  <rect x="24" y="24" width="1392" height="832" fill="url(#gridMajor)"/>
+  <rect x="14" y="14" width="1412" height="852" class="sheet-frame"/>
+  <rect x="24" y="24" width="1392" height="832" class="sheet-inner"/>
+<text x="19" y="130" text-anchor="middle" class="grid-lbl">A</text>
+<text x="1421" y="130" text-anchor="middle" class="grid-lbl">A</text>
+<text x="19" y="340" text-anchor="middle" class="grid-lbl">B</text>
+<text x="1421" y="340" text-anchor="middle" class="grid-lbl">B</text>
+<text x="19" y="550" text-anchor="middle" class="grid-lbl">C</text>
+<text x="1421" y="550" text-anchor="middle" class="grid-lbl">C</text>
+<text x="19" y="760" text-anchor="middle" class="grid-lbl">D</text>
+<text x="1421" y="760" text-anchor="middle" class="grid-lbl">D</text>
+<text x="140" y="22" text-anchor="middle" class="grid-lbl">1</text>
+<text x="140" y="864" text-anchor="middle" class="grid-lbl">1</text>
+<text x="372" y="22" text-anchor="middle" class="grid-lbl">2</text>
+<text x="372" y="864" text-anchor="middle" class="grid-lbl">2</text>
+<text x="604" y="22" text-anchor="middle" class="grid-lbl">3</text>
+<text x="604" y="864" text-anchor="middle" class="grid-lbl">3</text>
+<text x="836" y="22" text-anchor="middle" class="grid-lbl">4</text>
+<text x="836" y="864" text-anchor="middle" class="grid-lbl">4</text>
+<text x="1068" y="22" text-anchor="middle" class="grid-lbl">5</text>
+<text x="1068" y="864" text-anchor="middle" class="grid-lbl">5</text>
+<text x="1300" y="22" text-anchor="middle" class="grid-lbl">6</text>
+<text x="1300" y="864" text-anchor="middle" class="grid-lbl">6</text>
+
+  <text x="42" y="54" class="part" style="font-size:16px">Waveshare ESP32-S3-ETH + RX5808 Receiver (Schematic)</text>
+  <text x="42" y="72" class="part-sub">Single-pilot wired Ethernet build with onboard W5500 &amp; microSD slot</text>
+
+  <text x="560" y="110" class="ref">U1</text>
+  <text x="840" y="110" text-anchor="end" class="part-sub">env: WaveshareS3ETH</text>
+  <rect x="560" y="120" width="280" height="500" class="ic-body"/>
+  <text x="560" y="639" class="part">Waveshare ESP32-S3-ETH</text>
+  <text x="560" y="656" class="part-sub">16 MB + OPI PSRAM · LittleFS 0x610000</text>
+
+    <line x1="612" y1="120" x2="612" y2="106" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="602" y1="106" x2="622" y2="106" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="612" y="101" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<text x="612" y="136" text-anchor="middle" class="pin-in">5V</text>
+
+    <line x1="674" y1="120" x2="674" y2="106" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="664" y1="106" x2="684" y2="106" stroke="#1428A0" stroke-width="2.2"/>
+    <text x="674" y="101" text-anchor="middle" class="pwr" fill="#1428A0">+3V3</text>
+<text x="674" y="136" text-anchor="middle" class="pin-in">3V3</text>
+
+    <line x1="818" y1="620" x2="818" y2="634" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="807" y1="634" x2="829" y2="634" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="811" y1="639" x2="825" y2="639" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="815" y1="644" x2="821" y2="644" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="818" y="656" text-anchor="middle" class="pwr">GND</text>
+<text x="818" y="612" text-anchor="middle" class="pin-in">GND</text>
+
+  <text x="100" y="130" class="ref">U2</text>
+  <rect x="100" y="140" width="240" height="220" class="ic-tint"/>
+  <text x="220.0" y="174" text-anchor="middle" class="part">RX5808 5.8 GHz Module</text>
+  <text x="220.0" y="190" text-anchor="middle" class="part-sub">SPI Modified · Single-Pilot</text>
+
+    <line x1="156" y1="140" x2="156" y2="126" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="146" y1="126" x2="166" y2="126" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="156" y="121" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<text x="156" y="154" text-anchor="middle" class="pin-num">5V</text>
+
+    <line x1="275" y1="360" x2="275" y2="374" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="264" y1="374" x2="286" y2="374" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="268" y1="379" x2="282" y2="379" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="272" y1="384" x2="278" y2="384" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="275" y="396" text-anchor="middle" class="pwr">GND</text>
+<text x="275" y="352" text-anchor="middle" class="pin-num">GND</text>
+<text x="330" y="212" text-anchor="end" class="pin-in">RSSI</text>
+<text x="570" y="212" class="pin-in">Hdr 25 / GPIO1</text>
+<line x1="340" y1="208" x2="560" y2="208" class="wire"/>
+<text x="450.0" y="202" text-anchor="middle" class="pin-num">Analogue RSSI</text>
+<text x="330" y="248" text-anchor="end" class="pin-in">CH1 (DATA)</text>
+<text x="570" y="248" class="pin-in">Hdr 29 / GPIO15</text>
+<line x1="340" y1="244" x2="560" y2="244" class="wire"/>
+<text x="450.0" y="238" text-anchor="middle" class="pin-num">SPI MOSI</text>
+<text x="330" y="284" text-anchor="end" class="pin-in">CH2 (SEL)</text>
+<text x="570" y="284" class="pin-in">Hdr 32 / GPIO16</text>
+<line x1="340" y1="280" x2="560" y2="280" class="wire"/>
+<text x="450.0" y="274" text-anchor="middle" class="pin-num">SPI CS / LE</text>
+<text x="330" y="320" text-anchor="end" class="pin-in">CH3 (CLK)</text>
+<text x="570" y="320" class="pin-in">Hdr 34 / GPIO17</text>
+<line x1="340" y1="316" x2="560" y2="316" class="wire"/>
+<text x="450.0" y="310" text-anchor="middle" class="pin-num">SPI SCK</text>
+<line x1="100" y1="226" x2="78" y2="226" class="wire"/>
+
+    <line x1="73" y1="221" x2="83" y2="231" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="83" y1="221" x2="73" y2="231" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="110" y="230" class="pin-num">VIDEO</text>
+<line x1="100" y1="268" x2="78" y2="268" class="wire"/>
+
+    <line x1="73" y1="263" x2="83" y2="273" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="83" y1="263" x2="73" y2="273" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="110" y="272" class="pin-num">AUDIO</text>
+
+  <rect x="60" y="414" width="356" height="90" fill="#FEF2F2" stroke="#B71C1C" stroke-width="1.3"/>
+  <text x="72" y="434" class="warn-title">SPI MODIFICATION REQUIRED ON RX5808</text>
+  <text x="72" y="453" class="note-body">Remove internal SPI pull-down resistor under RF shield</text>
+  <text x="72" y="469" class="note-body">so CH1-CH3 accept SPI tuning. Verify via Run SPI Mod Test.</text>
+  <text x="72" y="490" class="note-mono">Fit a 5.8 GHz SMA antenna before testing.</text>
+<text x="570" y="592" class="pin-in">VBAT_ADC (Hdr 26 / GPIO2)</text>
+<line x1="466" y1="588" x2="560" y2="588" class="wire"/>
+<circle cx="466" cy="588" r="3.2" fill="#12227A"/>
+<line x1="466" y1="588" x2="466" y2="574" class="wire"/>
+
+    <rect x="457" y="530" width="18" height="44" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.6"/>
+    <text x="480" y="548" class="ref">R1</text>
+    <text x="480" y="563" class="val">See table</text>
+
+    <line x1="466" y1="530" x2="466" y2="516" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="456" y1="516" x2="476" y2="516" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="466" y="511" text-anchor="middle" class="pwr" fill="#B71C1C">+VBAT (1S-6S)</text>
+<line x1="466" y1="588" x2="466" y2="602" class="wire"/>
+
+    <rect x="457" y="602" width="18" height="44" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.6"/>
+    <text x="480" y="620" class="ref">R2</text>
+    <text x="480" y="635" class="val">10k 1%</text>
+<line x1="466" y1="646" x2="466" y2="654" class="wire"/>
+
+    <line x1="466" y1="654" x2="466" y2="668" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="455" y1="668" x2="477" y2="668" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="459" y1="673" x2="473" y2="673" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="463" y1="678" x2="469" y2="678" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="466" y="690" text-anchor="middle" class="pwr">GND</text>
+
+  <rect x="60" y="540" width="320" height="148" fill="#FEF2F2" stroke="#B71C1C" stroke-width="1.2"/>
+  <text x="72" y="560" class="warn-title">Optional divider (-DENABLE_BATTERY_TEST=1)</text>
+  <text x="72" y="580" class="note-mono">1S (4.2V) : R1=10k,  R2=10k (ratio 2.0)</text>
+  <text x="72" y="597" class="note-mono">2S (8.4V) : R1=22k,  R2=10k (ratio 3.2)</text>
+  <text x="72" y="614" class="note-mono">3S (12.6V): R1=33k,  R2=10k (ratio 4.3)</text>
+  <text x="72" y="631" class="note-mono">4S (16.8V): R1=47k,  R2=10k (ratio 5.7)</text>
+  <text x="72" y="648" class="note-mono">6S (25.2V): R1=100k, R2=10k (ratio 11.0)</text>
+  <text x="72" y="673" class="note-body">Never use ratio 2.0 (1:1) above 1S.</text>
+
+  <text x="1070" y="120" class="ref">ONBOARD (RESERVED)</text>
+  <rect x="1070" y="130" width="260" height="184" class="ic-res"/>
+  <text x="1200.0" y="158" text-anchor="middle" class="part">Integrated Peripherals</text>
+  <text x="1084" y="186" class="note-mono">microSD : GPIO4(CS), 5(MISO),</text>
+  <text x="1084" y="202" class="note-mono">          GPIO6(MOSI), 7(SCK)</text>
+  <text x="1084" y="228" class="note-mono">W5500   : GPIO9-14 (SPI2 ETH)</text>
+  <text x="1084" y="254" class="note-mono">PSRAM   : GPIO33-37 (8MB OPI)</text>
+  <text x="1084" y="284" class="warn-title">Do NOT wire external parts</text>
+  <text x="1084" y="300" class="note-body">to these reserved onboard pins.</text>
+<text x="830" y="200" text-anchor="end" class="pin-num">GPIO4-7 (SD)</text>
+<line x1="840" y1="196" x2="864" y2="196" class="wire" stroke-dasharray="3,3"/>
+
+    <line x1="859" y1="191" x2="869" y2="201" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="869" y1="191" x2="859" y2="201" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="830" y="234" text-anchor="end" class="pin-num">GPIO9-14 (ETH)</text>
+<line x1="840" y1="230" x2="864" y2="230" class="wire" stroke-dasharray="3,3"/>
+
+    <line x1="859" y1="225" x2="869" y2="235" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="869" y1="225" x2="859" y2="235" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="830" y="268" text-anchor="end" class="pin-num">GPIO33-37 (PSRAM)</text>
+<line x1="840" y1="264" x2="864" y2="264" class="wire" stroke-dasharray="3,3"/>
+
+    <line x1="859" y1="259" x2="869" y2="269" stroke="#D32F2F" stroke-width="1.8"/>
+    <line x1="869" y1="259" x2="859" y2="269" stroke="#D32F2F" stroke-width="1.8"/>
+<text x="830" y="412" text-anchor="end" class="pin-in">BUZZER (Hdr 31 / GPIO18)</text>
+<line x1="840" y1="408" x2="1118" y2="408" class="wire"/>
+
+  <circle cx="1140" cy="408" r="22" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.8"/>
+  <rect x="1131" y="397" width="18" height="22" fill="none" stroke="#1428A0" stroke-width="1.4"/>
+  <text x="1138" y="380" text-anchor="middle" class="ref">BZ1</text>
+  <text x="1172" y="402" class="part">Passive Piezo Buzzer</text>
+  <text x="1172" y="418" class="part-sub">2.7 kHz PWM (BUZZER_PASSIVE=1)</text>
+  <text x="1172" y="433" class="part-sub">Active DC: -DBUZZER_PASSIVE=0</text>
+<line x1="1140" y1="430" x2="1140" y2="444" class="wire"/>
+
+    <line x1="1140" y1="444" x2="1140" y2="458" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1129" y1="458" x2="1151" y2="458" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="1133" y1="463" x2="1147" y2="463" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="1137" y1="468" x2="1143" y2="468" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="1140" y="480" text-anchor="middle" class="pwr">GND</text>
+<text x="830" y="554" text-anchor="end" class="pin-in">RGB_DATA (GPIO21 / Hdr 35)</text>
+<line x1="840" y1="550" x2="946" y2="550" class="wire"/>
+
+    <rect x="946" y="541" width="48" height="18" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.6"/>
+    <text x="970" y="537" text-anchor="middle" class="ref">R3</text>
+    <text x="970" y="554" text-anchor="middle" class="val">330Ω</text>
+<line x1="994" y1="550" x2="1110" y2="550" class="wire"/>
+
+  <text x="1110" y="512" class="ref">LED1</text>
+  <rect x="1110" y="522" width="220" height="84" class="ic-tint"/>
+  <text x="1220" y="544" text-anchor="middle" class="part">WS2812B LED Strip</text>
+  <text x="1220" y="562" text-anchor="middle" class="part-sub">Default: 1 LED(s) · Max 64</text>
+  <text x="1120" y="554" class="pin-in">DIN</text>
+  <text x="1220" y="586" text-anchor="middle" class="part-sub">Use external 5V BEC if &gt;8 LEDs</text>
+
+    <line x1="1180" y1="522" x2="1180" y2="508" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1170" y1="508" x2="1190" y2="508" stroke="#B71C1C" stroke-width="2.2"/>
+    <text x="1180" y="503" text-anchor="middle" class="pwr" fill="#B71C1C">+5V</text>
+<line x1="1180" y1="522" x2="1280" y2="522" class="wire-pwr"/>
+<circle cx="1180" cy="522" r="3.2" fill="#12227A"/>
+<polyline points="1180,522 1360,522 1360,552" class="wire-pwr"/>
+<line x1="1350" y1="552" x2="1370" y2="552" stroke="#1428A0" stroke-width="2"/>
+<line x1="1350" y1="560" x2="1370" y2="560" stroke="#1428A0" stroke-width="2"/>
+<text x="1344" y="548" class="val">+</text>
+<text x="1375" y="554" class="ref">C1</text>
+<text x="1375" y="569" class="val">470µF</text>
+<polyline points="1360,560 1360,616 1280,616" class="wire"/>
+<line x1="1280" y1="606" x2="1280" y2="616" class="wire"/>
+<circle cx="1280" cy="616" r="3.2" fill="#12227A"/>
+
+    <line x1="1280" y1="616" x2="1280" y2="630" stroke="#12227A" stroke-width="1.6"/>
+    <line x1="1269" y1="630" x2="1291" y2="630" stroke="#1428A0" stroke-width="1.8"/>
+    <line x1="1273" y1="635" x2="1287" y2="635" stroke="#1428A0" stroke-width="1.6"/>
+    <line x1="1277" y1="640" x2="1283" y2="640" stroke="#1428A0" stroke-width="1.4"/>
+    <text x="1280" y="652" text-anchor="middle" class="pwr">GND</text>
+
+  <rect x="60" y="716" width="840" height="122" fill="#F8FAFC" stroke="#1428A0" stroke-width="1.2"/>
+  <text x="74" y="736" class="note-title">BUILD &amp; SAFETY NOTES (WaveshareS3ETH)</text>
+  <line x1="60" y1="744" x2="900" y2="744" stroke="#CBD5E1" stroke-width="1"/>
+<text x="74" y="764" class="note-body">1. Do not attach external parts to reserved onboard pins: GPIO4-7 (SD), GPIO9-14 (W5500 ETH), GPIO19-20 (USB), GPIO33-37 (PSRAM).</text>
+<text x="74" y="783" class="note-body">2. Wired Ethernet uses DHCP or falls back to http://192.168.8.1 (disconnect Ethernet to use USB 192.168.7.1).</text>
+<text x="74" y="802" class="note-body">3. Perform the RX5808 SPI resistor modification and verify with Diagnostics -&gt; Run SPI Mod Test.</text>
+<text x="74" y="821" class="note-body">4. Onboard RGB LED is on GPIO21 (also broken out on Header pin 35).</text>
+
+  <rect x="924" y="716" width="480" height="122" fill="#FFFFFF" stroke="#1428A0" stroke-width="1.8"/>
+  <line x1="924" y1="756" x2="1404" y2="756" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="924" y1="798" x2="1404" y2="798" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="1164" y1="756" x2="1164" y2="838" stroke="#1428A0" stroke-width="1.2"/>
+  <line x1="1284" y1="798" x2="1284" y2="838" stroke="#1428A0" stroke-width="1.2"/>
+
+  <text x="934" y="729" class="tb-lbl">TITLE</text>
+  <text x="934" y="747" class="tb-val">Waveshare ESP32-S3-ETH + RX5808 Receiver</text>
+
+  <text x="934" y="769" class="tb-lbl">PLATFORMIO TARGET</text>
+  <text x="934" y="788" class="tb-mono">-e WaveshareS3ETH</text>
+
+  <text x="1174" y="769" class="tb-lbl">FIRMWARE / SOURCE</text>
+  <text x="1174" y="788" class="tb-mono">v1.9.1-rc.1 (b69631b6)</text>
+
+  <text x="934" y="811" class="tb-lbl">PROJECT</text>
+  <text x="934" y="829" class="tb-val">FPVGate Open-Source Lap Timer</text>
+
+  <text x="1174" y="811" class="tb-lbl">SHEET</text>
+  <text x="1174" y="829" class="tb-mono">6/8</text>
+
+  <text x="1294" y="811" class="tb-lbl">STATUS</text>
+  <text x="1294" y="829" class="tb-mono">VERIFIED</text>
+</svg>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice playback &amp; audio | FPVGate Docs</title>
+<meta name="description" content="Firmware-accurate beep samples, spoken callouts, Muted behaviour and offline voice packs.">
+<link rel="alternate" type="text/markdown" href="md/audio.md" title="Voice &amp; audio (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/audio.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs-mockups/audio.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Voice playback &amp; audio | FPVGate Docs">
+<meta property="og:description" content="Firmware-accurate beep samples, spoken callouts, Muted behaviour and offline voice packs.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Configure &amp; race</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Voice &amp; audio</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html" aria-current="page">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/audio.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="voice-playback-audio">Voice playback &amp; audio</h1>
+<p class="mk-lead">Preview firmware-accurate beep styles, configure spoken lap callouts and cache voice packs for offline use.</p>
+<dl class="mk-glance"><div><dt>Audience</dt><dd>Everyone</dd></div></dl>
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#try-the-built-in-browser-sounds">Try the built-in browser sounds</a></li><li class="lvl2"><a href="#announcements-prefixes-and-beeps">Announcements, prefixes, and beeps</a></li><li class="lvl2"><a href="#offline-voice-packs">Offline voice packs</a></li><li class="lvl2"><a href="#mobile-browser-audio-checklist">Mobile browser audio checklist</a></li></ul></details>
+<div class="mk-body">
+<p>All audio controls live under <strong>Configuration &rarr; Audio &amp; announcer</strong>. FPVGate uses four separate audio paths, so knowing which one you are adjusting avoids confusion at the field:</p>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>FPVGate audio paths</caption><thead><tr><th scope="col">Audio path</th><th scope="col">Where it plays</th><th scope="col">Controlled by</th></tr></thead><tbody>
+                            <tr><th scope="row">Gate hardware buzzer</th><td>Onboard piezo buzzer on the gate PCB</td><td>Firmware cues (start/lap/stop); unaffected by browser Muted or Beep Volume</td></tr>
+                            <tr><th scope="row">Browser beeps</th><td>Your phone, tablet, or laptop speaker (Web Audio)</td><td><strong>Browser Beep</strong> style, <strong>Beep Volume</strong>, <strong>Beep Every Lap</strong>, <strong>Beep for Gate 1</strong> (all saved per browser)</td></tr>
+                            <tr><th scope="row">Offline voice packs</th><td>Recorded MP3 clips cached from the gate's microSD card into your browser</td><td><strong>Voice</strong> selector + <strong>Download voice pack</strong> (IndexedDB) + <strong>Announcer Rate</strong> + <strong>Beep Volume</strong></td></tr>
+                            <tr><th scope="row">Browser speech (Web Speech)</th><td>Your device's built-in text-to-speech engine</td><td>Used when <strong>Voice</strong> is set to <code>Web Speech (Browser TTS)</code>, or as fallback when a clip/pack is missing</td></tr>
+                        </tbody></table></div>
+
+                        <h2 id="try-the-built-in-browser-sounds">Try the built-in browser sounds</h2>
+                        <p>These five beep samples use the exact oscillator waveforms, frequencies, and timings from FPVGate v1.9.1 (<code>data/script.js</code>). The callout button uses your browser's built-in speech synthesis so you can preview phrasing; recorded offline voice packs sound like natural studio voices once cached from the gate.</p>
+                        <div class="audio-demo-grid" id="audio-samples-demo">
+                            <div class="audio-demo-card"><strong>Classic beep</strong><span>330&nbsp;Hz square wave, 100&nbsp;ms (default)</span><button type="button" class="audio-play-btn" data-audio-demo="classic">Play sample</button></div>
+                            <div class="audio-demo-card"><strong>Soft beep</strong><span>660&nbsp;Hz sine wave, 120&nbsp;ms</span><button type="button" class="audio-play-btn" data-audio-demo="soft">Play sample</button></div>
+                            <div class="audio-demo-card"><strong>High beep</strong><span>1100&nbsp;Hz sine wave, 90&nbsp;ms</span><button type="button" class="audio-play-btn" data-audio-demo="high">Play sample</button></div>
+                            <div class="audio-demo-card"><strong>Low beep</strong><span>220&nbsp;Hz triangle wave, 140&nbsp;ms</span><button type="button" class="audio-play-btn" data-audio-demo="low">Play sample</button></div>
+                            <div class="audio-demo-card"><strong>Double beep</strong><span>660&nbsp;Hz then 880&nbsp;Hz sine, 65&nbsp;ms each (110&nbsp;ms onset)</span><button type="button" class="audio-play-btn" data-audio-demo="double">Play sample</button></div>
+                            <div class="audio-demo-card"><strong>Your browser's voice (Web Speech)</strong><span>Sample phrase: &ldquo;R1, Lap 5, 12.34&rdquo;</span><button type="button" class="audio-play-btn" data-audio-demo="callout">Play sample</button></div>
+                        </div>
+
+                        <h2 id="announcements-prefixes-and-beeps">Announcements, prefixes, and beeps</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/config-audio.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Configuration -&gt; Audio &amp; announcer"><img src="../images/docs/firmware/config-audio.webp" width="1600" height="1123" alt="Configuration -&gt; Audio &amp; announcer" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/config-audio-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Configuration -&gt; Audio &amp; announcer"><img src="../images/docs/firmware/config-audio-light.png" width="1600" height="1123" alt="Configuration -&gt; Audio &amp; announcer" loading="lazy" decoding="async"></a><figcaption>Configuration -&gt; Audio &amp; announcer: check Sample Callout and press Test Callout to confirm voice output.</figcaption></figure>
+                        <ul>
+                            <li><strong>Announcer Type</strong> (Gate EEPROM): <code>None</code>, <code>Beep</code>, <code>Lap Time</code> (default), <code>2 Consecutive Laps Time</code>, or <code>3 Consecutive Laps Time</code>.</li>
+                            <li><strong>Prefix Before Time</strong> (Gate EEPROM): <code>None</code>, <code>Pilot Name</code> (&ldquo;Alex&rdquo;), <code>Channel</code> (&ldquo;R1&rdquo;), or <code>Pilot Number</code> (&ldquo;Pilot 1&rdquo;).</li>
+                            <li><strong>Lap Announcement Format</strong> (Gate EEPROM): <code>Lap + Time</code> (&ldquo;Lap 5, 12.34&rdquo;) or <code>Time Only</code> (&ldquo;12.34&rdquo;). Check the live <strong>Sample Callout</strong> text and press <strong>Test Callout</strong> to hear it immediately.</li>
+                            <li><strong>Browser Beep &amp; Muted</strong> (Browser <code>localStorage</code>): choose <code>Classic</code>, <code>Soft</code>, <code>High</code>, <code>Low</code>, <code>Double</code>, or <strong>Muted (no beeps)</strong>. Selecting <strong>Muted</strong> silences <em>all</em> browser Web Audio tones (crossing beeps, preview beeps, and countdown/start tones) while leaving spoken callouts and the gate hardware buzzer unaffected.</li>
+                            <li><strong>Beep Every Lap</strong>, <strong>Beep for Gate 1</strong>, and <strong>Say Lap Time Too</strong> (Browser <code>localStorage</code>): combine crossing beeps with speech or speak the individual lap time ahead of a 2-/3-lap rolling total.</li>
+                            <li><strong>Announcer Rate</strong> (<code>0.1&ndash;2.0</code>, default <code>1.0</code>, Gate EEPROM) and <strong>Beep Volume</strong> (<code>0&ndash;100%</code>, Browser <code>localStorage</code>, scales both browser beeps and spoken audio).</li>
+                        </ul>
+
+                        <h2 id="offline-voice-packs">Offline voice packs</h2>
+                        <p>Eight recorded packs are supported from the microSD card: English (<strong>Sarah</strong> <code>/voice_default_en/</code>, <strong>Rachel</strong>, <strong>Adam</strong>, <strong>Antoni</strong>, <strong>Matilda</strong>), <strong>German</strong> (<code>/voice_german_de/</code>), <strong>Spanish</strong> (<code>/voice_spanish_es/</code>), and <strong>French</strong> (<code>/voice_french_fr/</code>). Each pack contains 151 number/lap clips plus 5 race control phrases.</p>
+                        <ol>
+                            <li>Select a voice under <strong>Voice &amp; playback</strong> and click <strong>Download voice pack</strong> while the gate is idle. The browser downloads clips one by one and caches decoded audio in local IndexedDB storage.</li>
+                            <li><strong>Verify offline playback before leaving home:</strong> turn off mobile data or disconnect internet access on your phone/laptop while connected to the gate hotspot, then press <strong>Test Callout</strong>. You should hear the recorded voice with zero delay.</li>
+                        </ol>
+
+                        <h2 id="mobile-browser-audio-checklist">Mobile browser audio checklist</h2>
+                        <p>Mobile browsers block web audio until you tap a control inside the page. After opening the gate UI, tap <strong>Voice playback</strong> or <strong>Test Callout</strong> once. If you still hear nothing, check media volume (not ringer volume), confirm any silent mode or mute switch on the device is off, and check whether Bluetooth audio is routed to an unused headset or speaker.</p>
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="practice.html"><span>&larr; Previous</span><strong>Practice &amp; race history</strong><em>Understand Gate 1 timing, run open Practice Mode sessions, discard false laps live and export history.</em></a><a class="mk-next-card is-next" href="event-mode.html"><span>Next &rarr;</span><strong>Event mode</strong><em>Run a 12-pilot club night from roster entry and qualifying heats to finals and exported standings.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20audio.html%20-%20&amp;body=Page%3A%20audio.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/audio.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="practice.html">&larr; Practice &amp; race history</a><a class="next" href="event-mode.html">Event mode &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#try-the-built-in-browser-sounds">Try the built-in browser sounds</a></li><li class="lvl2"><a href="#announcements-prefixes-and-beeps">Announcements, prefixes, and beeps</a></li><li class="lvl2"><a href="#offline-voice-packs">Offline voice packs</a></li><li class="lvl2"><a href="#mobile-browser-audio-checklist">Mobile browser audio checklist</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

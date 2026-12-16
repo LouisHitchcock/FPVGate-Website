@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integration quickstart | FPVGate Docs</title>
+<meta name="description" content="Discover a gate, stream passes over WebSocket, replay missed passes, tune slots, control races and fetch results, with curl, JavaScript and Python examples.">
+<link rel="alternate" type="text/markdown" href="md/quickstart.md" title="Integration quickstart (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/quickstart.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs-mockups/quickstart.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Integration quickstart | FPVGate Docs">
+<meta property="og:description" content="Discover a gate, stream passes over WebSocket, replay missed passes, tune slots, control races and fetch results, with curl, JavaScript and Python examples.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Developers</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Integration quickstart</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html" aria-current="page">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/quickstart.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="integration-quickstart">Integration quickstart</h1>
+<p class="mk-lead">Connect to a v1.9.1 gate, stream passes over WebSocket, replay after disconnects and fetch results.</p>
+<dl class="mk-glance"><div><dt>Before you start</dt><dd>A v1.9.1 gate on your network and curl, JavaScript or Python</dd></div></dl>
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#1-connect-and-inspect-the-gate-60-second-read-only-path">1. Connect and inspect the gate (60-second read-only path)</a></li><li class="lvl2"><a href="#2-open-the-websocket-stream-and-read-a-pass">2. Open the WebSocket stream and read a pass</a></li><li class="lvl3"><a href="#javascript-example-node-24-or-local-http-page">JavaScript example (Node 24+ or local HTTP page)</a></li><li class="lvl3"><a href="#python-example">Python example</a></li><li class="lvl2"><a href="#3-recover-buffered-passes-after-a-disconnect">3. Recover buffered passes after a disconnect</a></li><li class="lvl2"><a href="#4-discover-gates-on-the-local-network">4. Discover gates on the local network</a></li><li class="lvl2"><a href="#5-tune-slots">5. Tune slots</a></li><li class="lvl2"><a href="#6-control-a-race-and-send-a-test-pass">6. Control a race and send a test pass</a></li><li class="lvl2"><a href="#7-fetch-saved-results">7. Fetch saved results</a></li><li class="lvl2"><a href="#integration-checklist">Integration checklist</a></li><li class="lvl2"><a href="#next-steps">Next steps</a></li></ul></details>
+<div class="mk-body">
+<p>Connect timing, scoring, overlay and race-control software to an FPVGate over
+its local network. This tutorial uses <strong>Timing API v1</strong> on <strong>FPVGate v1.9.1</strong>.
+If a gate reports v1.9.0, <code>/api/v1/info</code> returns <code>404</code>: update the gate to
+v1.9.1 first, or use the
+<a href="api-legacy.html#11-legacy-pass-and-rssi-bridge">Legacy pass and RSSI bridge</a>.
+Every route, field and status code is documented in the
+<a href="api-overview.html">API Reference</a>.</p>
+<ul><li><strong>Applies to:</strong> FPVGate v1.9.1 (<code>1.9.1-rc.1</code> and later).</li><li><strong>Transport:</strong> HTTP + JSON, WebSocket (<code>ws://</code>) or Server-Sent Events on the
+gate's local network. There is no cloud service in between.</li><li><strong>Authentication:</strong> None. Anything that can reach the gate can control it, so
+keep the gate on a trusted local network.</li></ul>
+<hr>
+<h2 id="1-connect-and-inspect-the-gate-60-second-read-only-path">1. Connect and inspect the gate (60-second read-only path)<a class="heading-anchor" href="#1-connect-and-inspect-the-gate-60-second-read-only-path" aria-label="Link to this section">#</a></h2>
+<p>Start with a known gate address so you can verify connectivity before writing
+discovery or state-changing code:</p>
+<div class="table-wrap"><table><thead><tr><th>Connection</th><th>Gate address</th><th>Notes</th></tr></thead><tbody><tr><td>Wi-Fi hotspot</td><td><code>http://192.168.4.1</code></td><td>Default access point when no router is configured</td></tr><tr><td>USB networking</td><td><code>http://192.168.7.1</code></td><td>Windows and Linux USB network adapter on shipping v1.9.1 boards</td></tr><tr><td>Ethernet fallback</td><td><code>http://192.168.8.1</code></td><td>Waveshare ESP32-S3-ETH static fallback when no DHCP server replies</td></tr><tr><td>Router LAN</td><td><code>http://fpvgate.local</code> or DHCP IP</td><td>Station Wi-Fi or DHCP Ethernet</td></tr></tbody></table></div>
+<p>First check the installed firmware version with <code>GET /api/system/info</code> (present
+in both v1.9.0 and v1.9.1), then read the Timing API v1 descriptor from
+<code>GET /api/v1/info</code>:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">curl</span> http://192.168.4.1/api/system/info
+<span class="tok-kw">curl</span> http://192.168.4.1/api/v1/info</code></pre></div>
+<p>If <code>/api/v1/info</code> returns <code>404</code>, inspect <code>version</code> from <code>/api/system/info</code>:
+gates on v1.9.0 do not expose <code>/api/v1/*</code>.</p>
+<p>From <code>/api/v1/info</code>, read:</p>
+<ul><li><code>uid</code>, <code>gateId</code> and <code>bootId</code> to identify the gate and detect reboots.</li><li><code>radio.nodesMax</code> for the slot count (<code>8</code> on a C5 receiver, <code>1</code> on a
+single-pilot RX5808 or Novacore receiver).</li><li><code>radio.rawMax</code> for the full-resolution RSSI scale (<code>1023</code> on C5, <code>255</code> on
+single-pilot). The normalised <code>rssi</code> and <code>peak</code> fields always use <code>0</code> to <code>255</code>.</li><li><code>capabilities</code> before relying on optional features such as <code>raceControl</code> or
+<code>traces</code>.</li></ul>
+<hr>
+<h2 id="2-open-the-websocket-stream-and-read-a-pass">2. Open the WebSocket stream and read a pass<a class="heading-anchor" href="#2-open-the-websocket-stream-and-read-a-pass" aria-label="Link to this section">#</a></h2>
+<p>Connect to <code>ws://&lt;gate&gt;/api/v1/ws</code>. The gate sends a <code>hello</code> frame immediately.
+Here is a real <code>hello</code> frame from a C5MK AIO gate (identity values used
+consistently across examples):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"hello"</span>,
+  <span class="tok-key">"us"</span>: <span class="tok-num">994665719</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-str">"0b9716c0"</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>,
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"fpvgate-a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"uid"</span>: <span class="tok-str">"a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"gateName"</span>: <span class="tok-str">"FPVGate 0"</span>,
+  <span class="tok-key">"sampleHzMax"</span>: <span class="tok-num">100</span>,
+  <span class="tok-key">"capabilities"</span>: [<span class="tok-str">"rssiBatch"</span>, <span class="tok-str">"rssiReplay"</span>, <span class="tok-str">"set_nodes"</span>, <span class="tok-str">"identify"</span>, <span class="tok-str">"health"</span>, <span class="tok-str">"scan"</span>],
+  <span class="tok-key">"discoveryPort"</span>: <span class="tok-num">39491</span>,
+  <span class="tok-key">"nodesMax"</span>: <span class="tok-num">8</span>,
+  <span class="tok-key">"rawMax"</span>: <span class="tok-num">1023</span>,
+  <span class="tok-key">"rssiHz"</span>: <span class="tok-num">30</span>,
+  <span class="tok-key">"maxRssiHz"</span>: <span class="tok-num">50</span>
+}</code></pre></div>
+<p>Opening <code>/api/v1/ws</code> starts a 15-second timing lease. Send <code>{&quot;op&quot;:&quot;ping&quot;}</code> at
+least every 10 seconds while you are timing so the gate keeps delivering passes
+and high-rate RSSI. At most four WebSocket clients are served at once.</p>
+<p>When a quad crosses the gate and stays below <code>exit</code> for 300 ms, the gate emits
+a finalised <code>pass</code> frame:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"pass"</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-str">"0b9716c0"</span>,
+  <span class="tok-key">"seq"</span>: <span class="tok-num">18</span>,
+  <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+  <span class="tok-key">"us"</span>: <span class="tok-num">998421310</span>,
+  <span class="tok-key">"levelUs"</span>: <span class="tok-num">998421100</span>,
+  <span class="tok-key">"enterUs"</span>: <span class="tok-num">998120500</span>,
+  <span class="tok-key">"exitUs"</span>: <span class="tok-num">998722120</span>,
+  <span class="tok-key">"peak"</span>: <span class="tok-num">142</span>,
+  <span class="tok-key">"rawPeak"</span>: <span class="tok-num">568</span>,
+  <span class="tok-key">"node"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"freqMhz"</span>: <span class="tok-num">5658</span>,
+  <span class="tok-key">"peakUs"</span>: <span class="tok-num">998421310</span>,
+  <span class="tok-key">"floorRaw"</span>: <span class="tok-num">112</span>
+}</code></pre></div>
+<p>To reduce traffic, send a <code>subscribe</code> command after <code>hello</code>. Note that
+<code>subscribe</code> sends <strong>no acknowledgement on success</strong>; the gate only replies with
+<code>{&quot;type&quot;:&quot;error&quot;,...}</code> if a field fails validation:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"op"</span>:<span class="tok-str">"subscribe"</span>,<span class="tok-key">"events"</span>:[<span class="tok-str">"pass"</span>,<span class="tok-str">"race"</span>],<span class="tok-key">"rssiHz"</span>:<span class="tok-num">0</span>}</code></pre></div>
+<h3 id="javascript-example-node-24-or-local-http-page">JavaScript example (Node 24+ or local HTTP page)<a class="heading-anchor" href="#javascript-example-node-24-or-local-http-page" aria-label="Link to this section">#</a></h3>
+<p>Run this script under Node.js 24+ (which provides a built-in global <code>WebSocket</code>)
+or from a local HTTP origin such as <code>http://localhost</code> or a page hosted on the
+gate itself. Browsers enforce mixed-content rules, so a public <code>https://</code> web
+page cannot open an unencrypted <code>ws://</code> connection to a local gate IP directly.</p>
+<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">const</span> gate = <span class="tok-str">"192.168.4.1"</span>;
+<span class="tok-kw">let</span> lastSeq = <span class="tok-num">0</span>;
+<span class="tok-kw">let</span> bootId = <span class="tok-kw">null</span>;
+
+<span class="tok-kw">function</span> connect() {
+  <span class="tok-kw">const</span> ws = <span class="tok-kw">new</span> WebSocket(<span class="tok-str">`ws://${gate}/api/v1/ws`</span>);
+  <span class="tok-kw">let</span> pingTimer = <span class="tok-kw">null</span>;
+
+  <span class="tok-kw">const</span> stopPing = () =&gt; {
+    <span class="tok-kw">if</span> (pingTimer !== <span class="tok-kw">null</span>) {
+      clearInterval(pingTimer);
+      pingTimer = <span class="tok-kw">null</span>;
+    }
+  };
+
+  ws.onopen = () =&gt; {
+    <span class="tok-com">// Keep the 15-second timing lease alive.</span>
+    pingTimer = setInterval(() =&gt; {
+      <span class="tok-kw">if</span> (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ op: <span class="tok-str">"ping"</span>, t: Date.now() }));
+      }
+    }, <span class="tok-num">5000</span>);
+  };
+
+  ws.onmessage = ({ data }) =&gt; {
+    <span class="tok-kw">const</span> msg = JSON.parse(data);
+    <span class="tok-kw">switch</span> (msg.type) {
+      <span class="tok-kw">case</span> <span class="tok-str">"hello"</span>:
+        <span class="tok-com">// A new bootId means the gate rebooted and seq reset to 0.</span>
+        <span class="tok-kw">if</span> (bootId !== <span class="tok-kw">null</span> &amp;&amp; msg.bootId !== bootId) {
+          lastSeq = <span class="tok-num">0</span>;
+        }
+        bootId = msg.bootId;
+        <span class="tok-com">// subscribe sends no acknowledgement on success.</span>
+        ws.send(JSON.stringify({ op: <span class="tok-str">"subscribe"</span>, events: [<span class="tok-str">"pass"</span>, <span class="tok-str">"race"</span>], rssiHz: <span class="tok-num">0</span> }));
+        ws.send(JSON.stringify({ op: <span class="tok-str">"replay"</span>, since: lastSeq }));
+        <span class="tok-kw">break</span>;
+      <span class="tok-kw">case</span> <span class="tok-str">"pass"</span>:
+        <span class="tok-kw">if</span> (msg.seq &lt;= lastSeq) <span class="tok-kw">break</span>;
+        <span class="tok-kw">if</span> (lastSeq &gt; <span class="tok-num">0</span> &amp;&amp; msg.seq &gt; lastSeq + <span class="tok-num">1</span>) {
+          console.warn(<span class="tok-str">`Pass gap detected: expected ${lastSeq + 1}, got ${msg.seq}`</span>);
+        }
+        lastSeq = msg.seq;
+        console.log(<span class="tok-str">`slot ${msg.slot} pass seq=${msg.seq} at ${msg.us} us (peak ${msg.peak})`</span>);
+        <span class="tok-kw">break</span>;
+      <span class="tok-kw">case</span> <span class="tok-str">"replayEnd"</span>:
+        <span class="tok-kw">if</span> (msg.truncated) {
+          console.warn(<span class="tok-str">`Replay truncated; latestSeq is ${msg.latestSeq}`</span>);
+        }
+        <span class="tok-kw">break</span>;
+      <span class="tok-kw">case</span> <span class="tok-str">"race"</span>:
+        console.log(<span class="tok-str">"race"</span>, msg.state, msg.elapsedMs);
+        <span class="tok-kw">break</span>;
+      <span class="tok-kw">case</span> <span class="tok-str">"error"</span>:
+        console.error(<span class="tok-str">"gate error:"</span>, msg);
+        <span class="tok-kw">break</span>;
+    }
+  };
+
+  ws.onclose = () =&gt; {
+    stopPing();
+    setTimeout(connect, <span class="tok-num">1500</span>);
+  };
+
+  ws.onerror = () =&gt; {
+    stopPing();
+    ws.close();
+  };
+}
+
+connect();</code></pre></div>
+<h3 id="python-example">Python example<a class="heading-anchor" href="#python-example" aria-label="Link to this section">#</a></h3>
+<p>Install the required client libraries once:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pip</span> install websockets requests</code></pre></div>
+<p>This client cancels its keepalive task cleanly on disconnect, reconnects
+automatically, resets its cursor if <code>bootId</code> changes and replays buffered
+passes on every reconnect:</p>
+<div class="code-block"><div class="code-head"><span>Python</span></div><pre><code class="language-python"><span class="tok-kw">import</span> asyncio
+<span class="tok-kw">import</span> json
+<span class="tok-kw">import</span> websockets
+
+
+<span class="tok-kw">async</span> <span class="tok-kw">def</span> stream_passes(gate=<span class="tok-str">"192.168.4.1"</span>):
+    last_seq = <span class="tok-num">0</span>
+    boot_id = <span class="tok-kw">None</span>
+
+    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+        keepalive_task = <span class="tok-kw">None</span>
+        <span class="tok-kw">try</span>:
+            <span class="tok-kw">async</span> <span class="tok-kw">with</span> websockets.connect(<span class="tok-str">f"ws://{gate}/api/v1/ws"</span>) <span class="tok-kw">as</span> ws:
+                <span class="tok-kw">async</span> <span class="tok-kw">def</span> keepalive():
+                    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+                        <span class="tok-kw">await</span> ws.send(json.dumps({<span class="tok-str">"op"</span>: <span class="tok-str">"ping"</span>}))
+                        <span class="tok-kw">await</span> asyncio.sleep(<span class="tok-num">5</span>)
+
+                keepalive_task = asyncio.create_task(keepalive())
+
+                <span class="tok-kw">async</span> <span class="tok-kw">for</span> raw <span class="tok-kw">in</span> ws:
+                    msg = json.loads(raw)
+                    msg_type = msg.get(<span class="tok-str">"type"</span>)
+
+                    <span class="tok-kw">if</span> msg_type == <span class="tok-str">"hello"</span>:
+                        new_boot = msg[<span class="tok-str">"bootId"</span>]
+                        <span class="tok-kw">if</span> boot_id is <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">and</span> new_boot != boot_id:
+                            last_seq = <span class="tok-num">0</span>
+                        boot_id = new_boot
+                        <span class="tok-com"># subscribe sends no acknowledgement on success.</span>
+                        <span class="tok-kw">await</span> ws.send(json.dumps({
+                            <span class="tok-str">"op"</span>: <span class="tok-str">"subscribe"</span>,
+                            <span class="tok-str">"events"</span>: [<span class="tok-str">"pass"</span>, <span class="tok-str">"race"</span>],
+                            <span class="tok-str">"rssiHz"</span>: <span class="tok-num">0</span>,
+                        }))
+                        <span class="tok-kw">await</span> ws.send(json.dumps({<span class="tok-str">"op"</span>: <span class="tok-str">"replay"</span>, <span class="tok-str">"since"</span>: last_seq}))
+                    <span class="tok-kw">elif</span> msg_type == <span class="tok-str">"pass"</span>:
+                        seq = msg[<span class="tok-str">"seq"</span>]
+                        <span class="tok-kw">if</span> seq &lt;= last_seq:
+                            continue
+                        <span class="tok-kw">if</span> last_seq &gt; <span class="tok-num">0</span> <span class="tok-kw">and</span> seq &gt; last_seq + <span class="tok-num">1</span>:
+                            print(<span class="tok-str">f"Warning: pass gap ({last_seq} -&gt; {seq})"</span>)
+                        last_seq = seq
+                        print(<span class="tok-str">f"slot {msg['slot']} pass seq={seq} at {msg['us']} us (peak {msg['peak']})"</span>)
+                    <span class="tok-kw">elif</span> msg_type == <span class="tok-str">"replayEnd"</span> <span class="tok-kw">and</span> msg.get(<span class="tok-str">"truncated"</span>):
+                        print(<span class="tok-str">f"Warning: replay truncated; latestSeq={msg['latestSeq']}"</span>)
+                    <span class="tok-kw">elif</span> msg_type == <span class="tok-str">"error"</span>:
+                        print(<span class="tok-str">"Gate error:"</span>, msg)
+        <span class="tok-kw">except</span> (OSError, websockets.WebSocketException) <span class="tok-kw">as</span> exc:
+            print(<span class="tok-str">f"Disconnected ({exc}); reconnecting in 1.5 s..."</span>)
+        finally:
+            <span class="tok-kw">if</span> keepalive_task is <span class="tok-kw">not</span> <span class="tok-kw">None</span>:
+                keepalive_task.cancel()
+                <span class="tok-kw">try</span>:
+                    <span class="tok-kw">await</span> keepalive_task
+                <span class="tok-kw">except</span> asyncio.CancelledError:
+                    <span class="tok-kw">pass</span>
+        <span class="tok-kw">await</span> asyncio.sleep(<span class="tok-num">1.5</span>)
+
+
+asyncio.run(stream_passes())</code></pre></div>
+<p>Prefer HTTP streaming? <code>GET /api/v1/events</code> is a Server-Sent Events stream that
+starts a 15-second lease on connect and delivers the same named events (<code>hello</code>,
+<code>rssi</code>, <code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code>, <code>slot</code>, <code>effect</code>). HTTP-only clients
+can also renew the lease with <code>GET /api/v1/clock</code>.</p>
+<hr>
+<h2 id="3-recover-buffered-passes-after-a-disconnect">3. Recover buffered passes after a disconnect<a class="heading-anchor" href="#3-recover-buffered-passes-after-a-disconnect" aria-label="Link to this section">#</a></h2>
+<p>The gate holds the latest <strong>64 finalised passes</strong> in a ring buffer, numbered by
+<code>seq</code>. If a client drops for a few seconds and reconnects before more than 64
+passes occur, it can recover the missed passes without double-counting:</p>
+<ol><li>Persist your cursor as <code>(uid, bootId, lastSeq)</code> for each gate.</li><li>On reconnect, check <code>bootId</code> in <code>hello</code>. If <code>bootId</code> changed, the gate
+rebooted and <code>seq</code> restarted from <code>0</code>, so reset <code>lastSeq</code> to <code>0</code>.</li><li>Send <code>{&quot;op&quot;:&quot;replay&quot;,&quot;since&quot;:&lt;lastSeq&gt;}</code> over WebSocket, or call
+<code>GET /api/v1/passes?since=&lt;lastSeq&gt;</code> over HTTP.</li><li>Deduplicate overlapping frames (<code>seq &lt;= lastSeq</code>), check for gaps
+(<code>seq &gt; lastSeq + 1</code>) before advancing your checkpoint, and surface a
+warning to the operator if <code>replayEnd.truncated</code> is <code>true</code> (meaning passes
+older than the 64-entry ring were overwritten).</li><li>Keep synthetic test passes (<code>POST /api/v1/passes/test</code>) out of live scoring
+sessions. A synthetic pass consumes a real <code>seq</code> number and is stored in the
+replay ring.</li></ol>
+<p>Pass timestamps (<code>us</code>) come from the gate's monotonic microsecond clock. Use
+<code>ping</code>/<code>pong</code> (<code>clientTs</code> and <code>gateUs</code>) to map gate timestamps onto your host
+clock.</p>
+<hr>
+<h2 id="4-discover-gates-on-the-local-network">4. Discover gates on the local network<a class="heading-anchor" href="#4-discover-gates-on-the-local-network" aria-label="Link to this section">#</a></h2>
+<p>Once your client can read a known gate, you can add automatic LAN discovery.
+Broadcast the UDP payload <code>FPVGATE_DISCOVER_V1</code> to port <code>39491</code>. Each v1.9.1
+gate replies to the sender with a JSON object containing <code>uid</code>, <code>gateId</code>,
+<code>gateName</code>, <code>bootId</code>, <code>version</code>, <code>board</code>, <code>nodesMax</code>, <code>rawMax</code>, <code>httpPort</code> and
+<code>wsPath</code>.</p>
+<p>Gates rate-limit discovery replies to once every 20 ms per gate. If a router or
+host firewall drops global broadcasts (<code>255.255.255.255</code>), send to the subnet's
+directed broadcast address (for example <code>192.168.4.255</code> or <code>192.168.1.255</code>) or
+let the user enter the gate IP manually. Always record <code>uid</code> (not <code>gateName</code>,
+which the operator can rename) when more than one gate replies.</p>
+<div class="code-block"><div class="code-head"><span>Python</span></div><pre><code class="language-python"><span class="tok-kw">import</span> json
+<span class="tok-kw">import</span> socket
+
+
+<span class="tok-kw">def</span> discover_gates(broadcast_addr=<span class="tok-str">"255.255.255.255"</span>, timeout_s=<span class="tok-num">1.5</span>):
+    found = {}
+    <span class="tok-kw">with</span> socket.socket(socket.AF_INET, socket.SOCK_DGRAM) <span class="tok-kw">as</span> sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, <span class="tok-num">1</span>)
+        sock.settimeout(timeout_s)
+        sock.sendto(<span class="tok-str">b"FPVGATE_DISCOVER_V1"</span>, (broadcast_addr, <span class="tok-num">39491</span>))
+
+        <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+            <span class="tok-kw">try</span>:
+                data, (ip, _) = sock.recvfrom(<span class="tok-num">2048</span>)
+            <span class="tok-kw">except</span> socket.timeout:
+                <span class="tok-kw">break</span>
+            <span class="tok-kw">try</span>:
+                gate = json.loads(data.decode(<span class="tok-str">"utf-8"</span>))
+            <span class="tok-kw">except</span> (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            uid = gate.get(<span class="tok-str">"uid"</span>)
+            <span class="tok-kw">if</span> <span class="tok-kw">not</span> uid:
+                continue
+            found[uid] = {
+                <span class="tok-str">"ip"</span>: ip,
+                <span class="tok-str">"uid"</span>: uid,
+                <span class="tok-str">"gateId"</span>: gate.get(<span class="tok-str">"gateId"</span>, <span class="tok-str">f"fpvgate-{uid}"</span>),
+                <span class="tok-str">"gateName"</span>: gate.get(<span class="tok-str">"gateName"</span>, <span class="tok-str">""</span>),
+                <span class="tok-str">"version"</span>: gate.get(<span class="tok-str">"version"</span>, <span class="tok-str">""</span>),
+                <span class="tok-str">"wsPath"</span>: gate.get(<span class="tok-str">"wsPath"</span>, <span class="tok-str">"/api/v1/ws"</span>),
+            }
+    <span class="tok-kw">return</span> list(found.values())
+
+
+gates = discover_gates()
+<span class="tok-kw">if</span> <span class="tok-kw">not</span> gates:
+    print(<span class="tok-str">"No gates replied. Check the subnet or enter the gate IP manually."</span>)
+<span class="tok-kw">for</span> g <span class="tok-kw">in</span> gates:
+    print(g[<span class="tok-str">"ip"</span>], g[<span class="tok-str">"uid"</span>], g[<span class="tok-str">"gateName"</span>], g[<span class="tok-str">"version"</span>], g[<span class="tok-str">"wsPath"</span>])</code></pre></div>
+<hr>
+<h2 id="5-tune-slots">5. Tune slots<a class="heading-anchor" href="#5-tune-slots" aria-label="Link to this section">#</a></h2>
+<p>Set frequencies, thresholds and pilot names for one or more slots with
+<code>POST /api/v1/slots</code>. Changes stay in a RAM overlay until reboot unless you set
+<code>&quot;persist&quot;: true</code>.</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/v1/slots \
+  <span class="tok-flag">-H</span> <span class="tok-str">"Content-Type: application/json"</span> \
+  <span class="tok-flag">-d</span> <span class="tok-str">'{"slots":[{"slot":0,"frequencyMhz":5658,"enter":72,"exit":68,"name":"Viper"}],"persist":false}'</span></code></pre></div>
+<ul><li><code>enter</code> must be strictly greater than <code>exit</code> (both <code>0</code> to <code>255</code>).</li><li><code>frequencyMhz: 0</code> parks a slot.</li><li>Batch validation is atomic: if any slot entry is invalid, the gate returns
+<code>400</code> and applies nothing.</li></ul>
+<hr>
+<h2 id="6-control-a-race-and-send-a-test-pass">6. Control a race and send a test pass<a class="heading-anchor" href="#6-control-a-race-and-send-a-test-pass" aria-label="Link to this section">#</a></h2>
+<p>Starting and stopping a race records laps on the gate and saves the finished
+race into the gate's race history (unless Practice Mode is enabled, in which
+case you save explicitly via <code>POST /api/c5/race/save</code>).</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/v1/race/start
+<span class="tok-kw">curl</span>      http://192.168.4.1/api/v1/race
+<span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/v1/race/stop</code></pre></div>
+<p>Important behaviour on C5 gates:</p>
+<ul><li><code>POST /api/v1/race/start</code>, <code>POST /api/v1/race/stop</code> and
+<code>POST /api/v1/race/clear</code> return <code>202</code> (queued) on C5, with the legacy body
+<code>{&quot;status&quot;:&quot;OK&quot;,&quot;gateManaged&quot;:true}</code> rather than <code>{&quot;ok&quot;:true}</code>.</li><li>A <code>409</code> response means the gate is busy, an SD card mount is in progress, or
+the race is in the wrong state for that command.</li><li>Because <code>202</code> means queued, poll <code>GET /api/c5/race</code> (check <code>busy</code>, <code>running</code>,
+<code>savedTimestamp</code>, <code>saveFailed</code>, <code>error</code>) or <code>GET /api/v1/race</code> (<code>state</code>) to
+confirm the action completed.</li></ul>
+<p>To verify your pass pipeline without flying a quad, publish a synthetic pass
+outside a live scoring session:</p>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/v1/passes/test \
+  <span class="tok-flag">-H</span> <span class="tok-str">"Content-Type: application/json"</span> \
+  <span class="tok-flag">-d</span> <span class="tok-str">'{"slot":0,"peak":120}'</span></code></pre></div>
+<p>This emits <code>enter</code>, <code>pass</code> and <code>exit</code> events and advances <code>seq</code>, without adding
+a lap to the gate's internal race table or modifying saved history.</p>
+<hr>
+<h2 id="7-fetch-saved-results">7. Fetch saved results<a class="heading-anchor" href="#7-fetch-saved-results" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/v1/race-results</code> returns up to four saved races per page, newest
+first. Follow <code>nextBefore</code> as the exclusive <code>before</code> query parameter while
+<code>hasMore</code> is <code>true</code>.</p>
+<p>A <code>503</code> response with <code>Retry-After: 1</code> means the history store is temporarily
+busy (for example while saving a race). Check the HTTP status before decoding
+JSON, cap retries and guard against a repeated cursor:</p>
+<div class="code-block"><div class="code-head"><span>Python</span></div><pre><code class="language-python"><span class="tok-kw">import</span> time
+<span class="tok-kw">import</span> requests
+
+
+<span class="tok-kw">def</span> fetch_all_results(gate=<span class="tok-str">"http://192.168.4.1"</span>, max_retries=<span class="tok-num">5</span>):
+    before = <span class="tok-kw">None</span>
+    seen_cursors = set()
+    races = []
+
+    <span class="tok-kw">while</span> <span class="tok-kw">True</span>:
+        params = {<span class="tok-str">"before"</span>: before} <span class="tok-kw">if</span> before is <span class="tok-kw">not</span> <span class="tok-kw">None</span> <span class="tok-kw">else</span> {}
+        page = <span class="tok-kw">None</span>
+
+        <span class="tok-kw">for</span> attempt <span class="tok-kw">in</span> range(max_retries):
+            resp = requests.get(<span class="tok-str">f"{gate}/api/v1/race-results"</span>, params=params, timeout=<span class="tok-num">5</span>)
+            <span class="tok-kw">if</span> resp.status_code == <span class="tok-num">503</span>:
+                wait_s = int(resp.headers.get(<span class="tok-str">"Retry-After"</span>, <span class="tok-str">"1"</span>))
+                time.sleep(max(<span class="tok-num">1</span>, wait_s))
+                continue
+            resp.raise_for_status()
+            page = resp.json()
+            <span class="tok-kw">break</span>
+
+        <span class="tok-kw">if</span> page is <span class="tok-kw">None</span>:
+            raise RuntimeError(<span class="tok-str">"Gate history store remained busy after retries"</span>)
+
+        races.extend(page.get(<span class="tok-str">"races"</span>, []))
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> page.get(<span class="tok-str">"hasMore"</span>):
+            <span class="tok-kw">break</span>
+
+        next_before = page.get(<span class="tok-str">"nextBefore"</span>)
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> next_before <span class="tok-kw">or</span> next_before <span class="tok-kw">in</span> seen_cursors:
+            <span class="tok-kw">break</span>
+        seen_cursors.add(next_before)
+        before = next_before
+
+    <span class="tok-kw">return</span> races
+
+
+<span class="tok-kw">for</span> race <span class="tok-kw">in</span> fetch_all_results():
+    <span class="tok-kw">for</span> run <span class="tok-kw">in</span> race.get(<span class="tok-str">"runs"</span>, []):
+        print(race[<span class="tok-str">"name"</span>], run[<span class="tok-str">"name"</span>], run[<span class="tok-str">"lapTimesMs"</span>])</code></pre></div>
+<hr>
+<h2 id="integration-checklist">Integration checklist<a class="heading-anchor" href="#integration-checklist" aria-label="Link to this section">#</a></h2>
+<ol><li>Probe <code>/api/v1/info</code> (or fall back to <code>/api/system/info</code> on <code>404</code> to detect
+v1.9.0 gates) before tuning or subscribing.</li><li>Offer manual IP entry alongside UDP discovery, and key stored state by <code>uid</code>
+rather than <code>gateName</code>.</li><li>Respect <code>radio.nodesMax</code>, <code>radio.rawMax</code> and <code>capabilities</code>.</li><li>Renew the 15-second timing lease with <code>ping</code> (WebSocket) or <code>/api/v1/clock</code>
+(HTTP), and clean up timers or tasks on disconnect.</li><li>Persist <code>(uid, bootId, lastSeq)</code>, replay after every reconnect, handle
+overlap/gaps/truncation and reset <code>lastSeq</code> when <code>bootId</code> changes.</li><li>Handle <code>202</code> queued race control responses by polling status, <code>409</code> on busy
+or race-running conflicts, and <code>503</code> with <code>Retry-After</code> on history reads.</li><li>Browser apps: CORS is open on every gate response in v1.9.1 (including
+<code>Access-Control-Allow-Private-Network: true</code>), but public HTTPS pages remain
+subject to browser mixed-content rules for local <code>ws://</code> sockets.</li></ol>
+<h2 id="next-steps">Next steps<a class="heading-anchor" href="#next-steps" aria-label="Link to this section">#</a></h2>
+<ul><li><a href="api-overview.html">API Reference</a>: every HTTP, SSE and WebSocket route.</li><li><a href="api-firmware.html#14-firmware-releases-and-ota-updates">Firmware Releases and OTA Updates</a>:
+fetch official binaries from <code>api.fpvgate.xyz</code> and flash over USB or OTA
+(<a href="https://fpvgate.xyz/firmware-api-key.html">request a free developer API key</a>).</li><li><a href="dev-setup.html">Development Guide</a>: build the firmware and web UI from
+source and run the host test suites.</li><li>Questions and integration showcases:
+<a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">FPVGate Discord</a> and
+<a href="https://github.com/LouisHitchcock/FPVGate/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</li></ul>
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="integrations.html"><span>&larr; Previous</span><strong>Integrations &amp; API</strong><em>Connect RotorHazard, OBS overlays and ExpressLRS radios, or build a Timing API v1 client.</em></a><a class="mk-next-card is-next" href="api-overview.html"><span>Next &rarr;</span><strong>API overview</strong><em>Base URLs, route map, error response shapes and build-flag behaviour.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20quickstart.html%20-%20&amp;body=Page%3A%20quickstart.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/quickstart.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="integrations.html">&larr; Integrations &amp; API</a><a class="next" href="api-overview.html">API overview &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#1-connect-and-inspect-the-gate-60-second-read-only-path">1. Connect and inspect the gate (60-second read-only path)</a></li><li class="lvl2"><a href="#2-open-the-websocket-stream-and-read-a-pass">2. Open the WebSocket stream and read a pass</a></li><li class="lvl3"><a href="#javascript-example-node-24-or-local-http-page">JavaScript example (Node 24+ or local HTTP page)</a></li><li class="lvl3"><a href="#python-example">Python example</a></li><li class="lvl2"><a href="#3-recover-buffered-passes-after-a-disconnect">3. Recover buffered passes after a disconnect</a></li><li class="lvl2"><a href="#4-discover-gates-on-the-local-network">4. Discover gates on the local network</a></li><li class="lvl2"><a href="#5-tune-slots">5. Tune slots</a></li><li class="lvl2"><a href="#6-control-a-race-and-send-a-test-pass">6. Control a race and send a test pass</a></li><li class="lvl2"><a href="#7-fetch-saved-results">7. Fetch saved results</a></li><li class="lvl2"><a href="#integration-checklist">Integration checklist</a></li><li class="lvl2"><a href="#next-steps">Next steps</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

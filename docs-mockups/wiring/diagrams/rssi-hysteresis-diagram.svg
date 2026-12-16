@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="550" viewBox="0 0 960 550" role="img" aria-label="FPVGate RSSI pass detection showing Enter and Exit thresholds, saturated peak plateau, brief dip re-entry, and parallel RX5808/Novacore vs ESP32-C5 timelines">
+  <defs>
+    
+    <marker id="arrAcc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#6FB2F2"/></marker>
+    <marker id="arrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#55A06E"/></marker>
+    <marker id="arrWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#C48A2C"/></marker>
+    <marker id="arrErr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#D2543F"/></marker>
+    <marker id="arrInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#A0A4AB"/></marker>
+    
+    <style>
+      .bg { fill: #14161A; }
+      .panel { fill: #1B1E23; stroke: #2B2F36; stroke-width: 1; }
+      .sub { fill: #22262C; stroke: #2B2F36; stroke-width: 1; }
+      .inset { fill: #101216; stroke: #2B2F36; stroke-width: 1; }
+      .grid { stroke: #2B2F36; stroke-width: 1; }
+      .rule { stroke: #3D434C; stroke-width: 1; }
+      .title { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+      .subt { fill: #A0A4AB; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; }
+      .kicker { fill: #71767E; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.06em; }
+      .h3 { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; }
+      .lbl { fill: #E9EAEC; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 500; }
+      .body { fill: #A0A4AB; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; }
+      .muted { fill: #71767E; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11px; }
+      .mono { fill: #E9EAEC; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }
+      .mono-m { fill: #A0A4AB; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; }
+      .mono-a { fill: #6FB2F2; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-ok { fill: #55A06E; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-w { fill: #C48A2C; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-e { fill: #D2543F; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="960" height="550" rx="8" class="bg"/>
+  <rect x="16" y="16" width="928" height="518" rx="5" class="panel"/>
+
+  <text x="36" y="46" class="title">RSSI hysteresis, plateau timing and C5 closure delay</text>
+  <text x="36" y="65" class="subt">One gate crossing with a saturated peak plateau and a brief multipath dip below Exit before final departure</text>
+  <rect x="572" y="28" width="352" height="26" rx="3" class="sub"/>
+  <text x="748" y="45" text-anchor="middle" class="mono-m">UI scale 0-255 (C5 raw samples use 0-1023)</text>
+  <line x1="36" y1="78" x2="924" y2="78" class="rule"/>
+
+  <!-- Main Plot Area: x=72..802 (w=730), y=94..334 (h=240) -->
+  <g transform="translate(72,94)">
+    <rect width="730" height="240" rx="3" class="inset"/>
+
+    <!-- Horizontal grid -->
+    <line x1="0" y1="52" x2="730" y2="52" class="grid"/>
+    <line x1="0" y1="99" x2="730" y2="99" class="grid"/>
+    <line x1="0" y1="146" x2="730" y2="146" class="grid"/>
+    <line x1="0" y1="193" x2="730" y2="193" class="grid"/>
+
+    <!-- Y-axis ticks -->
+    <text x="-10" y="11" text-anchor="end" class="mono-m">255</text>
+    <text x="-10" y="56" text-anchor="end" class="mono-m">200</text>
+    <text x="-10" y="103" text-anchor="end" class="mono-m">150</text>
+    <text x="-10" y="150" text-anchor="end" class="mono-m">100</text>
+    <text x="-10" y="197" text-anchor="end" class="mono-m">50</text>
+    <text x="-10" y="239" text-anchor="end" class="mono-m">0</text>
+
+    <!-- Subtle region fills -->
+    <rect x="165" y="1" width="340" height="238" fill="rgba(85,160,110,0.07)"/>
+    <rect x="250" y="1" width="76" height="238" fill="rgba(111,178,242,0.06)"/>
+    <rect x="505" y="1" width="100" height="238" fill="rgba(210,84,63,0.08)"/>
+
+    <!-- Threshold lines -->
+    <line x1="0" y1="151" x2="730" y2="151" stroke="#55A06E" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <text x="740" y="155" class="mono-ok">Enter (95)</text>
+
+    <line x1="0" y1="174" x2="730" y2="174" stroke="#C48A2C" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <text x="740" y="178" class="mono-w">Exit (70)</text>
+
+    <line x1="0" y1="198" x2="112" y2="198" stroke="#71767E" stroke-width="1" stroke-dasharray="2,3"/>
+    <text x="10" y="217" class="mono-m">Noise floor (~45)</text>
+
+    <!-- RSSI signal trace -->
+    <path d="M 4 198 C 45 196, 85 200, 120 194 C 142 190, 154 174, 165 151 C 194 98, 222 36, 250 28 L 326 28 C 354 36, 384 114, 415 174 C 425 186, 444 186, 458 174 C 468 164, 478 158, 488 162 C 496 165, 501 170, 505 174 C 525 191, 560 196, 605 198 C 655 199, 695 197, 726 198 L 726 239 L 4 239 Z" fill="rgba(111,178,242,0.06)"/>
+    <path d="M 4 198 C 45 196, 85 200, 120 194 C 142 190, 154 174, 165 151 C 194 98, 222 36, 250 28 L 326 28 C 354 36, 384 114, 415 174 C 425 186, 444 186, 458 174 C 468 164, 478 158, 488 162 C 496 165, 501 170, 505 174 C 525 191, 560 196, 605 198 C 655 199, 695 197, 726 198" fill="none" stroke="#6FB2F2" stroke-width="2.2"/>
+
+    <!-- Vertical event guides -->
+    <line x1="250" y1="28" x2="250" y2="239" stroke="#C48A2C" stroke-width="1.2" stroke-dasharray="3,3"/>
+    <line x1="288" y1="28" x2="288" y2="239" stroke="#6FB2F2" stroke-width="1.4" stroke-dasharray="4,3"/>
+    <line x1="415" y1="174" x2="415" y2="239" stroke="#C48A2C" stroke-width="1" stroke-dasharray="2,3"/>
+    <line x1="505" y1="174" x2="505" y2="239" stroke="#D2543F" stroke-width="1" stroke-dasharray="2,3"/>
+    <line x1="605" y1="86" x2="605" y2="239" stroke="#D2543F" stroke-width="1.4" stroke-dasharray="4,3"/>
+
+    <!-- Event markers -->
+    <circle cx="165" cy="151" r="4.5" fill="#55A06E" stroke="#101216" stroke-width="1.8"/>
+    <rect x="245.5" y="23.5" width="9" height="9" rx="1" fill="#C48A2C" stroke="#101216" stroke-width="1.6"/>
+    <polygon points="288,21.5 294.5,28 288,34.5 281.5,28" fill="#6FB2F2" stroke="#101216" stroke-width="1.6"/>
+    <circle cx="415" cy="174" r="4" fill="#C48A2C" stroke="#101216" stroke-width="1.6"/>
+    <circle cx="505" cy="174" r="4" fill="#D2543F" stroke="#101216" stroke-width="1.6"/>
+    <polygon points="605,191 610.5,202 599.5,202" fill="#D2543F" stroke="#101216" stroke-width="1.5"/>
+
+    <!-- Labels -->
+    <text x="240" y="18" text-anchor="end" class="mono-w">First max (RX5808 / Novacore)</text>
+    <text x="299" y="18" class="mono-a">Plateau midpoint (ESP32-C5)</text>
+    <text x="356" y="42" class="muted">Saturated plateau</text>
+
+    <text x="155" y="123" text-anchor="end" class="mono-ok">Crossing opens</text>
+    <text x="155" y="137" text-anchor="end" class="muted">RSSI crosses Enter</text>
+
+    <line x1="436" y1="186" x2="436" y2="199" stroke="#C48A2C" stroke-width="1.1"/>
+    <text x="436" y="213" text-anchor="middle" class="mono-w">Brief dip + re-entry</text>
+    <text x="436" y="226" text-anchor="middle" class="muted">Drops below Exit, then rebounds</text>
+
+    <line x1="508" y1="112" x2="602" y2="112" stroke="#D2543F" stroke-width="1.4" marker-start="url(#arrErr)" marker-end="url(#arrErr)"/>
+    <text x="555" y="102" text-anchor="middle" class="mono-e">300 ms hold</text>
+    <text x="555" y="128" text-anchor="middle" class="muted">C5 closure delay</text>
+    <text x="555" y="140" text-anchor="middle" class="muted">after final Exit</text>
+
+    <text x="614" y="98" class="mono-e">C5 pass closes</text>
+    <text x="614" y="112" class="muted">Single lap emitted</text>
+  </g>
+
+  <!-- Parallel detector timelines -->
+  <rect x="36" y="348" width="888" height="168" rx="4" class="inset"/>
+  <text x="52" y="370" class="kicker">DETECTOR TIMELINE COMPARISON (ALIGNED WITH GRAPH ABOVE)</text>
+
+  <line x1="237" y1="382" x2="237" y2="504" stroke="#55A06E" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+  <line x1="322" y1="382" x2="322" y2="504" stroke="#C48A2C" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+  <line x1="360" y1="382" x2="360" y2="504" stroke="#6FB2F2" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+  <line x1="487" y1="382" x2="487" y2="504" stroke="#C48A2C" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+  <line x1="577" y1="382" x2="577" y2="504" stroke="#D2543F" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+  <line x1="677" y1="382" x2="677" y2="504" stroke="#D2543F" stroke-width="1" stroke-dasharray="2,4" opacity="0.45"/>
+
+  <!-- Row 1: RX5808 / Novacore -->
+  <text x="52" y="405" class="lbl">RX5808 /</text>
+  <text x="52" y="420" class="lbl">Novacore</text>
+  <line x1="148" y1="410" x2="802" y2="410" class="rule"/>
+  <rect x="237" y="396" width="250" height="28" rx="3" fill="rgba(196,138,44,0.14)" stroke="#C48A2C" stroke-width="1.3"/>
+  <rect x="317.5" y="405.5" width="9" height="9" rx="1" fill="#C48A2C" stroke="#101216" stroke-width="1.4"/>
+  <text x="334" y="414" class="mono-w">First max timestamp</text>
+  <text x="498" y="406" class="body">Closes at first Exit drop</text>
+  <text x="498" y="420" class="muted">Re-entry below Enter stays ignored</text>
+
+  <!-- Row 2: ESP32-C5 -->
+  <text x="52" y="468" class="lbl">ESP32-C5</text>
+  <text x="52" y="483" class="muted">C5MK AIO</text>
+  <line x1="148" y1="473" x2="802" y2="473" class="rule"/>
+  <rect x="237" y="459" width="340" height="28" rx="3" fill="rgba(111,178,242,0.12)" stroke="#6FB2F2" stroke-width="1.3"/>
+  <rect x="577" y="459" width="100" height="28" rx="3" fill="rgba(210,84,63,0.14)" stroke="#D2543F" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <polygon points="360,466.5 366.5,473 360,479.5 353.5,473" fill="#6FB2F2" stroke="#101216" stroke-width="1.4"/>
+  <text x="374" y="477" class="mono-a">Plateau midpoint</text>
+  <text x="627" y="477" text-anchor="middle" class="mono-e">+300 ms</text>
+  <text x="688" y="469" class="body">Bridges brief dip;</text>
+  <text x="688" y="483" class="muted">closes 300 ms after final Exit</text>
+</svg>

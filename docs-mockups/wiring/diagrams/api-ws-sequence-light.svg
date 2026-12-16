@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="FPVGate Timing API v1 WebSocket lifecycle showing connect, hello, subscribe with no ack, 15 second ping lease, disconnect buffering up to 64 passes, reconnect, replay, and replayEnd">
+  <defs>
+    
+    <marker id="arrAcc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#0F55A8"/></marker>
+    <marker id="arrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#2F7D4A"/></marker>
+    <marker id="arrWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#9A6710"/></marker>
+    <marker id="arrErr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#B83B28"/></marker>
+    <marker id="arrInk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#52565D"/></marker>
+    
+    <style>
+      .bg { fill: #F2F3F4; }
+      .panel { fill: #FBFBFC; stroke: #DEE0E3; stroke-width: 1; }
+      .sub { fill: #E9EAEC; stroke: #DEE0E3; stroke-width: 1; }
+      .inset { fill: #E3E5E7; stroke: #DEE0E3; stroke-width: 1; }
+      .grid { stroke: #DEE0E3; stroke-width: 1; }
+      .rule { stroke: #C2C6CB; stroke-width: 1; }
+      .title { fill: #16181C; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+      .subt { fill: #52565D; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; }
+      .kicker { fill: #80858D; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.06em; }
+      .h3 { fill: #16181C; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: 600; }
+      .lbl { fill: #16181C; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: 500; }
+      .body { fill: #52565D; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11.5px; }
+      .muted { fill: #80858D; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 11px; }
+      .mono { fill: #16181C; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500; }
+      .mono-m { fill: #52565D; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 10.5px; }
+      .mono-a { fill: #0F55A8; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-ok { fill: #2F7D4A; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-w { fill: #9A6710; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+      .mono-e { fill: #B83B28; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="8" class="bg"/>
+  <rect x="16" y="16" width="928" height="508" rx="5" class="panel"/>
+
+  <text x="36" y="46" class="title">Timing API v1 WebSocket lifecycle and reconnect replay</text>
+  <text x="36" y="65" class="subt">Endpoint: <tspan class="mono-a">ws://&lt;gate&gt;/api/v1/ws</tspan> (JSON text frames; monotonic sequence numbers recover missed passes)</text>
+  <line x1="36" y1="78" x2="924" y2="78" class="rule"/>
+
+  <rect x="150" y="92" width="180" height="36" rx="4" class="sub" stroke="#0F55A8" stroke-width="1.3"/>
+  <text x="240" y="115" text-anchor="middle" class="h3">Client app / overlay</text>
+
+  <rect x="630" y="92" width="180" height="36" rx="4" class="sub" stroke="#2F7D4A" stroke-width="1.3"/>
+  <text x="720" y="115" text-anchor="middle" class="h3">FPVGate (/api/v1/ws)</text>
+
+  <line x1="240" y1="128" x2="240" y2="504" stroke="#C2C6CB" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="720" y1="128" x2="720" y2="504" stroke="#C2C6CB" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+  <!-- 1. connect -->
+  <line x1="246" y1="156" x2="710" y2="156" stroke="#0F55A8" stroke-width="1.6" marker-end="url(#arrAcc)"/>
+  <text x="480" y="149" text-anchor="middle" class="mono-a">connect (WebSocket upgrade)</text>
+
+  <!-- 2. hello -->
+  <line x1="714" y1="191" x2="250" y2="191" stroke="#2F7D4A" stroke-width="1.6" marker-end="url(#arrOk)"/>
+  <text x="480" y="184" text-anchor="middle" class="mono-ok">hello { bootId, latestPassSeq }</text>
+
+  <!-- 3. subscribe -->
+  <line x1="246" y1="227" x2="710" y2="227" stroke="#0F55A8" stroke-width="1.6" marker-end="url(#arrAcc)"/>
+  <text x="480" y="220" text-anchor="middle" class="mono-a">subscribe { events: ["pass", "race"], rssiHz: 0 }</text>
+  <rect x="740" y="213" width="180" height="26" rx="3" class="inset"/>
+  <text x="830" y="230" text-anchor="middle" class="muted">No ack on success</text>
+
+  <!-- 4. ping / pong -->
+  <line x1="246" y1="262" x2="710" y2="262" stroke="#9A6710" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrWarn)"/>
+  <text x="480" y="255" text-anchor="middle" class="mono-w">ping</text>
+  <line x1="714" y1="286" x2="250" y2="286" stroke="#9A6710" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrWarn)"/>
+  <text x="480" y="279" text-anchor="middle" class="mono-w">pong</text>
+  <rect x="740" y="257" width="180" height="34" rx="3" class="inset" stroke="#9A6710"/>
+  <text x="830" y="272" text-anchor="middle" class="mono-w">15 s timing lease</text>
+  <text x="830" y="285" text-anchor="middle" class="muted">Renew every &lt;= 10 s</text>
+
+  <!-- Disconnect band -->
+  <rect x="44" y="308" width="872" height="32" rx="3" fill="rgba(184,59,40,0.11)" stroke="#B83B28" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="480" y="328" text-anchor="middle" class="mono-e">Connection drops; gate buffers latest 64 finalised passes in ring memory</text>
+
+  <!-- 5. reconnect -->
+  <line x1="246" y1="368" x2="710" y2="368" stroke="#0F55A8" stroke-width="1.6" marker-end="url(#arrAcc)"/>
+  <text x="480" y="361" text-anchor="middle" class="mono-a">reconnect (new WebSocket session)</text>
+
+  <!-- 6. hello -->
+  <line x1="714" y1="402" x2="250" y2="402" stroke="#2F7D4A" stroke-width="1.6" marker-end="url(#arrOk)"/>
+  <text x="480" y="395" text-anchor="middle" class="mono-ok">hello { bootId, latestPassSeq }</text>
+  <rect x="40" y="388" width="180" height="28" rx="3" class="inset"/>
+  <text x="130" y="406" text-anchor="middle" class="muted">Compare bootId &amp; seq</text>
+
+  <!-- 7. replay -->
+  <line x1="246" y1="436" x2="710" y2="436" stroke="#0F55A8" stroke-width="1.6" marker-end="url(#arrAcc)"/>
+  <text x="480" y="429" text-anchor="middle" class="mono-a">replay { since: lastSeq }</text>
+
+  <!-- 8. pass stream -->
+  <line x1="714" y1="466" x2="250" y2="466" stroke="#2F7D4A" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrOk)"/>
+  <text x="480" y="459" text-anchor="middle" class="mono-ok">pass { seq: lastSeq+1 } ... pass { seq: latestSeq }</text>
+
+  <!-- 9. replayEnd -->
+  <line x1="714" y1="496" x2="250" y2="496" stroke="#2F7D4A" stroke-width="1.6" marker-end="url(#arrOk)"/>
+  <text x="480" y="489" text-anchor="middle" class="mono-ok">replayEnd { latestSeq, truncated }</text>
+  <rect x="740" y="476" width="180" height="32" rx="3" class="inset"/>
+  <text x="830" y="490" text-anchor="middle" class="muted">truncated: true if &gt;64</text>
+  <text x="830" y="503" text-anchor="middle" class="muted">passes missed</text>
+</svg>

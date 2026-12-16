@@ -45,8 +45,8 @@ DOCS = [
         'key': 'api', 'md': 'api-reference.md', 'html': 'api-reference.html',
         'nav': 'API Reference', 'import': 'API_REFERENCE.md',
         'title': 'FPVGate API Reference | HTTP, WebSocket & SSE Routes',
-        'description': 'Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1 and v1.9.0: '
-                       'Timing API v1, C5 race control, history, tracks, configuration, LEDs and diagnostics.',
+        'description': 'Every HTTP, SSE and WebSocket route exposed by FPVGate v1.9.1: '
+                       'Timing API v1, C5 race control, history, tracks, configuration, LEDs, ELRS and diagnostics.',
         'summary': 'Every HTTP, Server-Sent Events and WebSocket route on the gate, with parameters, '
                    'response shapes, status codes and the version each route appeared in.',
     },
@@ -145,12 +145,18 @@ class Renderer:
         text = re.sub(r'`([^`]+)`', stash_code, text)
         text = html.escape(text, quote=False)
 
+        def image(m):
+            alt = m.group(1)
+            url = self.link_target(html.unescape(m.group(2)))
+            return f'<img src="{html.escape(url)}" alt="{alt}" loading="lazy">'
+
         def link(m):
             url = self.link_target(html.unescape(m.group(2)))
             external = re.match(r'^https?:', url) and not url.startswith(SITE)
             attrs = ' target="_blank" rel="noopener"' if external else ''
             return f'<a href="{html.escape(url)}"{attrs}>{m.group(1)}</a>'
 
+        text = re.sub(r'!\[([^\]]*)\]\(([^)\s]+)\)', image, text)
         text = re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, text)
         text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
         text = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<em>\1</em>', text)
@@ -219,7 +225,14 @@ class Renderer:
             while i < n and lines[i].strip() and (not para or not self.starts_block(lines, i)):
                 para.append(lines[i].strip() if not lines[i].endswith('  ') else lines[i].strip() + '  ')
                 i += 1
-            out.append(f'<p>{self.inline(chr(10).join(para))}</p>')
+            joined = '\n'.join(para)
+            im = re.fullmatch(r'!\[([^\]]*)\]\(([^)\s]+)\)', joined)
+            if im:
+                alt = html.escape(im.group(1), quote=True)
+                url = self.link_target(im.group(2))
+                out.append(f'<figure class="dv-figure"><a href="{html.escape(url)}"><img src="{html.escape(url)}" alt="{alt}" loading="lazy"></a></figure>')
+            else:
+                out.append(f'<p>{self.inline(joined)}</p>')
         return '\n'.join(out)
 
     def list_block(self, lines, i):
@@ -259,10 +272,7 @@ class Renderer:
         rendered = []
         for item in items:
             check = re.match(r'^\[([ xX])\]\s+', item[0])
-            prefix = ''
             if check:
-                done = check.group(1) != ' '
-                prefix = f'<input type="checkbox" disabled{" checked" if done else ""} aria-label="{"Done" if done else "To do"}"> '
                 item[0] = item[0][check.end():]
             body = self.blocks(item)
             if body.startswith('<p>') and body.count('<p>') == 1 and body.endswith('</p>'):
@@ -271,8 +281,7 @@ class Renderer:
                 head, rest = body.split('\n', 1)
                 if head.endswith('</p>') and head.count('<p>') == 1:
                     body = head[3:-4] + '\n' + rest
-            cls = ' class="task"' if check else ''
-            rendered.append(f'<li{cls}>{prefix}{body}</li>')
+            rendered.append(f'<li>{body}</li>')
         tag = 'ol' if ordered else 'ul'
         start = int(first.group(2)[:-1]) if ordered else 1
         start_attr = f' start="{start}"' if ordered and start != 1 else ''
@@ -389,8 +398,15 @@ class Renderer:
         return ''.join(out)
 
     def code(self, code, lang):
+        no_copy = False
+        if lang.endswith('-nocopy') or lang.endswith('+nocopy'):
+            no_copy = True
+            lang = re.sub(r'[-+]nocopy$', '', lang)
         label = self.LABEL.get(lang, lang.upper() if lang else 'Text')
-        return (f'<div class="code-block"><div class="code-head"><span>{html.escape(label)}</span></div>'
+        if no_copy:
+            label = f'{label} (excerpt)'
+        attrs = ' data-no-copy' if no_copy else ''
+        return (f'<div class="code-block"{attrs}><div class="code-head"><span>{html.escape(label)}</span></div>'
                 f'<pre><code class="language-{html.escape(lang or "text")}">{self.highlight(code, lang)}</code></pre></div>')
 
 
@@ -548,11 +564,12 @@ def llms_txt(texts):
         '# FPVGate',
         '',
         '> FPVGate is an open-source ESP32 lap timer for FPV drone racing. Each gate serves a local, '
-        'unauthenticated HTTP/JSON, WebSocket and Server-Sent Events API (Timing API v1) for timing, '
-        'scoring, overlay and race-control integrations. Docs cover firmware v1.9.1 and v1.9.0.',
+        'unauthenticated HTTP/JSON, WebSocket and Server-Sent Events API (Timing API v1 in v1.9.1) for timing, '
+        'scoring, overlay and race-control integrations. Legacy bridge routes are also documented for older clients.',
         '',
         'Start with the quickstart, then use the API reference for exact routes, fields and status codes. '
-        'The gate is usually at http://192.168.4.1 on its own hotspot; UDP discovery is on port 39491.',
+        'Reach the gate at http://192.168.4.1 on its hotspot, http://192.168.7.1 over USB on Windows/Linux, '
+        'or discover it via UDP broadcast FPVGATE_DISCOVER_V1 on port 39491.',
         '',
         '## Developer docs',
         '',

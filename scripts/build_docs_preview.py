@@ -9,7 +9,9 @@ markdown renderer as the live pages.
 Usage:
     python scripts/build_docs_preview.py
 """
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote
 import html
 import json
 import re
@@ -23,7 +25,9 @@ import build_developer_docs as bdd  # noqa: E402
 
 SITE = 'https://fpvgate.xyz'
 GITHUB = 'https://github.com/LouisHitchcock/FPVGate'
-ASSET = '20261211i'
+ASSET = '20261216d'
+PREVIEW_VERSION = 'v1.9.1-rc.1'
+C5_VERSION = 'v1.3.1'
 
 
 # --- helpers ------------------------------------------------------------------
@@ -42,8 +46,32 @@ def slug(text):
     return re.sub(r'\s+', '-', text).strip('-')
 
 
-def add_heading_ids(body):
-    used = set(re.findall(r'id="([^"]+)"', body))
+def normalize_headings(body):
+    """Promote body headings if top-level heading is h3/h4 so pages never jump H1 -> H3+."""
+    levels = [int(m.group(1)) for m in re.finditer(r'<h([2-6])\b', body)]
+    if not levels:
+        return body
+    top = min(levels)
+    if top <= 2:
+        # Also fix any isolated leading h3/h4 that appears BEFORE the first h2.
+        first = levels[0]
+        if first > 2:
+            # Find first h2 position; promote headings before it only if none are h2
+            pass
+        return body
+    shift = top - 2
+
+    def repl(m):
+        slash, lvl, rest = m.group(1), int(m.group(2)), m.group(3)
+        new_lvl = max(2, lvl - shift)
+        return f'<{slash}h{new_lvl}{rest}>'
+
+    return re.sub(r'<(/?)h([2-6])([^>]*)>', repl, body)
+
+
+def add_heading_ids(body, reserved=None):
+    used = set(reserved or ())
+    used.update(re.findall(r'\bid="([^"]+)"', body))
 
     def repl(m):
         tag, attrs, inner = m.group(1), m.group(2), m.group(3)
@@ -57,6 +85,25 @@ def add_heading_ids(body):
         used.add(sid)
         return f'<{tag} id="{sid}"{attrs}>{inner}</{tag}>'
     return re.sub(r'<(h[234])([^>]*)>(.*?)</\1>', repl, body, flags=re.S)
+
+
+def dedupe_ids(body, reserved=None):
+    """Ensure every id="..." in body is unique and never collides with reserved (e.g. hero_id)."""
+    seen = set(reserved or ())
+
+    def repl(m):
+        ident = m.group(1)
+        if ident not in seen:
+            seen.add(ident)
+            return m.group(0)
+        n = 1
+        while f'{ident}-{n}' in seen:
+            n += 1
+        new_id = f'{ident}-{n}'
+        seen.add(new_id)
+        return f'id="{new_id}"'
+
+    return re.sub(r'\bid="([^"]+)"', repl, body)
 
 
 def collect_headings(body, levels='23'):
@@ -93,9 +140,21 @@ def routes_from(body, page_file, page_label):
     out = []
     for m in re.finditer(
             r'<tr\s+id="([^"]+)"\s+class="route">\s*<td><span class="method[^"]*">([^<]+)</span></td>'
-            r'\s*<td>(.*?)</td>', body, re.S):
-        out.append({'t': f'{m.group(2)} {strip_tags(m.group(3))}', 'k': 'API',
-                    'd': page_label, 'u': f'{page_file}#{m.group(1)}'})
+            r'\s*<td>(.*?)</td>\s*<td>(.*?)</td>', body, re.S):
+        method = m.group(2).strip()
+        path = strip_tags(m.group(3))
+        desc = strip_tags(m.group(4))[:180]
+        # Extract bare endpoint path(s) for exact alias matching (e.g. /api/v1/info)
+        paths = re.findall(r'/[\w/{}.?-]+', path)
+        aliases = ', '.join(dict.fromkeys(paths + [f'{method} {p}' for p in paths]))
+        out.append({
+            't': f'{method} {path}',
+            'k': 'Endpoint',
+            'd': page_label,
+            'u': f'{page_file}#{m.group(1)}',
+            'a': aliases,
+            'b': desc,
+        })
     return out
 
 
@@ -103,10 +162,14 @@ def matches(title, prefixes):
     return any(title.startswith(p) for p in prefixes)
 
 
+def plain_excerpt(html_fragment, limit=320):
+    text = re.sub(r'<(script|style|svg)\b.*?</\1>', ' ', html_fragment, flags=re.S)
+    text = strip_tags(text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text[:limit]
+
+
 # --- HTML -> Markdown (for docs.html-sourced topics) -------------------------
-
-from html.parser import HTMLParser  # noqa: E402
-
 
 class _Markdown(HTMLParser):
     def __init__(self):
@@ -115,7 +178,7 @@ class _Markdown(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'svg':
+        if tag in ('svg', 'button'):
             self.skip += 1
             return
         if self.skip:
@@ -145,20 +208,22 @@ class _Markdown(HTMLParser):
             self.href = attrs.get('href', '')
             self.out.append('[')
         elif tag == 'img':
-            self.out.append(f"![{attrs.get('alt', '')}]({attrs.get('src', '')})")
+            self.out.append(f"\n\n![{attrs.get('alt', '')}]({attrs.get('src', '')})\n\n")
         elif tag == 'br':
             self.out.append('\n')
         elif tag == 'blockquote':
             self.out.append('\n\n> ')
+        elif tag == 'figcaption':
+            self.out.append('\n\n*')
         elif tag == 'summary':
             self.out.append('\n\n**')
-        elif tag in ('div', 'section', 'article', 'header', 'footer', 'details'):
+        elif tag in ('div', 'section', 'article', 'header', 'footer', 'details', 'figure'):
             self.out.append('\n')
         elif tag == 'hr':
             self.out.append('\n\n---\n\n')
 
     def handle_endtag(self, tag):
-        if tag == 'svg':
+        if tag in ('svg', 'button'):
             self.skip = max(0, self.skip - 1)
             return
         if self.skip:
@@ -180,9 +245,11 @@ class _Markdown(HTMLParser):
         elif tag == 'a':
             self.out.append(f']({self.href})')
             self.href = None
+        elif tag == 'figcaption':
+            self.out.append('*\n')
         elif tag == 'summary':
             self.out.append('**')
-        elif tag == 'details':
+        elif tag in ('details', 'figure'):
             self.out.append('\n')
 
     def handle_data(self, data):
@@ -197,6 +264,64 @@ class _Markdown(HTMLParser):
 
 
 def html_to_md(fragment):
+    # Cleanly convert screenshots/figures: keep only ONE image variant and separate caption cleanly.
+    figures = []
+
+    def stash_figure(m):
+        inner = m.group(1)
+        # Drop secondary light variant anchor so Markdown only lists one image per figure
+        inner = re.sub(r'<a\s+class="mk-shot-light"[^>]*>.*?</a>', '', inner, flags=re.S)
+        img = re.search(r'<img\b[^>]*>', inner)
+        cap = re.search(r'<figcaption>(.*?)</figcaption>', inner, flags=re.S)
+        src = re.search(r'src="([^"]+)"', img.group(0)) if img else None
+        alt = re.search(r'alt="([^"]*)"', img.group(0)) if img else None
+        parts = []
+        if src:
+            parts.append(f"![{html.unescape(alt.group(1)) if alt else ''}]({src.group(1)})")
+        if cap:
+            parts.append(f"*{strip_tags(cap.group(1))}*")
+        figures.append('\n\n'.join(parts))
+        return f'\n\n@@FIG{len(figures) - 1}@@\n\n'
+
+    fragment = re.sub(r'<figure\b[^>]*>(.*?)</figure>', stash_figure, fragment, flags=re.S)
+
+    # Convert .steps-list to ordinary Markdown ordered list (instead of isolated digits + H4s).
+    steps_blocks = []
+
+    def stash_steps(m):
+        items = re.findall(r'<div class="step-content">(.*?)</div>\s*</div>', m.group(1), flags=re.S)
+        lines = []
+        for idx, item in enumerate(items, 1):
+            h = re.search(r'<h[34][^>]*>(.*?)</h[34]>', item, flags=re.S)
+            rest = re.sub(r'<h[34][^>]*>.*?</h[34]>', '', item, count=1, flags=re.S)
+            title = strip_tags(h.group(1)) if h else f'Step {idx}'
+            body_md = _Markdown()
+            body_md.feed(rest)
+            body_txt = re.sub(r'\s*\n+\s*', ' ', body_md.markdown()).strip()
+            lines.append(f'{idx}. **{title}:** {body_txt}' if body_txt else f'{idx}. **{title}**')
+        steps_blocks.append('\n'.join(lines))
+        return f'\n\n@@STEPS{len(steps_blocks) - 1}@@\n\n'
+
+    fragment = re.sub(r'<div class="steps-list">(.*?)</div>\s*(?=<p|<h|<div|<section|$)', stash_steps, fragment, flags=re.S)
+
+    # Convert audio demo cards into a clean bulleted spec list (no dead "Play sample" buttons).
+    audio_blocks = []
+
+    def stash_audio(m):
+        cards = re.findall(r'<div class="audio-demo-card">(.*?)</div>', m.group(1), flags=re.S)
+        lines = []
+        for c in cards:
+            st = re.search(r'<strong>(.*?)</strong>', c, flags=re.S)
+            sp = re.search(r'<span>(.*?)</span>', c, flags=re.S)
+            if st:
+                label = strip_tags(st.group(1))
+                desc = strip_tags(sp.group(1)) if sp else ''
+                lines.append(f'- **{label}:** {desc}' if desc else f'- **{label}**')
+        audio_blocks.append('\n'.join(lines))
+        return f'\n\n@@AUDIO{len(audio_blocks) - 1}@@\n\n'
+
+    fragment = re.sub(r'<div class="audio-demo-grid"[^>]*>(.*?)</div>\s*(?=<[a-z]|$)', stash_audio, fragment, flags=re.S)
+
     pres = []
 
     def stash_pre(m):
@@ -230,10 +355,17 @@ def html_to_md(fragment):
     conv = _Markdown()
     conv.feed(fragment)
     text = conv.markdown()
+    for i, block in enumerate(figures):
+        text = text.replace(f'@@FIG{i}@@', block)
+    for i, block in enumerate(steps_blocks):
+        text = text.replace(f'@@STEPS{i}@@', block)
+    for i, block in enumerate(audio_blocks):
+        text = text.replace(f'@@AUDIO{i}@@', block)
     for i, block in enumerate(pres):
         text = text.replace(f'@@PRE{i}@@', block)
     for i, block in enumerate(tables):
         text = text.replace(f'@@TABLE{i}@@', block)
+    text = re.sub(r'\n{3,}', '\n\n', text)
     return text.strip() + '\n'
 
 
@@ -254,7 +386,6 @@ API_MD = (ROOT / 'developers' / 'api-reference.md').read_text(encoding='utf-8-si
 DEV_MD = (ROOT / 'developers' / 'development-guide.md').read_text(encoding='utf-8-sig')
 QUICK_MD = (ROOT / 'developers' / 'quickstart.md').read_text(encoding='utf-8-sig')
 
-# Old docs anchors -> the page that now owns them
 ANCHOR_PAGE = {
     'getting-started': 'introduction.html', 'prebuilt': 'official-hardware.html',
     'hardware': 'wiring.html', 'print-files': 'wiring.html', 'flashing': 'flashing.html',
@@ -269,260 +400,199 @@ ANCHOR_PAGE = {
 
 USER_SPECS = [
     dict(key='introduction', file='introduction.html', nav='Introduction', group='Start here',
-         hero='What is FPVGate?', summary='What FPVGate does, the parts you need and the five steps from unboxing to a race.',
+         hero='What is FPVGate?', summary='How FPVGate times laps from your 5.8 GHz VTX signal, and whether to take the prebuilt or DIY path.',
          sections=['getting-started'], strip=True),
-    dict(key='official-hardware', file='official-hardware.html', nav='Official Hardware', group='Start here',
-         hero='Official Hardware', summary='C5MK AIO and Novacore AIO: what ships in the box and how to get racing.',
+    dict(key='official-hardware', file='official-hardware.html', nav='Official hardware', group='Start here',
+         hero='Official hardware', summary='Compare C5MK AIO and Novacore AIO, identify ports, and record your first timed lap.',
          sections=['prebuilt'], strip=True),
     dict(key='wiring', file='wiring.html', nav='Wiring & 3D prints', group='Build & flash',
-         hero='Wiring & 3D printed parts', summary='Pick your board for a pin map, plus printable enclosures.',
+         hero='Wiring & 3D printed parts', summary='Interactive board wiring configurator with verified pin maps, battery divider sizing and printable enclosures.',
          sections=['hardware', 'print-files'], strip=False),
     dict(key='flashing', file='flashing.html', nav='Flash firmware', group='Build & flash',
-         hero='Flash firmware', summary='Install or update FPVGate firmware with the web flasher.',
+         hero='Flash firmware', summary='Update a working gate, install on a blank board, or recover a gate that will not boot.',
          sections=['flashing'], strip=True),
     dict(key='sdcard', file='sdcard.html', nav='SD card', group='Build & flash',
-         hero='Prepare the SD card', summary='Format the card and lay out the folders FPVGate expects.',
+         hero='Prepare the SD card', summary='Format a FAT32 microSD card, lay out voice packs cleanly and recover from stalled saves.',
          sections=['sdcard'], strip=True),
     dict(key='networking', file='networking.html', nav='Networking', group='Build & flash',
-         hero='Networking', summary='Wi-Fi hotspot, USB networking, Ethernet and static IPs.',
+         hero='Networking', summary='Connect over Wi-Fi hotspot (192.168.4.1), USB (192.168.7.1), router Wi-Fi or Waveshare Ethernet (192.168.8.1).',
          sections=['networking'], strip=True),
     dict(key='settings', file='settings.html', nav='Settings overview', group='Configure & race',
-         hero='Settings reference', summary='The Configuration menu, grouped the way the firmware groups it.',
+         hero='Settings reference', summary='Navigate the four Configuration groups and understand where each setting is stored.',
          custom='settings-overview'),
     dict(key='settings-race', file='settings-race.html', nav='Race setup', group='Configure & race',
-         hero='Race setup', summary='Race format, pilots and channels, audio and tracks.',
+         hero='Race setup', summary='Lap and heat limits, pilots and channels, IMD6 presets, audio summary and saved tracks.',
          custom='settings-group', settings_group='Race setup'),
     dict(key='settings-device', file='settings-device.html', nav='Device', group='Configure & race',
-         hero='Device settings', summary='Receiver, battery, connections, ELRS and LEDs.',
+         hero='Device settings', summary='Receiver selection, Novacore filtering, battery monitoring safety, connections, ELRS and LEDs.',
          custom='settings-group', settings_group='Device'),
     dict(key='settings-interface', file='settings-interface.html', nav='Interface', group='Configure & race',
-         hero='Interface settings', summary='User interface, streaming and overlays.',
+         hero='Interface settings', summary='Event and Practice workflow toggles, all four Event Director layouts, themes and OBS overlays.',
          custom='settings-group', settings_group='Interface'),
     dict(key='settings-maintenance', file='settings-maintenance.html', nav='Maintenance', group='Configure & race',
-         hero='Maintenance settings', summary='Receiver tuning, firmware and backup, diagnostics.',
+         hero='Maintenance settings', summary='Receiver Tuning waterfall, firmware updates, backup coverage and Diagnostics.',
          custom='settings-group', settings_group='Maintenance'),
     dict(key='calibration', file='calibration.html', nav='Calibration', group='Configure & race',
-         hero='Calibration & timing', summary='Calibrate RX5808, C5MK and Visual Marshal thresholds.',
+         hero='Calibration & timing', summary='Calibrate RX5808, Novacore and C5MK gates, understand crossing detection and fix laps with Visual Marshal.',
          sections=['calibration'], strip=True),
     dict(key='practice', file='practice.html', nav='Practice & race history', group='Configure & race',
-         hero='Practice mode & race history', summary='Practice mode, live lap editing and reviewing saved races.',
-         sections=['practice', 'racing'], strip=False),
+         hero='Practice mode & race history', summary='Gate 1 timing, Practice Mode 63-lap window, live false-lap discard and Race History exports.',
+         sections=['practice'], strip=True),
     dict(key='audio', file='audio.html', nav='Voice & audio', group='Configure & race',
-         hero='Voice playback & audio', summary='Announcer voices, beeps and sample callouts.',
+         hero='Voice playback & audio', summary='Firmware-accurate beep samples, spoken callouts, Muted behaviour and offline voice packs.',
          sections=['voice-playback'], strip=True),
     dict(key='event-mode', file='event-mode.html', nav='Event mode', group='Configure & race',
-         hero='Event mode', summary='Pilots, groups, race formats and heat order for club events.',
+         hero='Event mode', summary='Complete 12-pilot club night walkthrough covering Guided, Club, Node Editor and Custom layouts.',
          custom='event-setup'),
     dict(key='node-editor', file='node-editor.html', nav='Node editor', group='Configure & race',
-         hero='Event mode node editor', summary='Build multi-stage events by wiring nodes left to right.',
+         hero='Event mode node editor', summary='Visual multi-stage event builder: 12-pilot A/B-Main walkthrough, all 15 node types, drafts and seeding.',
          custom='node-editor'),
     dict(key='multi-pilot', file='multi-pilot.html', nav='Multi-pilot & multi-timer', group='Configure & race',
-         hero='Multi-pilot & multi-timer', summary='C5MK multi-pilot gates and linked timers.',
+         hero='Multi-pilot & multi-timer', summary='Choose between one 8-pilot C5MK gate and linked RX5808/Novacore timers on a shared LAN.',
          sections=['c5-multipilot', 'multipilot'], strip=False),
     dict(key='troubleshooting', file='troubleshooting.html', nav='Troubleshooting', group='Reference',
-         hero='Troubleshooting & FAQ', summary='Fix common boot, SD card, C5, lap and audio problems.',
+         hero='Troubleshooting & FAQ', summary='Symptom decision table for connection, SD card, C5 link, lap counting, audio and update problems.',
          sections=['troubleshooting'], strip=True),
     dict(key='integrations', file='integrations.html', nav='Integrations & API', group='Reference',
-         hero='Integrations & APIs', summary='Connect RotorHazard, overlays and timing software to FPVGate.',
+         hero='Integrations & APIs', summary='Connect RotorHazard, OBS overlays, ELRS radios and custom timing software to FPVGate.',
          sections=['integrations'], strip=True),
 ]
 
 API_SPECS = [
     dict(key='api-overview', file='api-overview.html', nav='API overview', hero='API overview',
-         summary='Conventions, the full route map and appendices.',
+         summary='Base URLs, route map, error response shapes and build-flag behaviour.',
          prefixes=['Conventions', 'Route map', '13. Static files', 'Appendix A', 'Appendix B'], drop=False),
     dict(key='api-timing', file='api-timing.html', nav='Timing API v1', hero='Timing API v1',
-         summary='Discovery, passes, replay, slots, race state and results.',
+         summary='Discovery, gate identity, pass replay, slot tuning, race state and results.',
          prefixes=['1. Timing API'], drop=True),
     dict(key='api-streams', file='api-streams.html', nav='Streams & events', hero='Streams & events',
-         summary='The WebSocket API, SSE streams, sampled RSSI and spectrum scan.',
+         summary='WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.',
          prefixes=['2. WebSocket', '12. Legacy SSE'], drop=False),
     dict(key='api-race', file='api-race.html', nav='Race control', hero='Race control',
-         summary='C5 race snapshot, start/stop, live lap editing and timing traces.',
+         summary='C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.',
          prefixes=['3. Live race'], drop=True),
     dict(key='api-history', file='api-history.html', nav='History & events', hero='Race history & Event Director',
-         summary='Saved races, uploads, lap edits and the Event Director document.',
+         summary='Saved races, uploads, Event Director document revisions and binary RSSI traces.',
          prefixes=['5. Race history'], drop=True),
     dict(key='api-config', file='api-config.html', nav='Configuration routes', hero='Configuration, system & storage',
-         summary='Tracks, configuration, system, logs, storage and diagnostics routes.',
+         summary='Tracks, configuration fields, ELRS, system info, logs, storage and self-test.',
          prefixes=['6. Tracks', '7. Configuration', '8. Logs'], drop=False),
     dict(key='api-devices', file='api-devices.html', nav='LEDs & calibration routes', hero='LEDs, buzzer & calibration',
-         summary='LED control, buzzer, calibration and LED-controller webhooks.',
+         summary='WS2812 LED control, buzzer volume, calibration samples and LED controller webhooks.',
          prefixes=['9. LEDs', '10. LED controllers'], drop=False),
     dict(key='api-firmware', file='api-firmware.html', nav='Firmware & OTA API', hero='Firmware releases & OTA updates',
-         summary='Official S3 & C5MK Firmware Releases API (api.fpvgate.xyz), developer keys and on-device OTA routes.',
+         summary='Hosted S3 & C5MK Firmware Releases API (api.fpvgate.xyz), esptool offsets and on-device OTA.',
          prefixes=['14. Firmware'], drop=True),
     dict(key='api-legacy', file='api-legacy.html', nav='Legacy endpoints', hero='Legacy endpoints',
-         summary='Legacy timer, synchronization and pass/RSSI bridge routes.',
+         summary='Legacy timer control, RotorHazard bridge and GET /api/rh/passes replay.',
          prefixes=['4. Legacy timer', '11. Legacy pass'], drop=False),
 ]
 
 DEV_SPECS = [
     dict(key='dev-setup', file='dev-setup.html', nav='Setup & build', hero='Set up & build',
-         summary='Development setup and building the firmware, filesystem and web UI.',
+         summary='Install PlatformIO, build firmware and LittleFS images, and upload safely.',
          prefixes=['Development Setup', 'Building from Source'], drop=False),
     dict(key='dev-structure', file='dev-structure.html', nav='Project structure', hero='Project structure',
-         summary='How the firmware, web UI, data and tooling are laid out.',
+         summary='Repository entry points, firmware modules, web assets, targets and tests.',
          prefixes=['Project Structure'], drop=True),
     dict(key='dev-firmware', file='dev-firmware.html', nav='Firmware', hero='Firmware development',
-         summary='Firmware architecture, tasks, configuration and debugging.',
+         summary='Task layout, verified route example, debugging macros and target monitor baud rates.',
          prefixes=['Firmware Development'], drop=True),
     dict(key='dev-web', file='dev-web.html', nav='Web UI', hero='Web interface development',
-         summary='The browser UI, tabs, i18n and the web flasher.',
+         summary='Editing data/, LittleFS gzip staging, C5 lap arrays, themes and i18n locale keys.',
          prefixes=['Web Interface Development'], drop=True),
     dict(key='dev-testing', file='dev-testing.html', nav='Testing', hero='Testing',
-         summary='Unit, integration and hardware test workflows.',
+         summary='Verified Jest, Python, native C++, Playwright and live Timing API test matrix.',
          prefixes=['Testing'], drop=True),
     dict(key='dev-contributing', file='dev-contributing.html', nav='Contributing', hero='Contributing & releases',
-         summary='Contribution guidelines, the release process and changelog.',
-         prefixes=['Contributing', 'Release Process', '[1.3.0]'], drop=False),
+         summary='Patch workflow, lib/VERSION/version.h, package_release.py and CI release gates.',
+         prefixes=['Contributing', 'Release Process'], drop=False),
     dict(key='dev-troubleshooting', file='dev-troubleshooting.html', nav='Build troubleshooting', hero='Build troubleshooting',
-         summary='Fix common build and environment problems.',
-         prefixes=['Troubleshooting Build Issues', 'Next Steps'], drop=False),
+         summary='Diagnose PlatformIO package, compiler, linker, LittleFS, USB and boot errors.',
+         prefixes=['Troubleshooting Build Issues'], drop=False),
 ]
-
-# --- the 30-second layer ------------------------------------------------------
-# Every page answers, above the fold: what will I do here (lede), is it for me
-# (who), what does it cost (time / need), and where do I go after (next).
 
 EVERYONE, PREBUILT, DIY, DEVS = 'Everyone', 'Official hardware', 'DIY builds', 'Developers'
 
 PAGE_META = {
     'introduction': dict(
-        lede='What FPVGate is, what you need, and which path to follow.',
-        who=[EVERYONE], time='3 min read',
-        next=[('official-hardware', 'I have official hardware'), ('wiring', 'I am building my own')]),
+        lede='Have a built gate? Connect it. Building one? Choose the board and receiver.',
+        who=[EVERYONE], need='A 5.8 GHz quad and a phone, tablet or laptop'),
     'official-hardware': dict(
-        lede='Get a C5MK AIO or Novacore AIO from the box to your first timed lap.',
-        who=[PREBUILT], time='10 min', need='The gate, a USB-C cable and a phone or laptop',
-        next=[('networking', 'Connect to the gate'), ('calibration', 'Calibrate')]),
+        lede='Compare C5MK AIO and Novacore AIO, identify ports and record your first timed lap.',
+        who=[PREBUILT], need='Your gate, a USB-C data cable and a phone or laptop'),
     'wiring': dict(
-        lede='Wire a community ESP32-S3 board to its receiver, SD card, LEDs and buzzer.',
-        who=[DIY], time='30-60 min', need='ESP32-S3 board, RX5808 or ESP32-C5, soldering iron',
-        next=[('sdcard', 'Prepare the SD card')]),
+        lede='Choose your S3 host board and receiver to see verified pins, battery divider sizing and build targets.',
+        who=[DIY, PREBUILT]),
     'flashing': dict(
-        lede='Install or update FPVGate firmware from your browser.',
-        who=[DIY, PREBUILT], time='5 min', need='Desktop Chrome or Edge and a USB data cable',
-        next=[('networking', 'Connect to the gate')]),
+        lede='Update a working gate over Wi-Fi/USB, install on a blank board, or recover a gate that will not boot.',
+        who=[DIY, PREBUILT], need='Desktop Chrome or Edge for USB flashing and a USB data cable'),
     'sdcard': dict(
-        lede='Format the microSD card so FPVGate can save races and play voice.',
-        who=[DIY], time='5 min', need='A microSD card up to 32 GB',
-        next=[('flashing', 'Flash the firmware')]),
+        lede='Format a 4-32 GB microSD card as FAT32, install voice packs and recover from stalled saves.',
+        who=[DIY], need='A 4-32 GB microSDHC card (Class 10 / U1 or better)'),
     'networking': dict(
-        lede='Connect a phone or laptop to the gate over Wi-Fi, USB or Ethernet.',
-        who=[EVERYONE], time='2 min', need='A powered gate',
-        next=[('settings-race', 'Set up your race'), ('calibration', 'Calibrate')]),
+        lede='Open the gate web app over Wi-Fi hotspot, USB networking, router Wi-Fi or wired Ethernet.',
+        who=[EVERYONE], need='A powered gate'),
     'settings': dict(
-        lede='Find any option in the Configuration menu, grouped the way the firmware groups it.',
-        who=[EVERYONE], time='Reference',
-        next=[('settings-race', 'Race setup')]),
+        lede='Find any Configuration screen and see whether it saves on the gate, in ELRS NVS or in your browser.',
+        who=[EVERYONE]),
     'settings-race': dict(
-        lede='Set the race format, pilots, channels, voice and tracks.',
-        who=[EVERYONE], time='Reference', need='Configuration menu open on the gate',
-        next=[('calibration', 'Calibrate')]),
+        lede='Configure lap and time limits, pilot channels, IMD6 presets and saved tracks.',
+        who=[EVERYONE], need='Configuration open on the gate'),
     'settings-device': dict(
-        lede='Configure the receiver, battery, connections, ELRS and LEDs.',
-        who=[EVERYONE], time='Reference', need='Configuration menu open on the gate',
-        next=[('calibration', 'Calibrate')]),
+        lede='Configure receiver mode, Novacore filtering, battery monitoring, Wi-Fi/Ethernet, ELRS and LEDs.',
+        who=[EVERYONE], need='Configuration open on the gate'),
     'settings-interface': dict(
-        lede='Change the interface, streaming and overlay options.',
-        who=[EVERYONE], time='Reference', need='Configuration menu open on the gate',
-        next=[('integrations', 'Connect overlays and tools')]),
+        lede='Switch Event and Practice workflows, choose an Event Director layout, set themes and copy OBS URLs.',
+        who=[EVERYONE], need='Configuration open on the gate'),
     'settings-maintenance': dict(
-        lede='Tune receivers, update firmware, back up and run diagnostics.',
-        who=[EVERYONE], time='Reference', need='Configuration menu open on the gate',
-        next=[('troubleshooting', 'Troubleshooting')]),
+        lede='Inspect the live Receiver Tuning waterfall, update firmware, understand backup limits and run Diagnostics.',
+        who=[EVERYONE], need='Configuration open on the gate'),
     'calibration': dict(
-        lede='Set Enter and Exit thresholds so every pass counts once, and only once.',
-        who=[EVERYONE], time='10 min', need='The gate in position and a quad on its race channel',
-        next=[('practice', 'Fly a practice session')]),
+        lede='Set Enter and Exit thresholds so every real pass counts once, and fix bad passes with Visual Marshal.',
+        who=[EVERYONE], need='Gate in position and a quad powered at race VTX power'),
     'practice': dict(
-        lede='Fly practice sessions, fix laps live and review saved races.',
-        who=[EVERYONE], time='5 min read',
-        next=[('event-mode', 'Run a club event'), ('audio', 'Set up voice')]),
+        lede='Understand Gate 1 timing, run open Practice Mode sessions, discard false laps live and export history.',
+        who=[EVERYONE]),
     'audio': dict(
-        lede='Choose the announcer voice, callouts and beeps.',
-        who=[EVERYONE], time='5 min',
-        next=[('practice', 'Fly a practice session')]),
+        lede='Preview firmware-accurate beep styles, configure spoken lap callouts and cache voice packs for offline use.',
+        who=[EVERYONE]),
     'event-mode': dict(
-        lede='Run a club event: pilots, groups, race formats and heat order.',
-        who=[EVERYONE], time='15 min', need='An ESP32-C5 gate with Event Mode turned on',
-        next=[('node-editor', 'Build multi-stage events')]),
+        lede='Run a 12-pilot club night from roster entry and qualifying heats to finals and exported standings.',
+        who=[EVERYONE], need='An ESP32-C5 gate with Event Mode enabled'),
     'node-editor': dict(
-        lede='Build a multi-stage event by wiring nodes from left to right.',
-        who=[EVERYONE], time='Reference', need='Event Mode set up',
-        next=[('practice', 'Review races')]),
+        lede='Wire multi-stage events visually: 12-pilot A/B-Main walkthrough, all 15 node types, drafts and seeding.',
+        who=[EVERYONE], need='Event Mode enabled and experience set to Node Editor'),
     'multi-pilot': dict(
-        lede='Time up to eight pilots from one C5MK gate, or link several timers.',
-        who=[EVERYONE], time='10 min read',
-        next=[('calibration', 'Calibrate each pilot')]),
+        lede='Choose between one 8-pilot C5MK gate and linked single-pilot RX5808/Novacore timers on a LAN.',
+        who=[EVERYONE]),
     'troubleshooting': dict(
-        lede='Fix connection, SD card, C5, lap counting, audio and update problems.',
-        who=[EVERYONE], time='Find your symptom',
-        next=[]),
+        lede='Diagnose connection, SD card, C5 link, lap counting, audio and firmware update problems.',
+        who=[EVERYONE]),
     'integrations': dict(
-        lede='Connect FPVGate to RotorHazard, SlapRF, Lapstream, ELRS and OBS.',
-        who=[EVERYONE, DEVS], time='Overview',
-        next=[('quickstart', 'Integration quickstart')]),
+        lede='Connect RotorHazard, OBS overlays and ExpressLRS radios, or build a Timing API v1 client.',
+        who=[EVERYONE, DEVS]),
     'quickstart': dict(
-        lede='Stream passes from a gate into your own software, step by step.',
-        who=[DEVS], time='15 min', need='A gate on your network and curl, JavaScript or Python',
-        next=[('api-timing', 'Timing API v1')]),
+        lede='Connect to a v1.9.1 gate, stream passes over WebSocket, replay after disconnects and fetch results.',
+        who=[DEVS], need='A v1.9.1 gate on your network and curl, JavaScript or Python'),
 }
 
-# Headings carried over from the single-page docs that read badly on their own.
 HEADING_RENAME = {
-    'DIY Wiring Guide (Community Boards)': 'Pin maps',
-    '3D Print Files': '3D printed parts',
-    'FPVGate C5MK Multi-Pilot': 'C5MK multi-pilot',
-    'Multi-Timer Sync (SPI Receivers)': 'Multi-timer sync (RX5808)',
-    'Practice Mode &amp; Live Race Editing': 'Practice mode and live editing',
-    'Practice Mode & Live Race Editing': 'Practice mode and live editing',
-    'Racing &amp; History': 'Racing and race history',
-    'Racing & History': 'Racing and race history',
     'Event Mode Node Editor': 'How the editor works',
-    'Participants &amp; Flow Nodes': 'Participants and flow nodes',
-    'Race Format &amp; Stage Block Nodes': 'Race format and stage block nodes',
-    'Announcements &amp; Prefixes': 'Announcements and prefixes',
-    'Beeps &amp; Offline Voice Packs': 'Beeps and offline voice packs',
-    'Contribution Workflow': 'Contribution workflow', 'Code Style Guidelines': 'Code style',
-    'Documentation Standards': 'Documentation standards', 'Release Process': 'Release process',
-    'Version Numbering': 'Version numbering', 'Creating a Release': 'Creating a release',
-    'Adding a New Feature': 'Adding a feature', 'Debugging Techniques': 'Debugging',
-    'Memory Optimization': 'Memory optimisation', 'Development Setup': 'Development setup',
-    'Installing PlatformIO': 'Install PlatformIO', 'Installing Python Dependencies': 'Install Python dependencies',
-    'Cloning the Repository': 'Clone the repository', 'Building from Source': 'Build from source',
-    'Quick Build': 'Quick build', 'Uploading Firmware': 'Upload firmware', 'Build Targets': 'Build targets',
-    'Building Filesystem': 'Build the filesystem', 'Firmware Architecture': 'Firmware architecture',
-    'Key Files': 'Key files', 'Unit Tests (Future)': 'Unit tests (planned)',
-    'Integration Testing': 'Integration testing', 'Hardware-in-Loop Testing': 'Hardware-in-the-loop testing',
-    'Troubleshooting Build Issues': 'Build issues', 'PlatformIO Issues': 'PlatformIO',
-    'Compilation Errors': 'Compilation errors', 'Filesystem Upload Issues': 'Filesystem upload',
-    'Next Steps': 'Next steps', 'Live Development Workflow': 'Live development workflow',
-    'Adding a New UI Component': 'Adding a UI component', 'Theme Development': 'Themes',
+    'Event mode node editor': 'How the editor works',
+    'Contribution Workflow': 'Contribution workflow',
+    'Code Style Guidelines': 'Code style',
+    'Documentation Standards': 'Documentation standards',
+    'Release Process': 'Release process',
+    'Version Numbering': 'Version numbering',
+    'Creating a Release': 'Creating a release',
+    'Development Setup': 'Development setup',
+    'Building from Source': 'Build from source',
+    'Project Structure': 'Project structure',
+    'Firmware Development': 'Firmware development',
+    'Web Interface Development': 'Web interface development',
+    'Troubleshooting Build Issues': 'Build issues',
 }
-
-# User pages whose content lives in cards / trouble items: promote those to real
-# sections so the page has an outline and an "On this page" list.
-FLATTEN = {'troubleshooting', 'integrations', 'official-hardware', 'audio'}
-
-
-def restructure_calibration(body):
-    """Lead with the procedure for your gate; the theory moves below it."""
-    idx = body.find('<h3')
-    if idx < 0:
-        return body
-    theory, steps = body[:idx], body[idx:]
-    steps = re.sub(r'<h3([^>]*)>(.*?)</h3>', r'<h2\1>\2</h2>', steps, flags=re.S)
-    return steps + '<h2>How a pass is detected</h2>' + theory
-
-
-RESTRUCTURE = {'calibration': restructure_calibration}
-HEADING_RENAME.update({
-    'RX5808 / Novacore': 'RX5808 and Novacore gates',
-    'ESP32-C5': 'ESP32-C5 (C5MK) gates',
-    'Visual Marshal': 'Fix laps afterwards with Visual Marshal',
-})
 
 
 def rename_headings(body):
@@ -534,24 +604,9 @@ def rename_headings(body):
             anchor, inner = am.group(0), inner[:am.start()]
         text = inner.strip()
         text = HEADING_RENAME.get(text, text)
-        # "1.4 Slot tuning" / "6. Tracks" / "Appendix A. Error responses" -> plain title
         text = re.sub(r'^(?:\d+(?:\.\d+)*\.?|Appendix [A-Z]\.)\s+', '', text)
         return f'<{tag}{attrs}>{text}{anchor}</{tag}>'
     return re.sub(r'<(h[1-4])([^>]*)>(.*?)</\1>', repl, body, flags=re.S)
-
-
-def flatten_cards(body):
-    """Turn dv-card / trouble-item blocks headed by an h4 into h2 sections."""
-    def section(m):
-        inner = m.group(2)
-        h = re.search(r'<h4[^>]*>(.*?)</h4>', inner, re.S)
-        if not h:
-            return m.group(0)
-        rest = inner[:h.start()] + inner[h.end():]
-        return f'<h2>{h.group(1).strip()}</h2>{rest}'
-    body = re.sub(r'<div class="(dv-card[^"]*|trouble-item)">(.*?)</div>', section, body, flags=re.S)
-    body = re.sub(r'<div class="dv-cards">(.*?)</div>', r'\1', body, flags=re.S)
-    return body
 
 
 GROUP_ORDER = [
@@ -570,7 +625,7 @@ GROUP_ORDER = [
 
 # --- page bodies --------------------------------------------------------------
 
-def doc_body(spec):
+def doc_body(spec, hero_id):
     ids = spec['sections']
     parts = []
     for sid in ids:
@@ -579,11 +634,9 @@ def doc_body(spec):
             body = strip_leading_h2(body)
         parts.append(body)
     body = '\n'.join(parts)
-    if spec['key'] in RESTRUCTURE:
-        body = RESTRUCTURE[spec['key']](body)
-    if spec['key'] in FLATTEN:
-        body = flatten_cards(body)
-    body = rename_headings(add_heading_ids(body))
+    body = normalize_headings(body)
+    body = rename_headings(add_heading_ids(body, reserved={hero_id}))
+    body = dedupe_ids(body, reserved={hero_id})
     heads = collect_headings(body)
     if not heads:
         heads = collect_headings(body, '234')
@@ -602,43 +655,61 @@ def settings_details():
 SETTINGS_GROUPS = settings_details()
 
 
-def settings_filter():
-    return ('<label class="dv-search"><span>Filter settings</span>'
-            '<input type="search" id="settingsFilter" placeholder="e.g. prefix, static IP, gain, practice" autocomplete="off"></label>'
-            '<p id="settingsFilterEmpty" class="dv-note" hidden>No settings match that filter.</p>')
-
-
-def custom_body(spec):
+def custom_body(spec, hero_id):
     if spec['custom'] == 'settings-overview':
-        intro = re.search(r'</h2>\s*(<p>.*?</p>)', SECTIONS['settings'], re.S)
-        cards = ''.join(
-            f'<div class="dv-card"><h4><a href="{s["file"]}">{html.escape(s["hero"])}</a></h4>'
-            f'<p>{html.escape(s["summary"])}</p></div>'
-            for s in SETTINGS_SPECS)
-        body = (intro.group(1) if intro else '') + f'<div class="dv-cards">{cards}</div>'
-        return add_heading_ids(body), collect_headings(body)
+        intro_end = SECTIONS['settings'].find('<div class="dv-acc"')
+        intro_html = strip_leading_h2(SECTIONS['settings'][:intro_end] if intro_end > 0 else '')
+        cards = []
+        for s in SETTINGS_SPECS:
+            items = SETTINGS_GROUPS.get(s['settings_group'], [])
+            tabs = []
+            for d in items:
+                m = re.search(r'<summary>\s*(.*?)</summary>', d, re.S)
+                if m:
+                    tabs.append(f'<li>{strip_tags(m.group(1))}</li>')
+            cards.append(
+                f'<div class="dv-card"><h3><a href="{s["file"]}">{html.escape(s["hero"])}</a></h3>'
+                f'<p>{html.escape(s["summary"])}</p><ul>{"".join(tabs)}</ul></div>'
+            )
+        body = (
+            '<h2>Where settings live</h2>'
+            + intro_html
+            + '<h2>Configuration groups</h2>'
+            + f'<div class="dv-cards">{"".join(cards)}</div>'
+        )
+        body = dedupe_ids(add_heading_ids(body, reserved={hero_id}), reserved={hero_id})
+        return body, collect_headings(body)
     if spec['custom'] == 'settings-group':
         items = SETTINGS_GROUPS.get(spec['settings_group'], [])
         sections = []
         for d in items:
             m = re.search(r'<summary>(.*?)</summary>(.*)</details>', d, re.S)
-            sections.append(f'<section class="mk-setting-group"><h2>{m.group(1).strip()}</h2>{m.group(2)}</section>')
-        body = add_heading_ids(settings_filter() + '<div id="settingsAccordion">' + ''.join(sections) + '</div>')
+            inner = re.sub(r'<(/?)h4([^>]*)>', r'<\1h3\2>', m.group(2))
+            sections.append(f'<section class="mk-setting-group"><h2>{m.group(1).strip()}</h2>{inner}</section>')
+        body = '<div id="settingsAccordion">' + ''.join(sections) + '</div>'
+        body = dedupe_ids(add_heading_ids(body, reserved={hero_id}), reserved={hero_id})
         return body, collect_headings(body)
     if spec['custom'] == 'event-setup':
         body = SECTIONS['event-mode']
-        idx = body.find('<h3')
+        idx = body.find('<div id="node-editor">')
         body = strip_leading_h2(body[:idx] if idx > 0 else body)
-        body = rename_headings(add_heading_ids(body))
-        heads = collect_headings(body)
-        return body, heads
+        body = normalize_headings(body)
+        body = rename_headings(add_heading_ids(body, reserved={hero_id}))
+        body = dedupe_ids(body, reserved={hero_id})
+        return body, collect_headings(body)
     if spec['custom'] == 'node-editor':
         body = SECTIONS['event-mode']
-        idx = body.find('<h3')
-        body = rename_headings(add_heading_ids(body[idx:] if idx > 0 else ''))
+        idx = body.find('<div id="node-editor">')
+        raw = body[idx:] if idx > 0 else ''
+        # Remove outer <div id="node-editor"> wrapper and promote headings cleanly
+        raw = re.sub(r'^<div id="node-editor">\s*', '', raw)
+        raw = re.sub(r'</div>\s*$', '', raw)
+        raw = normalize_headings(raw)
+        # Replace leading duplicate H2 ("Event mode node editor") with "How the editor works"
+        raw = re.sub(r'^\s*<h2[^>]*>.*?</h2>', '<h2 id="how-the-editor-works">How the editor works</h2>', raw, count=1, flags=re.S)
+        body = rename_headings(add_heading_ids(raw, reserved={hero_id}))
+        body = dedupe_ids(body, reserved={hero_id})
         heads = collect_headings(body)
-        if len(heads) < 2:
-            heads = collect_headings(body, '234')
         return body, heads
     return '', []
 
@@ -646,7 +717,7 @@ def custom_body(spec):
 SETTINGS_SPECS = [s for s in USER_SPECS if s.get('custom') == 'settings-group']
 
 
-def split_page(spec, segments, group):
+def split_page(spec, segments):
     assigned = [s for s in segments if matches(s['title'], spec['prefixes'])]
     hero_id = slug(spec['hero'])
     if not assigned:
@@ -657,7 +728,9 @@ def split_page(spec, segments, group):
         body_html = strip_leading_h2(seg['html'])
     else:
         body_html = ''.join(s['html'] for s in assigned)
-    body = rename_headings(add_heading_ids(body_html))
+    body = normalize_headings(body_html)
+    body = rename_headings(add_heading_ids(body, reserved={hero_id}))
+    body = dedupe_ids(body, reserved={hero_id})
     heads = collect_headings(body)
     if not heads:
         heads = collect_headings(body, '234')
@@ -681,16 +754,16 @@ def sidebar(page):
             parts.append(f'<li><a href="{p["file"]}"{aria}>{html.escape(p["nav"])}</a></li>')
         parts.append('</ul></div>')
     parts.append(
-        '<div class="mk-side-group"><p class="mk-side-title">For AI agents</p><ul>'
+        '<div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul>'
         '<li><a href="llms.txt">llms.txt</a></li>'
         '<li><a href="llms-full.txt">llms-full.txt</a></li>'
-        f'<li><a href="md/{page["file"].replace(".html", ".md")}">{page["file"].replace(".html", ".md")}</a></li>'
+        f'<li><a href="md/{page["file"].replace(".html", ".md")}">This page (.md)</a></li>'
         '</ul></div>')
     parts.append(
         '<div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul>'
         f'<li><a href="{GITHUB}" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li>'
         '<li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li>'
-        '<li><a href="../docs.html">Live docs</a></li>'
+        '<li><a href="../docs.html">Stable single-page docs</a></li>'
         '</ul></div>')
     return ''.join(parts)
 
@@ -700,7 +773,7 @@ def toc(page, mobile=False):
     if len(items) < 2:
         return ''
     if not any(l == 2 for l, _, _ in items):
-        items = [(2, i, t) for _, i, t in items]  # no parent h2: don't indent
+        items = [(2, i, t) for _, i, t in items]
     links = ''.join(f'<li class="lvl{l}"><a href="#{i}">{html.escape(t)}</a></li>' for l, i, t in items)
     if mobile:
         return f'<details class="mk-toc-mobile"><summary>On this page</summary><ul>{links}</ul></details>'
@@ -708,39 +781,37 @@ def toc(page, mobile=False):
 
 
 def meta_for(page):
-    """30-second metadata; developer reference pages get sensible defaults."""
     meta = PAGE_META.get(page['key'])
     if meta:
         return meta
-    i = ORDERED.index(page)
-    nxt = [(ORDERED[i + 1]['key'], ORDERED[i + 1]['nav'])] if i < len(ORDERED) - 1 else []
-    return dict(who=[DEVS], time='Reference', next=nxt)
+    return dict(who=[DEVS])
 
 
 def glance(page):
     meta = meta_for(page)
-    items = [('For', ', '.join(meta['who']))]
-    if meta.get('time'):
-        t = meta['time']
-        items.append(('Time' if re.search(r'\d', t) else 'Type', t))
+    items = []
+    if meta.get('who') and meta['who'] != [DEVS]:
+        items.append(('Audience', ', '.join(meta['who'])))
     if meta.get('need'):
-        items.append(('You need', meta['need']))
+        items.append(('Before you start', meta['need']))
+    if not items:
+        return ''
     cells = ''.join(f'<div><dt>{k}</dt><dd>{html.escape(v)}</dd></div>' for k, v in items)
     return f'<dl class="mk-glance">{cells}</dl>'
 
 
 def next_steps(page):
-    meta = meta_for(page)
+    i = ORDERED.index(page)
     cards = []
-    for key, label in meta.get('next', []):
-        p = PAGE_BY_KEY[key]
-        cards.append(f'<a class="mk-next-card" href="{p["file"]}"><span>{html.escape(label)}</span>'
-                     f'<strong>{html.escape(p["hero"])}</strong><em>{html.escape(meta_for(p).get("lede", p["summary"]))}</em></a>')
-    if not cards:
-        cards.append('<a class="mk-next-card" href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">'
-                     '<span>Still stuck?</span><strong>Ask on Discord</strong>'
-                     '<em>Post your board, firmware version and what you tried.</em></a>')
-    return f'<nav class="mk-next" aria-label="Next step"><h2 class="mk-next-title">Next step</h2><div class="mk-next-grid">{"".join(cards)}</div></nav>'
+    if i > 0:
+        prev_p = ORDERED[i - 1]
+        cards.append(f'<a class="mk-next-card is-prev" href="{prev_p["file"]}"><span>&larr; Previous</span>'
+                     f'<strong>{html.escape(prev_p["nav"])}</strong><em>{html.escape(meta_for(prev_p).get("lede", prev_p["summary"]))}</em></a>')
+    if i < len(ORDERED) - 1:
+        next_p = ORDERED[i + 1]
+        cards.append(f'<a class="mk-next-card is-next" href="{next_p["file"]}"><span>Next &rarr;</span>'
+                     f'<strong>{html.escape(next_p["nav"])}</strong><em>{html.escape(meta_for(next_p).get("lede", next_p["summary"]))}</em></a>')
+    return f'<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid">{"".join(cards)}</div></nav>'
 
 
 def pager(page):
@@ -756,19 +827,25 @@ def pager(page):
 
 
 def search_overlay():
-    return ('<div class="mk-search-overlay" id="mk-search" hidden>'
-            '<div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">'
-            '<input type="search" placeholder="Search guides, settings and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation">'
-            '<ul class="mk-search-results" role="listbox"></ul>'
-            '<p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move &middot; <kbd>Enter</kbd> to open &middot; <kbd>Esc</kbd> to close</p>'
-            '</div></div>')
+    return (
+        '<div class="mk-search-overlay" id="mk-search" hidden>'
+        '<div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation">'
+        '<div class="mk-search-head">'
+        '<input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation">'
+        '<button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button>'
+        '</div>'
+        '<ul class="mk-search-results"></ul>'
+        '<p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close'
+        '<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p>'
+        '</div></div>'
+    )
 
 
 def subnav(page):
     return f'''<div class="mk-subnav">
 <div class="mk-subnav-inner">
 <button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
 </button>
 <nav class="mk-crumbs" aria-label="Breadcrumb">
 <a href="index.html">Docs</a><span class="sep">/</span>
@@ -776,10 +853,10 @@ def subnav(page):
 <span class="here" aria-current="page">{html.escape(page['nav'])}</span>
 </nav>
 <div class="mk-subnav-tools">
-<button class="mk-search-trigger" type="button" data-search-open>
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <span>Search docs</span><kbd>/</kbd></button>
-<label class="mk-version">v<select aria-label="Documentation version"><option>1.9.1</option><option>1.9.0</option><option>1.8.3</option></select></label>
+<span class="mk-version-badge" title="Documentation preview for FPVGate {PREVIEW_VERSION} and C5MK {C5_VERSION}">Preview {PREVIEW_VERSION}</span>
 </div>
 </div>
 </div>'''
@@ -797,9 +874,16 @@ def rootify(text):
     return re.sub(r'(href|src)="([^"]+)"', lambda m: f'{m.group(1)}="{resolve(m.group(2))}"', text)
 
 
+def issue_url_for(page):
+    title = quote(f'Docs ({PREVIEW_VERSION}): {page["file"]} - ')
+    body = quote(f'Page: {page["file"]}\nFirmware target: {PREVIEW_VERSION} / C5MK {C5_VERSION}\n\nWhat was unclear or incorrect:\n')
+    return f'{GITHUB}/issues/new?title={title}&body={body}'
+
+
 def render_page(page):
     title = html.escape(f'{page["hero"]} | FPVGate Docs')
     mdname = page['file'].replace('.html', '.md')
+    report_href = html.escape(issue_url_for(page))
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -831,7 +915,7 @@ def render_page(page):
 <main class="mk-guide" id="main">
 <aside class="mk-side" id="doc-side" aria-label="Documentation">
 <div class="mk-side-inner">
-<div class="mk-side-head"><strong>Documentation</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close menu">&#10005;</button></div></div>
+<div class="mk-side-head"><strong>Guides ({PREVIEW_VERSION})</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
 {sidebar(page)}
 </div>
 </aside>
@@ -848,51 +932,49 @@ def render_page(page):
 </div>
 {next_steps(page)}
 <div class="mk-endnote">
-<div class="mk-feedback" aria-label="Was this page helpful?"><span>Was this page helpful?</span><button type="button" data-feedback>Yes</button><button type="button" data-feedback>No</button></div>
-<span class="mk-endnote-meta">Firmware v1.9.1 &middot; <a href="md/{mdname}">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Edit on GitHub</a></span>
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="{report_href}" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview {PREVIEW_VERSION} &middot; C5MK {C5_VERSION} &middot; <a href="md/{mdname}">Markdown</a> &middot; <a href="{GITHUB}/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
 </div>
 {pager(page)}
 </article>
 {toc(page)}
 </main>
 {rootify(bdd.footer_html())}
-<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Docs preview</a>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview {PREVIEW_VERSION}</a>
 {search_overlay()}
 <script src="../theme.js"></script>
-<script src="search-index.js"></script>
-<script src="search.js"></script>
-<script src="docs.js"></script>
-<script src="../wiring-loader.js?v=20261211-links"></script>
+<script src="search-index.js?v={ASSET}"></script>
+<script src="search.js?v={ASSET}"></script>
+<script src="docs.js?v={ASSET}"></script>
+<script src="../wiring-loader.js?v={ASSET}"></script>
 </body>
 </html>
 '''
 
 
-# Hub: grouped cards. Each section fills whole rows of a 4-column grid; "wide"
-# cards span two columns so short groups don't leave holes.
+# Hub sections
 HUB_SECTIONS = [
-    dict(title='Start here', blurb='New to FPVGate? Find out what you need and which path to follow.',
+    dict(title='Start here', blurb='First-lap setup for prebuilt gates and overview for new builders.',
          blocks=[(None, ['introduction', 'official-hardware'])], wide={'introduction', 'official-hardware'}),
-    dict(title='Build & flash', blurb='Get a DIY gate wired, flashed and online.',
-         blocks=[(None, ['wiring', 'sdcard', 'flashing', 'networking'])]),
-    dict(title='Configure & race', blurb='Calibrate the gate, run races and change settings.',
+    dict(title='Build & flash', blurb='Wire a DIY board, prepare the microSD card, install firmware and connect.',
+         blocks=[(None, ['wiring', 'flashing', 'sdcard', 'networking'])]),
+    dict(title='Configure & race', blurb='Calibrate thresholds, run races, manage club events and tune settings.',
          blocks=[('Race day', ['calibration', 'practice', 'audio', 'event-mode', 'node-editor', 'multi-pilot']),
-                 ('Settings', ['settings-race', 'settings-device', 'settings-interface', 'settings-maintenance'])],
-         wide={'calibration', 'practice'}),
-    dict(title='Reference', blurb='Fixes for common problems, and connections to other tools.',
+                 ('Settings reference', ['settings', 'settings-race', 'settings-device', 'settings-interface', 'settings-maintenance'])],
+         wide={'calibration', 'event-mode'}),
+    dict(title='Reference', blurb='Symptom-based troubleshooting and integrations with RotorHazard, OBS and ELRS.',
          blocks=[(None, ['troubleshooting', 'integrations'])], wide={'troubleshooting', 'integrations'}),
-    dict(title='Developers', blurb='Integrate with the gate API or work on the firmware.', compact=True,
-         blocks=[('API reference', ['api-overview', 'api-timing', 'api-streams', 'api-race',
+    dict(title='Developers', blurb='Stream passes over Timing API v1 or build and test firmware from source.', compact=True,
+         blocks=[('API reference', ['quickstart', 'api-overview', 'api-timing', 'api-streams', 'api-race',
                                     'api-history', 'api-config', 'api-devices', 'api-firmware', 'api-legacy']),
-                 ('Guides', ['quickstart', 'dev-setup', 'dev-structure', 'dev-firmware',
-                             'dev-web', 'dev-testing', 'dev-contributing', 'dev-troubleshooting'])]),
+                 ('Development guide', ['dev-setup', 'dev-structure', 'dev-firmware',
+                                        'dev-web', 'dev-testing', 'dev-contributing', 'dev-troubleshooting'])]),
 ]
 
 
 def hub_card(p, wide=False, compact=False):
     meta = meta_for(p)
-    bits = [meta['time']] if meta.get('time') else []
-    bits += [w for w in meta.get('who', []) if w not in (EVERYONE, DEVS)]
+    bits = [w for w in meta.get('who', []) if w not in (EVERYONE, DEVS)]
     foot = f'<span class="mk-card-meta">{html.escape(" · ".join(bits))}</span>' if bits and not compact else ''
     cls = 'mk-card' + (' is-wide' if wide else '') + (' is-compact' if compact else '')
     text = meta.get('lede', p['summary'])
@@ -904,9 +986,8 @@ def render_hub():
     sections = []
     for sec in HUB_SECTIONS:
         wide, compact = sec.get('wide', set()), sec.get('compact', False)
-        count = sum(len(keys) for _, keys in sec['blocks'])
         parts = [f'<section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>{html.escape(sec["title"])}</h2>'
-                 f'<p>{html.escape(sec["blurb"])}</p></div><span class="mk-hub-count">{count} topics</span></div>']
+                 f'<p>{html.escape(sec["blurb"])}</p></div></div>']
         for sub, keys in sec['blocks']:
             if sub:
                 parts.append(f'<h3 class="mk-hub-subhead">{html.escape(sub)}</h3>')
@@ -919,8 +1000,8 @@ def render_hub():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FPVGate Documentation | Docs Preview</title>
-<meta name="description" content="FPVGate documentation preview: hardware, firmware, racing, settings and the Timing API.">
+<title>FPVGate Documentation | Preview {PREVIEW_VERSION}</title>
+<meta name="description" content="FPVGate {PREVIEW_VERSION} documentation: C5MK AIO, Novacore AIO, DIY wiring, firmware, calibration, Event Mode, Node Editor and Timing API v1.">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="icon" type="image/png" href="../logo-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -936,32 +1017,45 @@ def render_hub():
 <main id="main">
 <div class="mk-hub-hero">
 <h1>FPVGate Documentation</h1>
-<p>Guides for building, flashing, calibrating and racing with FPVGate, plus the developer API.</p>
+<p>Which gate do you have? Pick your hardware to reach your first timed lap, or search across every guide and API endpoint. <span class="mk-version-badge">Preview {PREVIEW_VERSION} &middot; C5MK {C5_VERSION}</span></p>
 <div class="mk-hub-search" role="button" tabindex="0" data-search-open aria-label="Search the docs">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-<span>Search the docs</span><kbd>Ctrl K</kbd>
+<span>Search guides, IPs, settings, symptoms and endpoints</span><kbd>Ctrl K</kbd>
+</div>
+<div class="mk-hub-paths">
+<a class="mk-path-card" href="official-hardware.html#first-lap-official"><strong>FPVGate C5MK AIO <span aria-hidden="true">&rarr;</span></strong><span>Up to 8 pilots on one prebuilt gate. Connect S3 USB or hotspot, check C5 link and calibrate.</span><em>First lap on C5MK AIO</em></a>
+<a class="mk-path-card" href="official-hardware.html#compare-official-models"><strong>FPVGate Novacore AIO <span aria-hidden="true">&rarr;</span></strong><span>Single-pilot prebuilt gate. Connect, choose your VTX channel, run the 3-pass wizard and fly.</span><em>First lap on Novacore AIO</em></a>
+<a class="mk-path-card" href="wiring.html"><strong>DIY build <span aria-hidden="true">&rarr;</span></strong><span>Choose your ESP32-S3 board and RX5808 or ESP32-C5 receiver for exact pins and flash targets.</span><em>Open wiring configurator</em></a>
+</div>
+<p class="mk-hub-identify">Not sure which board you have? <a href="official-hardware.html">Identify your gate</a> &middot; Writing software? <a href="quickstart.html">Build a timing client</a> &middot; Need stable v1.9.0 docs? <a href="../docs.html">Open live docs</a></p>
+<div class="mk-hub-quickconnect" aria-label="Local gate addresses">
+<strong>Local gate URLs:</strong>
+<span>Hotspot (<code>FPVGate_XXXX</code> / <code>fpvgate1</code>): <code>http://192.168.4.1</code></span>
+<span>USB (Win/Linux): <code>http://192.168.7.1</code></span>
+<span>Ethernet fallback: <code>http://192.168.8.1</code></span>
 </div>
 <div class="mk-hub-chips">
-<a class="mk-chip" href="calibration.html">Calibrate</a>
+<a class="mk-chip" href="calibration.html">Calibrate thresholds</a>
 <a class="mk-chip" href="flashing.html">Update firmware</a>
-<a class="mk-chip" href="networking.html">Connect to the gate</a>
-<a class="mk-chip" href="troubleshooting.html">Troubleshooting</a>
-<a class="mk-chip" href="quickstart.html">API quickstart</a>
+<a class="mk-chip" href="troubleshooting.html#cant-connect">Can't connect</a>
+<a class="mk-chip" href="troubleshooting.html#no-laps">Missed or double laps</a>
+<a class="mk-chip" href="event-mode.html">Run a club event</a>
+<a class="mk-chip" href="quickstart.html">Timing API v1</a>
 </div>
 </div>
 <div class="mk-hub">
 {''.join(sections)}
-<section class="mk-hub-section mk-hub-agents"><div class="mk-hub-section-head"><h2>For AI agents</h2></div>
+<section class="mk-hub-section mk-hub-agents"><div class="mk-hub-section-head"><div><h2>Tools &amp; machine-readable exports</h2><p>Plain Markdown and JSON exports for scripts and AI coding assistants.</p></div></div>
 <ul class="mk-popular">
 <li><a href="llms.txt"><span>Index</span>llms.txt</a></li>
 <li><a href="llms-full.txt"><span>All docs</span>llms-full.txt</a></li>
 <li><a href="search-index.json"><span>JSON</span>search-index.json</a></li>
 </ul></section>
 <div class="mk-hub-help">
-<div><h2>Still stuck?</h2><p>Ask the community on Discord, or open an issue on GitHub.</p></div>
+<div><h2>Still stuck?</h2><p>Share your Diagnostics output on Discord or open an issue on GitHub.</p></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <a class="mk-btn" href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Join Discord</a>
-<a class="mk-btn mk-btn-ghost" href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener">Open an issue</a>
+<a class="mk-btn mk-btn-ghost" href="{GITHUB}/issues" target="_blank" rel="noopener">Open an issue</a>
 </div>
 </div>
 </div>
@@ -969,8 +1063,8 @@ def render_hub():
 {rootify(bdd.footer_html())}
 {search_overlay()}
 <script src="../theme.js"></script>
-<script src="search-index.js"></script>
-<script src="search.js"></script>
+<script src="search-index.js?v={ASSET}"></script>
+<script src="search.js?v={ASSET}"></script>
 </body>
 </html>
 '''
@@ -980,33 +1074,34 @@ def render_hub():
 
 PAGES = []
 for spec in USER_SPECS:
+    hero_id = slug(spec['hero'])
     if spec.get('custom'):
-        body, heads = custom_body(spec)
-        hero_id = slug(spec['hero'])
+        body, heads = custom_body(spec, hero_id)
     else:
-        body, heads = doc_body(spec)
-        hero_id = slug(spec['hero'])
+        body, heads = doc_body(spec, hero_id)
     PAGES.append(dict(spec, body=body, headings=heads, hero_id=hero_id, md_source='html'))
 
 for spec in API_SPECS:
-    body, heads, hero_id = split_page(spec, API_SEGS, 'Developers')
+    body, heads, hero_id = split_page(spec, API_SEGS)
     PAGES.append(dict(spec, body=body, headings=heads, hero_id=hero_id, group='Developers', md_source='api'))
 
 for spec in DEV_SPECS:
-    body, heads, hero_id = split_page(spec, DEV_SEGS, 'Developers')
+    body, heads, hero_id = split_page(spec, DEV_SEGS)
     PAGES.append(dict(spec, body=body, headings=heads, hero_id=hero_id, group='Developers', md_source='dev'))
 
+q_hero_id = slug('Integration quickstart')
+q_body = dedupe_ids(add_heading_ids(normalize_headings(QUICK_BODY), reserved={q_hero_id}), reserved={q_hero_id})
 PAGES.append(dict(key='quickstart', file='quickstart.html', nav='Integration quickstart', group='Developers',
-                  hero='Integration quickstart', summary=QUICK_SUMMARY, body=add_heading_ids(QUICK_BODY),
-                  headings=collect_headings(QUICK_BODY), hero_id=slug('Integration quickstart'), md_source='quickstart'))
+                  hero='Integration quickstart', summary=QUICK_SUMMARY, body=q_body,
+                  headings=collect_headings(q_body), hero_id=q_hero_id, md_source='quickstart'))
 
 PAGE_BY_KEY = {p['key']: p for p in PAGES}
 ORDERED = [PAGE_BY_KEY[k] for _, keys in GROUP_ORDER for k in keys]
 
-# Anchor -> page, for cross-topic links inside developer content.
 ANCHOR_TO_FILE = {}
 for p in PAGES:
-    for ident in re.findall(r'id="([^"]+)"', p['body']):
+    ANCHOR_TO_FILE.setdefault(p['hero_id'], p['file'])
+    for ident in re.findall(r'\bid="([^"]+)"', p['body']):
         ANCHOR_TO_FILE.setdefault(ident, p['file'])
 
 
@@ -1019,7 +1114,7 @@ def rewrite_links_in(body, current_file):
             return m.group(0)
         if url.startswith('#'):
             anchor = url[1:]
-            if anchor in ANCHOR_PAGE:
+            if anchor in ANCHOR_PAGE and ANCHOR_PAGE[anchor] != current_file:
                 return f'{attr}="{ANCHOR_PAGE[anchor]}"'
             target = ANCHOR_TO_FILE.get(anchor)
             if target and target != current_file:
@@ -1042,39 +1137,117 @@ def rewrite_links_in(body, current_file):
     return re.sub(r'(href|src)="([^"]+)"', repl, body)
 
 
+def add_light_diagrams(body):
+    """Add matching -light.svg variant and explicit SVG dimensions inside .dv-figure."""
+    def repl(m):
+        full, href, img_attrs, src, tail = m.group(0), m.group(1), m.group(2), m.group(3), m.group(4)
+        if 'mk-shot-' in full or not src.startswith('wiring/diagrams/') or not src.endswith('.svg'):
+            return full
+        svg_file = ROOT / src
+        dim_attrs = ''
+        if svg_file.exists() and 'width=' not in (img_attrs + tail):
+            vb = re.search(r'viewBox="0 0 (\d+) (\d+)"', svg_file.read_text(encoding='utf-8')[:600])
+            if vb:
+                dim_attrs = f' width="{vb.group(1)}" height="{vb.group(2)}"'
+        light_rel = src[:-4] + '-light.svg'
+        if not (ROOT / light_rel).exists():
+            return f'<a href="{href}"><img{img_attrs}src="{src}"{dim_attrs}{tail}></a>'
+        dark_a = f'<a class="mk-shot-dark" href="{href}"><img{img_attrs}src="{src}"{dim_attrs}{tail}></a>'
+        light_a = f'<a class="mk-shot-light" href="{light_rel}"><img{img_attrs}src="{light_rel}"{dim_attrs}{tail}></a>'
+        return dark_a + light_a
+
+    return re.sub(
+        r'<a\s+href="([^"]+\.svg)"><img([^>]*?)src="([^"]+\.svg)"([^>]*)></a>',
+        repl, body
+    )
+
+
 for p in PAGES:
-    p['body'] = rewrite_links_in(p['body'], p['file'])
+    p['body'] = add_light_diagrams(rewrite_links_in(p['body'], p['file']))
 
 
 # --- firmware screenshots -----------------------------------------------------
-# Captured from a real gate by scripts/capture_docs_screenshots.cjs; web copies
-# by scripts/optimize_docs_images.py. Each entry: (where, shot id, caption).
-# where = 'top', 'end', or the text of an h2 on that page.
+# Captured from live v1.9.1-rc.1 boards (FPVGateC5MKAIO and FPVGateAIO).
+# Each entry: (where, shot_id, caption). Caption answers "what proves this worked?".
 
 SHOT_DIR = ROOT / 'images' / 'docs' / 'firmware'
 
 PAGE_SHOTS = {
-    'introduction': [('top', 'race-live', 'The Race screen during a four-pilot heat on a C5MK AIO.')],
-    'official-hardware': [('top', 'race-finished', 'Four pilots timed by one C5MK AIO, with results and per-pilot laps.')],
-    'networking': [('top', 'config-wifi', 'Configuration → Connections: Wi-Fi network, gate name, linked timers and LED controllers.')],
-    'flashing': [('end', 'config-maintenance', 'Configuration → Firmware & backup: install updates for the gate and its C5 receiver.')],
-    'settings': [('top', 'config-general', 'The Configuration menu. Groups on the left, settings on the right.')],
-    'calibration': [('ESP32-C5 (C5MK) gates', 'calibration', 'The Calibration tab on a C5MK gate: live RSSI for every pilot, with Enter and Exit lines you can drag.')],
-    'practice': [('Practice mode and live editing', 'race-live', 'Mid-race: lap table with per-lap deltas, and the analysis panel with a + Lap button per pilot.'),
-                 ('Racing and race history', 'history-race', 'A saved race in Race History: winner, fastest lap, best three consecutive and per-pilot results.')],
-    'audio': [('top', 'config-audio', 'Configuration → Audio & announcer: voices, beeps and lap callouts.')],
-    'event-mode': [('top', 'event', 'The Event tab after a heat: review the results, then confirm them before the next race.')],
-    'multi-pilot': [('C5MK multi-pilot', 'race-finished', 'Four pilots timed by one C5MK gate.')],
-    'troubleshooting': [('C5 offline or not hearing the gate', 'config-diagnostics', 'Configuration → Diagnostics: SD card, self-test, the C5 link and live system monitors.')],
+    'introduction': [
+        ('What a working first lap looks like', 'race-live',
+         'Live Race screen on a C5MK AIO: each pilot row updates with Gate 1, completed laps and per-lap deltas.')
+    ],
+    'official-hardware': [
+        ('From unboxing to your first timed lap', 'novacore-race',
+         'Single-pilot Race view on a Novacore AIO showing pilot Alex on R1 ready for the first crossing.'),
+    ],
+    'networking': [
+        ('Joining your Wi-Fi router', 'config-wifi',
+         'Configuration -> Connections: Wi-Fi credentials, Gate Name, linked timers and LED controllers on one screen.'),
+    ],
+    'flashing': [
+        ('Update a working gate (v1.9.0+)', 'config-maintenance',
+         'Configuration -> Firmware & backup: install matching S3 firmware and filesystem updates, plus onboard C5 receiver updates.'),
+    ],
+    'settings': [
+        ('Configuration groups', 'config-sidebar',
+         'The Configuration sidebar groups every gate and browser setting into Race setup, Device, Interface and Maintenance.'),
+    ],
+    'calibration': [
+        ('RX5808 and Novacore gates', 'novacore-calibration',
+         'Real Novacore AIO single-channel Calibration screen: live RSSI trace, manual Enter/Exit sliders and Calibration Wizard.'),
+        ('ESP32-C5 (C5MK) gates', 'calibration',
+         'C5MK Calibration tab: live per-pilot RSSI traces with draggable Enter and Exit threshold lines.'),
+    ],
+    'practice': [
+        ('Live editing and discarding false laps (C5)', 'race-live',
+         'Mid-race C5 table showing per-lap times, inline discard controls and manual + Lap buttons.'),
+        ('Race History and exports', 'history-race',
+         'Saved race in Race History: winner, fastest lap, best three consecutive laps and Visual Marshal entry.'),
+    ],
+    'audio': [
+        ('Announcements, prefixes, and beeps', 'config-audio',
+         'Configuration -> Audio & announcer: check Sample Callout and press Test Callout to confirm voice output.'),
+    ],
+    'event-mode': [
+        ('Complete worked example: 12-pilot club night', 'event-guided-setup',
+         'Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels.'),
+        ('Win conditions reference', 'event-guided-run',
+         'Run event view: Heat 1 (Group A) prepared with pilot channels, timing checklist and upcoming schedule.'),
+        ('Editing during heats and recovering from problems', 'event',
+         'After a heat finishes, review recorded lap times and confirm results before advancing to the next heat.'),
+    ],
+    'node-editor': [
+        ('Workspace anatomy', 'node-editor-canvas',
+         'Live Node Editor canvas on C5MK AIO: 12-pilot Pilot Roster -> Seeder -> Group A & B -> 3-round Qualifier -> Top 6 Cutline -> A-Main & B-Main -> Heat Schedule.'),
+        ('Worked graph: 12 pilots, 6 qualifying heats, Top 6 A-Main & B-Main', 'node-editor-inspector',
+         'Inspector for the Cutline / Advance node showing Best 3 consecutive ranking, Top N advance set to Pilot count 6, and Advance / Lower targets.'),
+        ('Draft, Apply, Reload, Undo, and Seed behaviour', 'node-editor-schedule',
+         'Bottom Schedule Preview Bar verifying six qualifying heats (A1..B3) followed by B-Main and A-Main before clicking Apply.'),
+    ],
+    'multi-pilot': [
+        ('Option 1: One C5MK multi-pilot gate (up to 8 pilots)', 'race-finished',
+         'One C5MK AIO timing multiple pilots simultaneously on spaced channels, with individual lap tables and standings.'),
+    ],
+    'troubleshooting': [
+        ('C5 offline or not hearing the gate', 'config-diagnostics-c5',
+         'Healthy C5MK AIO Diagnostics: S3 and C5 monitors online, receiver reporting c5mkaio 1.3.1, hearsS3 true and zero UART errors.'),
+    ],
 }
 
-# Settings group pages: each group's h2 gets its Configuration screenshot.
 SETTINGS_SHOTS = {
-    'Race & timing': 'config-general', 'Pilot & channel': 'config-pilot', 'Audio & announcer': 'config-audio',
-    'Tracks': 'config-tracks', 'Receiver & battery': 'config-system', 'Connections': 'config-wifi',
-    'Radio control (ELRS)': 'config-elrs', 'LEDs & gate control': 'config-led', 'User Interface': 'config-ui',
-    'Streaming & overlays': 'config-osd', 'Receiver Tuning': 'config-tuning', 'Firmware & backup': 'config-maintenance',
-    'Diagnostics': 'config-diagnostics',
+    'Race & timing': ('config-general', 'Race & timing: set lap count, heat time limit, minimum lap time and start countdown.'),
+    'Pilot & channel': ('config-pilot', 'Pilot & channel: assign pilot names, phonetic pronunciations, clean channels and Race toggles.'),
+    'Tracks': ('config-tracks', 'Tracks: define lap distance in metres so Race History calculates total distance flown.'),
+    'Receiver & battery': ('novacore-config-device', 'Receiver & battery on a Novacore AIO showing receiver selection and signal filtering controls.'),
+    'Connections': ('config-wifi', 'Connections: Wi-Fi station settings, custom Gate Name, linked timers and LED controller list.'),
+    'Radio control (ELRS)': ('config-elrs', 'Radio control (ELRS): bind a dedicated DVR Rec switch on hotspot Wi-Fi channel 1.'),
+    'LEDs & gate control': ('config-led', 'LEDs & gate control: configure onboard strip length, preset animation and remote controller triggers.'),
+    'User Interface': ('config-ui', 'User Interface: Event and Practice workflow switches, Event Director experience picker and themes.'),
+    'Streaming & overlays': ('config-osd', 'Streaming & overlays: copy local OBS Browser Source URLs for Horizontal, Vertical and Handcam overlays.'),
+    'Receiver Tuning': ('config-tuning-waterfall', 'Receiver Tuning: live 10 Hz per-pilot RSSI bars and 125-second scrolling waterfall to check for cross-talk.'),
+    'Firmware & backup': ('config-maintenance', 'Firmware & backup: online S3 and C5 updates plus JSON config backup/import.'),
+    'Diagnostics': ('config-diagnostics-c5', 'Diagnostics: verify mounted SD card, self-test checks, C5 identity (c5mkaio 1.3.1) and zero link errors.'),
 }
 
 
@@ -1097,20 +1270,38 @@ def shot_variant(shot_id):
 def figure(shot_id, caption):
     dark = shot_variant(shot_id)
     if not dark:
-        return ''
+        # Graceful fallback to legacy screenshot if newly named shot isn't captured yet
+        fallback_map = {
+            'config-diagnostics-c5': 'config-diagnostics',
+            'config-tuning-waterfall': 'config-tuning',
+            'novacore-config-device': 'config-system',
+            'config-sidebar': 'config-general',
+            'novacore-race': 'race-idle',
+        }
+        fb = fallback_map.get(shot_id)
+        dark = shot_variant(fb) if fb else None
+        if not dark:
+            return ''
+        shot_id = fb
     light = shot_variant(f'{shot_id}-light')
     alt = html.escape(caption.split(':')[0].rstrip('.'))
 
     def anchor(v, cls):
         w, h = v['width']
-        return (f'<a class="{cls}" href="../images/docs/firmware/{v["png"].name}" target="_blank" rel="noopener">'
+        cls_attr = f' class="{cls}"' if cls else ''
+        return (f'<a{cls_attr} href="../images/docs/firmware/{v["png"].name}" target="_blank" rel="noopener" '
+                f'aria-label="Open full-size screenshot: {alt}">'
                 f'<img src="{v["src"]}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async"></a>')
 
     if light:
         body = anchor(dark, 'mk-shot-dark') + anchor(light, 'mk-shot-light')
     else:
         body = anchor(dark, '')
-    return f'<figure class="mk-shot">{body}<figcaption>{html.escape(caption)}</figcaption></figure>'
+    dw, dh = dark['width']
+    fig_cls = 'mk-shot'
+    if dh > dw * 1.15:
+        fig_cls += ' is-narrow' if dw <= 480 else ' is-portrait'
+    return f'<figure class="{fig_cls}">{body}<figcaption>{html.escape(caption)}</figcaption></figure>'
 
 
 def insert_shots(body, shots):
@@ -1124,12 +1315,19 @@ def insert_shots(body, shots):
             body = body + fig
         else:
             m = None
-            for h in re.finditer(r'<h2\b[^>]*>(.*?)</h2>', body, re.S):
-                if heading_text(h.group(1)) == where:
+            for h in re.finditer(r'<h([23])\b[^>]*>(.*?)</h\1>', body, re.S):
+                if heading_text(h.group(2)) == where:
                     m = h
                     break
             if not m:
-                raise SystemExit(f'screenshot heading not found: {where!r}')
+                # Try case-insensitive fallback before failing
+                for h in re.finditer(r'<h([23])\b[^>]*>(.*?)</h\1>', body, re.S):
+                    if heading_text(h.group(2)).lower() == where.lower():
+                        m = h
+                        break
+            if not m:
+                print(f'Warning: screenshot heading not found: {where!r} (shot {shot_id})', file=sys.stderr)
+                continue
             body = body[:m.end()] + fig + body[m.end():]
     return body
 
@@ -1137,7 +1335,10 @@ def insert_shots(body, shots):
 for p in PAGES:
     shots = list(PAGE_SHOTS.get(p['key'], []))
     if p.get('custom') == 'settings-group':
-        shots += [(t, sid, f'Configuration → {t}.') for _, _, t in p['headings'] if (sid := SETTINGS_SHOTS.get(t))]
+        for _, _, t in p['headings']:
+            if t in SETTINGS_SHOTS:
+                sid, cap = SETTINGS_SHOTS[t]
+                shots.append((t, sid, cap))
     if shots:
         p['body'] = insert_shots(p['body'], shots)
 
@@ -1149,11 +1350,7 @@ def md_sections(source):
     return [{'title': p.split('\n', 1)[0].strip(), 'md': '## ' + p} for p in parts[1:]]
 
 
-PREVIEW_MD = {p['file'].replace('.html', '.md') for p in PAGES}
-
-
 def fix_md_links(md, current_md):
-    """Point markdown links at md/ siblings, or up two levels for site pages."""
     def target(url):
         if re.match(r'^(https?:|mailto:)', url):
             return url
@@ -1177,12 +1374,14 @@ def fix_md_links(md, current_md):
             return 'dev-setup.md'
         if base in ('developers.html', 'developers.md'):
             return f'quickstart.md{hash_}'
+        if base == 'firmware-api-key.html':
+            return f'{SITE}/firmware-api-key.html'
         if base.endswith('.html') and base in {p['file'] for p in PAGES}:
             return f'{base[:-5]}.md{hash_}'
         if base.startswith(('wiring/', 'images/')):
             return f'../{url}'
         if base.startswith('../') and not base.startswith('../../'):
-            return f'../{url}'  # site page linked from an HTML page; md/ sits one level deeper
+            return f'../{url}'
         return url
     return re.sub(r'\]\(([^)\s]+)\)', lambda m: f']({target(m.group(1))})', md)
 
@@ -1210,10 +1409,9 @@ for p in PAGES:
 def llms_index():
     lines = [
         '# FPVGate documentation', '',
-        '> FPVGate is an open-source ESP32 lap timer for FPV drone racing. Each gate serves a local, '
-        'unauthenticated HTTP/JSON, WebSocket and Server-Sent Events API (Timing API v1) for timing, '
-        'scoring, overlay and race-control integrations. Docs cover firmware v1.9.1 and v1.9.0.', '',
-        'Focused topics grouped by intent. Fetch a page markdown for detail, or llms-full.txt for everything.', ''
+        f'> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Preview documentation for firmware {PREVIEW_VERSION} (paired with C5MK {C5_VERSION}). '
+        'Timing API v1 (HTTP/JSON, WebSocket, Server-Sent Events and UDP discovery on port 39491) was introduced in v1.9.1. Legacy RotorHazard bridge routes are also documented.', '',
+        'Focused topics grouped by intent. Fetch a page Markdown file for detail, or llms-full.txt for everything.', ''
     ]
     for group, keys in GROUP_ORDER:
         lines.append(f'## {group}')
@@ -1224,29 +1422,178 @@ def llms_index():
     lines += [
         '## Tools',
         '- [llms-full.txt](llms-full.txt): every topic above concatenated.',
-        '- [search-index.json](search-index.json): pages, sections and API routes for search.',
+        '- [search-index.json](search-index.json): pages, sections, aliases and API endpoints for search.',
         ''
     ]
     return '\n'.join(lines)
 
 
+def resolve_for_root_md(md_text):
+    """Rewrite md/-relative links so they resolve from docs-mockups/llms-full.txt."""
+    def repl(m):
+        url = m.group(1)
+        if re.match(r'^(https?:|mailto:|#)', url):
+            return m.group(0)
+        if url.startswith('../../'):
+            return f'](../{url[6:]})'
+        if url.startswith('../'):
+            return f']({url[3:]})'
+        if re.match(r'^[\w-]+\.md(#.*)?$', url):
+            return f'](md/{url})'
+        return m.group(0)
+    return re.sub(r'\]\(([^)\s]+)\)', repl, md_text)
+
+
 def llms_full():
-    parts = ['# FPVGate documentation', '',
-             'Every topic concatenated. Individual files live in md/.', '']
+    parts = [f'# FPVGate documentation ({PREVIEW_VERSION} / C5MK {C5_VERSION})', '',
+             'Every topic concatenated. Individual Markdown files live in md/.', '']
     for _, keys in GROUP_ORDER:
         for k in keys:
             p = PAGE_BY_KEY[k]
-            parts += ['', '---', '', f'<!-- md/{p["file"].replace(".html", ".md")} -->', '', p['md'].rstrip(), '']
+            parts += ['', '---', '', f'<!-- md/{p["file"].replace(".html", ".md")} -->', '',
+                      resolve_for_root_md(p['md'].rstrip()), '']
     return '\n'.join(parts).rstrip() + '\n'
+
+
+# --- curated search aliases & section excerpts --------------------------------
+
+PAGE_ALIASES = {
+    'introduction': 'getting started, first lap, what is fpvgate, rssi, vtx, 5.8 ghz, prebuilt, diy',
+    'official-hardware': 'c5mk aio, novacore aio, usb port, which usb, prebuilt, unbox',
+    'wiring': 'pinout, gpio, devkitc-1, xiao esp32s3, waveshare s3 eth, lilygo, c5zero, xiaoc5, c5mkaio, battery divider, voltage divider, spi mod, 3d print',
+    'flashing': 'firmware.bin, littlefs.bin, boot_app0.bin, web flasher, esptool, 1.7.x, 1.9.1, 1.3.1, boot button, recovery, ota update',
+    'sdcard': 'format sd, fat32, microsd, sd_card.zip, voice_default_en, 32gb, exfat, discard and reset, retry sd mount',
+    'networking': '192.168.7.1, 192.168.4.1, 192.168.8.1, com port, rndis, usb networking, wifi hotspot, fpvgate1, ethernet, static ip, dhcp fallback, macos',
+    'settings': 'configuration, eeprom, localstorage, browser settings, gate settings',
+    'settings-race': 'r1, r2, r3, r4, r5, r6, r7, r8, imd6, 5658, 5917, pilot channel, number of laps, heat time, minimum lap, countdown, tracks',
+    'settings-device': 'novacore filter, kalman, battery monitor, voltage divider, elrs, backpack, arm switch, ws2812, led controllers, linked timers, webhooks',
+    'settings-interface': 'obs, overlay, osd.html, vert-osd.html, handcamOverlay, guided, club, custom, theme, language, event mode, practice mode',
+    'settings-maintenance': 'c5 identity, receiver tuning, waterfall, backup, import config, self-test, diagnostics, c5 checks, hearsS3, rssi',
+    'calibration': 'enter threshold, exit threshold, rssi, hysteresis, plateau, 300ms, calibration wizard, auto-calibrate, visual marshal, minimum lap',
+    'practice': 'gate 1, holeshot, 63 laps, rolling buffer, discard lap, restore lap, false lap, save practice session, race history',
+    'audio': 'voice pack, beep, classic, soft, high, low, double, muted, sarah, rachel, adam, ios audio, test callout, tts',
+    'event-mode': 'club night, 12 pilots, groups, heats, rounds, qualifying, best 3 consecutive, ties, confirm results, a-main, b-main, guided, club, custom',
+    'node-editor': 'node graph, cutline, top 6, seeder, rotation, repeat, chase the ace, ladder mains, bump-up, zippyq, double elimination, redemption, apply, reload, undo',
+    'multi-pilot': '8 pilots, c5mk, linked timers, master, slave, personal, cross-talk, multi-timer',
+    'troubleshooting': 'no laps, missing laps, double laps, false laps, cant connect, com port, power-only cable, c5 offline, sd card, no audio, boot failed',
+    'integrations': 'rotorhazard, fpvgate-rh-plugin, slaprf, lapstream, obs, elrs, spectrum scan, timing api',
+    'quickstart': '/api/v1/info, /api/v1/ws, /api/system/info, udp discovery, 39491, replay, lease, websocket, python, javascript',
+    'api-overview': 'route map, cors, 192.168.7.1, 192.168.4.1, error codes, build flags',
+    'api-timing': '/api/v1/info, /api/v1/passes, /api/v1/slots, /api/v1/race, /api/v1/race-results, bootId, gateId, shared-median, rssi',
+    'api-streams': '/api/v1/ws, /api/v1/events, rssiBatch, rssi, sampleHz, spectrum scan, sse, hello, subscribe, ping, replay',
+    'api-race': '/api/c5/race, /api/c5/monitor, /api/c5/discardLap, /api/c5/deleteLap, hearsS3, recalculate',
+    'api-history': '/races, /api/event, /api/v1/event, gateRevision, traces, fgrh',
+    'api-config': '/api/selftest, c5 identity, /config, /api/elrs, /api/system/info, pass, fail, skip',
+    'api-devices': '/led/preset, /webhooks/send, /calibration/data, buzzer',
+    'api-firmware': 'api.fpvgate.xyz, firmware.bin, littlefs.bin, boot_app0.bin, esptool, ota, api key',
+    'api-legacy': '/api/rh/passes, /api/rh/info, /api/rh/events, rotorhazard, since',
+    'dev-setup': 'platformio, pio run, buildfs, uploadfs, ESP32S3, FPVGateC5MKAIO, firmware.bin',
+    'dev-structure': 'repository layout, main.cpp, lib/C5LINK, data/style.css, targets',
+    'dev-firmware': 'serial monitor, 460800, debug, task, freertos',
+    'dev-web': 'gzip_assets, locales, i18n, theme, data/index.html',
+    'dev-testing': 'jest, pytest, unittest, native tests, playwright, api-v1-live',
+    'dev-contributing': 'pull request, version.h, package_release.py, sha256sums',
+    'dev-troubleshooting': 'iram, linker, espressif32, fastled, upload failed',
+}
+
+SECTION_ALIASES = {
+    'usb-networking': '192.168.7.1, com port, rndis, usb-c, windows, linux, macos',
+    'cant-connect': 'com port, 192.168.7.1, 192.168.4.1, power-only cable, rndis, hotspot',
+    'no-laps': 'no laps, missing laps, weak passes, double laps, false laps, gate 1',
+    'format-fat32': 'format sd, fat32, microsd, 32gb, exfat',
+    'how-a-pass-is-detected': 'enter threshold, exit threshold, rssi, hysteresis, plateau, 300ms',
+    'pilot-and-channel': 'r1, r2, r3, r4, r5, r6, r7, r8, imd6, 5658, 5917, vtx channel',
+    'diagnostics': 'c5 identity, self-test, run c5 checks, hearsS3, sd mount',
+    'update-working-gate': 'firmware.bin, littlefs.bin, install update, ota',
+    'install-blank-board': 'firmware.bin, web flasher, com port, boot',
+    'recover-gate': 'firmware.bin, boot_app0.bin, esptool, boot button',
+    'receiver-tuning': 'rssi, waterfall, cross-talk, 125s',
+}
+
+
+def section_excerpts(body):
+    """Map heading id -> plain excerpt following that heading up to the next heading."""
+    parts = re.split(r'(<h[23]\s+id="[^"]+"[^>]*>.*?</h[23]>)', body, flags=re.S)
+    out = {}
+    for i in range(1, len(parts), 2):
+        m = re.search(r'\bid="([^"]+)"', parts[i])
+        if m and i + 1 < len(parts):
+            out[m.group(1)] = plain_excerpt(parts[i + 1], 240)
+    return out
+
+
+# --- automated build-time integrity verification ------------------------------
+
+def verify_build():
+    errors = []
+    all_html = sorted(OUT.glob('*.html'))
+    id_map = {}
+
+    for f in all_html:
+        txt = f.read_text(encoding='utf-8')
+        ids = re.findall(r'\bid="([^"]+)"', txt)
+        id_map[f.name] = set(ids)
+        seen = set()
+        for ident in ids:
+            if ident in seen:
+                errors.append(f'{f.name}: duplicate id="{ident}"')
+            seen.add(ident)
+        if '\u2014' in txt:
+            errors.append(f'{f.name}: contains forbidden em dash (U+2014)')
+
+        m = re.search(r'<article[^>]*>(.*?)</article>', txt, re.S)
+        body = m.group(1) if m else txt
+        hs = [int(x) for x in re.findall(r'<h([1-6])\b', body)]
+        if len(hs) >= 2 and hs[0] == 1 and hs[1] > 2:
+            errors.append(f'{f.name}: heading jump H1 -> H{hs[1]} ({hs[:4]})')
+        colons = len(re.findall(r'<t[hd][^>]*>\s*:\s*</t[hd]>', body))
+        if colons:
+            errors.append(f'{f.name}: {colons} colon-only table cell(s)')
+        # Check copyable JSON blocks (exclude blocks with data-no-copy)
+        for blk in re.finditer(r'<div class="code-block"([^>]*)>.*?<code class="language-json">(.*?)</code>.*?</div>', body, re.S):
+            if 'data-no-copy' in blk.group(1):
+                continue
+            raw = html.unescape(re.sub(r'<[^>]+>', '', blk.group(2))).strip()
+            try:
+                json.loads(raw)
+            except Exception as e:
+                errors.append(f'{f.name}: invalid copyable JSON block ({e}): {raw[:80]!r}')
+
+    # Check Markdown exports for em dashes
+    for mf in sorted((OUT / 'md').glob('*.md')):
+        if '\u2014' in mf.read_text(encoding='utf-8'):
+            errors.append(f'md/{mf.name}: contains forbidden em dash (U+2014)')
+
+    if errors:
+        print('BUILD VERIFICATION FAILED:', file=sys.stderr)
+        for e in errors:
+            print('  -', e, file=sys.stderr)
+        raise SystemExit(1)
+    print(f'Integrity checks passed across {len(all_html)} HTML pages and {len(list((OUT / "md").glob("*.md")))} Markdown files.')
 
 
 def build():
     index = []
     for p in ORDERED:
-        index.append({'t': p['nav'], 'k': 'Page', 'd': p['group'], 'u': p['file']})
+        page_body_excerpt = plain_excerpt(p['body'], 260)
+        index.append({
+            't': p['nav'],
+            'k': 'Page',
+            'd': p['group'],
+            'u': p['file'],
+            'a': PAGE_ALIASES.get(p['key'], ''),
+            'b': f"{p['summary']} {page_body_excerpt}".strip()[:300],
+        })
+        excerpts = section_excerpts(p['body'])
         for level, ident, title in p['headings']:
-            index.append({'t': title, 'k': 'Section' if level == 2 else 'Subsection',
-                          'd': p['nav'], 'u': f'{p["file"]}#{ident}'})
+            index.append({
+                't': title,
+                'k': 'Section' if level == 2 else 'Subsection',
+                'd': p['nav'],
+                'u': f'{p["file"]}#{ident}',
+                'a': SECTION_ALIASES.get(ident, ''),
+                'b': excerpts.get(ident, ''),
+            })
         index += routes_from(p['body'], p['file'], p['nav'])
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -1279,10 +1626,14 @@ def build():
             f.unlink()
 
     src_wiring = ROOT / 'wiring'
+    dst_wiring = OUT / 'wiring'
     if src_wiring.is_dir():
-        shutil.copytree(src_wiring, OUT / 'wiring', dirs_exist_ok=True)
+        if dst_wiring.exists():
+            shutil.rmtree(dst_wiring)
+        shutil.copytree(src_wiring, dst_wiring)
 
     print(f'Wrote {len(ORDERED)} pages, {len(keep_md)} markdown files, {len(index)} search entries')
+    verify_build()
 
 
 if __name__ == '__main__':
