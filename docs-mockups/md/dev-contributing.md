@@ -63,16 +63,16 @@ involved), the commands you ran and before/after behaviour.
 ### Version numbering and source of truth
 
 FPVGate follows semantic versioning (`MAJOR.MINOR.PATCH`, with optional stage
-tags such as `rc.1`). The single source of truth for the firmware version is
+tags such as `rc.2`). The single source of truth for the firmware version is
 `lib/VERSION/version.h` (not `platformio.ini`):
 
 ```cpp-nocopy
 #define FPVGATE_VERSION "1.9.1"
-#define FPVGATE_VERSION_STAGE "rc.1"
+#define FPVGATE_VERSION_STAGE "rc.2"
 ```
 
 When `FPVGATE_VERSION_STAGE` is empty (`""`), `FPVGATE_VERSION_STRING()`
-resolves to `"1.9.1"`. When set to `"rc.1"`, it resolves to `"1.9.1-rc.1"`.
+resolves to `"1.9.1"`. When set to `"rc.2"`, it resolves to `"1.9.1-rc.2"`.
 ESP32-C5 receiver firmware (`FPVGateC5MK`, e.g. `v1.3.1`) is versioned and
 released in its own repository independently of the S3 firmware number.
 

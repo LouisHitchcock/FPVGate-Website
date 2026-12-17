@@ -55,9 +55,11 @@ Track objects use `trackId`, `name`, `notes`, `tags` and `distance`.
   before sharing diagnostics.
 - **Separate settings stores:** ELRS Backpack settings are stored in NVS and
   managed exclusively via `/api/elrs`, not `/config`. Browser-only UI
-  preferences (such as client-side language override or table filter choices)
-  live in browser `localStorage`, whereas `theme`, `selectedVoice` and
-  `lapFormat` are stored on the gate.
+  preferences (such as client-side language override, custom theme colour hex
+  values in `themeCustomColors`, browser beep style, or table filter choices)
+  live in browser `localStorage` and are not posted to `/config`, whereas
+  `theme`, `selectedVoice`, `lapFormat`, `lapPrefix` and `beepVolume` are
+  synced and stored on the gate in EEPROM.
 - **Race-locked fields:** during a C5 race, switching `receiverRadio` returns
   `409`. Threshold, lap-limit, gain, channel and pilot changes are accepted and
   written to storage after the race stops.
@@ -112,7 +114,7 @@ running OTA slot (`app0`/`app1`) and LittleFS offset/size:
 
 ```json
 {
-  "version": "1.9.1-rc.1",
+  "version": "1.9.1-rc.2",
   "board": "FPVGateC5MKAIO",
   "chip": "ESP32-S3",
   "chipRevision": 0,
@@ -197,10 +199,13 @@ top-level `"c5"` object (`serial`, `firmware`, `board`).
 Status encoding rules:
 
 - `status` is **lowercase**: `"pass"`, `"fail"` or `"skip"`.
-- `passed` is `true` for **both `"pass"` and `"skip"`** (`passed = status != fail`).
-  Clients displaying per-check icons must inspect `status`, not only `passed`.
+- `skipped` is a boolean: `true` when `status` is `"skip"`, and `false` for
+  `"pass"` or `"fail"`.
+- `passed` is `true` for `"pass"`, `false` for `"fail"`, and `null` for
+  `"skip"`.
 - Unsupported features on a given board (such as `RX5808` on a C5 board, or
-  `Battery` on a board without a voltage divider) return `"status": "skip"`.
+  `Battery` on a board without a voltage divider) return
+  `"status": "skip", "passed": null, "skipped": true`.
 
 Excerpt from a healthy `FPVGateC5MKAIO` self-test (3 of 19 rows shown to
 illustrate `skip`, `pass` and the top-level `c5` object):
@@ -208,9 +213,9 @@ illustrate `skip`, `pass` and the top-level `c5` object):
 ```json-nocopy
 {
   "tests": [
-    {"name": "RX5808", "status": "skip", "passed": true, "details": "Disabled in C5 mode", "duration": 0},
-    {"name": "C5 identity", "status": "pass", "passed": true, "details": "C5MK-14C19F65A360 | 1.3.1 | c5mkaio", "duration": 0},
-    {"name": "Battery", "status": "skip", "passed": true, "details": "Not fitted on this board", "duration": 0}
+    {"name": "RX5808", "status": "skip", "passed": null, "skipped": true, "details": "Disabled in C5 mode", "duration": 0},
+    {"name": "C5 identity", "status": "pass", "passed": true, "skipped": false, "details": "C5MK-14C19F65A360 | 1.3.1 | c5mkaio", "duration": 0},
+    {"name": "Battery", "status": "skip", "passed": null, "skipped": true, "details": "Not fitted on this board", "duration": 0}
   ],
   "c5": {
     "serial": "C5MK-14C19F65A360",
@@ -225,8 +230,8 @@ Offline C5 receiver failure row (when the S3 cannot read identity from the C5):
 ```json-nocopy
 {
   "tests": [
-    {"name": "RX5808", "status": "skip", "passed": true, "details": "Disabled in C5 mode", "duration": 0},
-    {"name": "C5 identity", "status": "fail", "passed": false, "details": "C5 firmware status unavailable", "duration": 0}
+    {"name": "RX5808", "status": "skip", "passed": null, "skipped": true, "details": "Disabled in C5 mode", "duration": 0},
+    {"name": "C5 identity", "status": "fail", "passed": false, "skipped": false, "details": "C5 firmware status unavailable", "duration": 0}
   ],
   "c5": {
     "serial": "",

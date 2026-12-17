@@ -17,7 +17,7 @@ v1.9.1 first, or use the
 Every route, field and status code is documented in the
 [API Reference](api-reference.md).
 
-- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.1` and later).
+- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.2` and later).
 - **Transport:** HTTP + JSON, WebSocket (`ws://`) or Server-Sent Events on the
   gate's local network. There is no cloud service in between.
 - **Authentication:** None. Anything that can reach the gate can control it, so
@@ -403,10 +403,12 @@ curl -X POST http://192.168.4.1/api/v1/race/stop
 Important behaviour on C5 gates:
 
 - `POST /api/v1/race/start`, `POST /api/v1/race/stop` and
-  `POST /api/v1/race/clear` return `202` (queued) on C5, with the legacy body
-  `{"status":"OK","gateManaged":true}` rather than `{"ok":true}`.
-- A `409` response means the gate is busy, an SD card mount is in progress, or
-  the race is in the wrong state for that command.
+  `POST /api/v1/race/clear` return `202` (queued) on C5 with
+  `{"ok":true,"queued":true,"gateManaged":true}` (or `200 {"ok":true}` on
+  single-pilot gates).
+- A `409` response returns `{"ok":false,"error":"..."}` when the gate is busy,
+  an SD card mount is in progress, or the race is in the wrong state for that
+  command.
 - Because `202` means queued, poll `GET /api/c5/race` (check `busy`, `running`,
   `savedTimestamp`, `saveFailed`, `error`) or `GET /api/v1/race` (`state`) to
   confirm the action completed.
@@ -522,9 +524,9 @@ Unified reference for every HTTP, Server-Sent Events (SSE) and WebSocket route
 exposed by FPVGate. This document covers **FPVGate v1.9.1** and the legacy
 routes carried forward from **v1.9.0**.
 
-- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.1` and later) and v1.9.0 (legacy
+- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.2` and later) and v1.9.0 (legacy
   routes only).
-- **Source of truth:** the `v1.9.1` branch at commit `b69631b6` (`1.9.1-rc.1`).
+- **Source of truth:** the `v1.9.1` branch at commit `b88c114b` (`1.9.1-rc.2`).
   Routes, parameters and response shapes are taken directly from that revision.
 - **Version tags:** routes marked `v1.9.0` exist in both v1.9.0 and v1.9.1.
   Routes marked `v1.9.1` were added or changed in v1.9.1.
@@ -622,7 +624,7 @@ with other examples):
   "uid": "a1b2c3d4e5f6",
   "gateName": "FPVGate 0",
   "hostname": "fpvgate.local",
-  "version": "1.9.1-rc.1",
+  "version": "1.9.1-rc.2",
   "board": "FPVGateC5MKAIO",
   "capabilities": [
     "ws",
@@ -694,10 +696,12 @@ Key receiver and scale notes:
   0 ms median window report `{"kind": "legacy-ema", "medianMs": 0}`.
   Single-pilot builds report `{"kind": "novacore"}` or `{"kind": "rx5808"}` with
   no `medianMs` field.
-- **`radio.gain` (compatibility API field):** Emitted only when `radio.type` is
-  `"c5"`, and omitted on RX5808 and Novacore boards. Ordinary timing clients
-  should leave receiver gain at the gate's default and omit `gain` from routine
-  slot writes.
+- **`radio.gain` (advanced/internal API parameter):** Emitted only when
+  `radio.type` is `"c5"`, and omitted on RX5808 and Novacore boards. C5 Gain
+  controls are intentionally removed from the web UI (Calibration,
+  `Configuration -> Pilot & channel`, and Receiver Tuning) to prevent
+  accidental mis-tuning; ordinary timing clients should leave receiver gain at
+  the gate's default and omit `gain` from routine slot writes.
 
 ### 1.2 Clock and keepalive
 
@@ -721,8 +725,9 @@ timing lease for HTTP-only clients:
 The gate buffers the latest **64 finalised passes**. `truncated: true` means
 passes newer than `since` were already overwritten before the request arrived.
 Only finalised `pass` events are replayable here; edge events (`enter`, `exit`)
-are live-only. A malformed or out-of-range `since` returns `400` with an empty
-body.
+are live-only. A malformed or out-of-range `since` returns `400`
+(`{"error":"invalid since parameter"}`), and a response overflow returns `503`
+(`{"error":"pass replay response too large"}`).
 
 ### 1.4 Slot tuning
 
@@ -738,8 +743,9 @@ body.
   `exit`, `name`, `phonetic`, `color` (`#RRGGBB`) and `racing`.
 - Thresholds are `0` to `255` and `enter` must be strictly greater than `exit`.
   Names are capped at 20 UTF-8 bytes.
-- Optional C5 compatibility field: `gain` (`0` to `89`) is accepted only in C5
-  mode and returns `400` on RX5808 or Novacore boards.
+- Optional C5 advanced/internal field: `gain` (`0` to `89`) is accepted only in
+  C5 mode (not exposed in the web UI) and returns `400` on RX5808 or Novacore
+  boards.
 - Writes default to a volatile RAM overlay (`persist: false`) that resets on
   reboot. Set `persist: true` to write through to saved configuration. Batch
   validation is atomic: if any slot entry is invalid, nothing is applied.
@@ -750,24 +756,26 @@ body.
 and `exit` in order. It consumes a real `seq` number and enters the 64-pass
 replay ring, but does not add a lap to the gate's internal race table or alter
 saved history. Keep synthetic passes out of live scoring sessions. Returns
-`200 {"ok":true}`, or `400` for an invalid slot or peak.
+`200 {"ok":true}`, or `400 {"error":"invalid slot or peak"}` for an invalid
+slot or peak.
 
 ### 1.6 Race state and control
 
 | Method | Path | Response |
 | --- | --- | --- |
 | `GET` | `/api/v1/race` | `state`, `elapsedMs`, `maxLaps`, `timeLimitS`, `groupName`, `activeStep`, `heatStep`, `slots[]` |
-| `POST` | `/api/v1/race/countdown` | Requests the countdown cue (`200 {"status":"OK"}`) |
-| `POST` | `/api/v1/race/start` | Starts the race; `202` queued on C5, `409` if busy or SD mount in progress |
-| `POST` | `/api/v1/race/stop` | Stops and saves through the normal path; `202` queued on C5 |
-| `POST` | `/api/v1/race/clear` | Clears the live lap table; `202` queued on C5 (race must be stopped and saved first), `409` if busy |
+| `POST` | `/api/v1/race/countdown` | Requests the countdown cue (`200 {"ok":true}`) |
+| `POST` | `/api/v1/race/start` | Starts the race; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5, `409 {"ok":false,"error":"..."}` if busy, unsaved, no racers, lap limit exceeds 63, or SD mount in progress |
+| `POST` | `/api/v1/race/stop` | Stops and saves through the normal path; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5 |
+| `POST` | `/api/v1/race/clear` | Clears the live lap table; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5 (race must be stopped and saved first), `409 {"ok":false,"error":"Stop and save the race before clearing laps"}` if busy |
 
 Each `slots[]` entry contains `slot`, `laps[]`, `bestLapMs` and `lastLapMs`.
 `state` is `idle`, `countdown`, `running` or `finished`.
 
-> These four `POST` routes rewrite to the legacy `/timer/*` handlers, so their
-> responses use the legacy body shape (`{"status":"OK"}` or
-> `{"status":"OK","gateManaged":true}`), not `{"ok":true}`. On C5 gates, poll
+> These four `POST` routes use dedicated Timing API v1 handlers returning
+> `{"ok":true}`, `{"ok":true,"queued":true,"gateManaged":true}` (`202` on C5),
+> or `{"ok":false,"error":"..."}` (`409` on conflict), while legacy `/timer/*`
+> routes continue returning `{"status":"OK"}`. On C5 gates, poll
 > `GET /api/c5/race` or `GET /api/v1/race` after a `202` response to confirm
 > completion.
 
@@ -814,8 +822,9 @@ in a v1 envelope. Captured response from a gate with an initialised empty event:
 }
 ```
 
-Returns `404` (empty body) when no event is stored, or `503` (empty body) when
-event storage is busy. To write an event document, use `POST /api/event` (see
+Returns `404 {"error":"no event"}` when no event is stored, or
+`503 {"error":"event storage busy or recovery required"}` when event storage is
+busy. To write an event document, use `POST /api/event` (see
 [5.2 Event Director](#52-event-director)).
 
 ### 1.8 Diagnostics
@@ -835,7 +844,7 @@ memory, power, network and connected timing clients:
 
 | Method | Path | Response |
 | --- | --- | --- |
-| `GET` | `/api/v1/traces` | `{"schemaVersion":1,"gateId":"...","traces":[...]}` |
+| `GET` | `/api/v1/traces` | `{"schemaVersion":1,"gateId":"...","traces":[...]}`; `503 {"error":"trace index unavailable"}` if indexing fails |
 | `GET` | `/api/v1/traces/{timestamp}` | Trace payload for the saved race |
 
 Inspect the `Content-Type` response header before decoding:
@@ -1556,7 +1565,7 @@ These routes drive the built-in UI and multi-gate LAN synchronisation
 | `GET /races` | Built-in web UI | `{"races":[...]}` (adds `hasMore`, `nextBefore`, `total` when `page` or `before` is passed) | Optional (`page` or `before`) | Read-only (mutations via `/races/*`) |
 | `GET /api/v1/race-results` | External scoring clients | `{"schemaVersion":1,"races":[...],"hasMore":bool,"nextBefore":N,"total":N}` | Always paginated (up to 4 races per page) | Read-only |
 | `GET` / `POST /api/event` | Built-in Event Director UI and full event sync | Raw Event Director JSON (schema version `3`) | None (single document) | Optimistic lock via `gateRevision` (`409` on conflict) |
-| `GET /api/v1/event` | External read-only overlays and clients | `{"schemaVersion":1,"gateId":"...","event":{...}}` | None (single document) | Read-only (`404` / `503` empty body) |
+| `GET /api/v1/event` | External read-only overlays and clients | `{"schemaVersion":1,"gateId":"...","event":{...}}` | None (single document) | Read-only (`404` / `503` JSON `{"error":"..."}`) |
 
 ### 5.1 History
 
@@ -1686,9 +1695,11 @@ Track objects use `trackId`, `name`, `notes`, `tags` and `distance`.
   before sharing diagnostics.
 - **Separate settings stores:** ELRS Backpack settings are stored in NVS and
   managed exclusively via `/api/elrs`, not `/config`. Browser-only UI
-  preferences (such as client-side language override or table filter choices)
-  live in browser `localStorage`, whereas `theme`, `selectedVoice` and
-  `lapFormat` are stored on the gate.
+  preferences (such as client-side language override, custom theme colour hex
+  values in `themeCustomColors`, browser beep style, or table filter choices)
+  live in browser `localStorage` and are not posted to `/config`, whereas
+  `theme`, `selectedVoice`, `lapFormat`, `lapPrefix` and `beepVolume` are
+  synced and stored on the gate in EEPROM.
 - **Race-locked fields:** during a C5 race, switching `receiverRadio` returns
   `409`. Threshold, lap-limit, gain, channel and pilot changes are accepted and
   written to storage after the race stops.
@@ -1743,7 +1754,7 @@ running OTA slot (`app0`/`app1`) and LittleFS offset/size:
 
 ```json
 {
-  "version": "1.9.1-rc.1",
+  "version": "1.9.1-rc.2",
   "board": "FPVGateC5MKAIO",
   "chip": "ESP32-S3",
   "chipRevision": 0,
@@ -1826,10 +1837,13 @@ top-level `"c5"` object (`serial`, `firmware`, `board`).
 Status encoding rules:
 
 - `status` is **lowercase**: `"pass"`, `"fail"` or `"skip"`.
-- `passed` is `true` for **both `"pass"` and `"skip"`** (`passed = status != fail`).
-  Clients displaying per-check icons must inspect `status`, not only `passed`.
+- `skipped` is a boolean: `true` when `status` is `"skip"`, and `false` for
+  `"pass"` or `"fail"`.
+- `passed` is `true` for `"pass"`, `false` for `"fail"`, and `null` for
+  `"skip"`.
 - Unsupported features on a given board (such as `RX5808` on a C5 board, or
-  `Battery` on a board without a voltage divider) return `"status": "skip"`.
+  `Battery` on a board without a voltage divider) return
+  `"status": "skip", "passed": null, "skipped": true`.
 
 Excerpt from a healthy `FPVGateC5MKAIO` self-test (3 of 19 rows shown to
 illustrate `skip`, `pass` and the top-level `c5` object):
@@ -1837,9 +1851,9 @@ illustrate `skip`, `pass` and the top-level `c5` object):
 ```json-nocopy
 {
   "tests": [
-    {"name": "RX5808", "status": "skip", "passed": true, "details": "Disabled in C5 mode", "duration": 0},
-    {"name": "C5 identity", "status": "pass", "passed": true, "details": "C5MK-14C19F65A360 | 1.3.1 | c5mkaio", "duration": 0},
-    {"name": "Battery", "status": "skip", "passed": true, "details": "Not fitted on this board", "duration": 0}
+    {"name": "RX5808", "status": "skip", "passed": null, "skipped": true, "details": "Disabled in C5 mode", "duration": 0},
+    {"name": "C5 identity", "status": "pass", "passed": true, "skipped": false, "details": "C5MK-14C19F65A360 | 1.3.1 | c5mkaio", "duration": 0},
+    {"name": "Battery", "status": "skip", "passed": null, "skipped": true, "details": "Not fitted on this board", "duration": 0}
   ],
   "c5": {
     "serial": "C5MK-14C19F65A360",
@@ -1854,8 +1868,8 @@ Offline C5 receiver failure row (when the S3 cannot read identity from the C5):
 ```json-nocopy
 {
   "tests": [
-    {"name": "RX5808", "status": "skip", "passed": true, "details": "Disabled in C5 mode", "duration": 0},
-    {"name": "C5 identity", "status": "fail", "passed": false, "details": "C5 firmware status unavailable", "duration": 0}
+    {"name": "RX5808", "status": "skip", "passed": null, "skipped": true, "details": "Disabled in C5 mode", "duration": 0},
+    {"name": "C5 identity", "status": "fail", "passed": false, "skipped": false, "details": "C5 firmware status unavailable", "duration": 0}
   ],
   "c5": {
     "serial": "",
@@ -2007,7 +2021,7 @@ pass recovery added in `v1.9.1`.
 | --- | --- | --- | --- |
 | `GET` | `/api/rh/info` | None | `api` (`2`), `passSeq` (`true` in v1.9.1), `version`, `board`, `radio`, `rssiMax`, `rawMax` (C5), `filter` (C5), `minMhz`, `maxMhz`, `nodes[]`, `us` |
 | `GET` | `/api/rh/clock` | None | `{"us":N}`; renews the legacy bridge lease |
-| `GET` | `/api/rh/passes` | `since` (unsigned integer cursor, default `0`) | Buffered RH passes since cursor; `400` invalid cursor, `503` buffer unavailable (empty body on both) (v1.9.1) |
+| `GET` | `/api/rh/passes` | `since` (unsigned integer cursor, default `0`) | Buffered RH passes since cursor; `400 {"error":"invalid since parameter"}`, `503 {"error":"pass replay unavailable"}` or `{"error":"pass replay response too large"}` (v1.9.1) |
 | `POST` | `/api/rh/testPass` | Form `node` (`0` to `7`) | `{"status":"OK"}`; `400` bad node, `409` bridge not linked, `503` queue full |
 | `POST` | `/api/rh/node` | JSON `{"node":0,"frequency":5658,"enter":72,"exit":68}` | Stored slot as `{"node":...,"frequency":...,"enter":...,"exit":...}`; `400` bad node |
 | `GET` | `/api/rh/events` | None | SSE stream emitting `rhPass` and `rhRssi` while the lease is active |
@@ -2352,10 +2366,10 @@ first, then inspect payload-level status fields (such as `saveFailed: true` or
 
 | Route family | Success body | Error body |
 | --- | --- | --- |
-| Timing API v1 (`/api/v1/*`) | `{"ok":true}` or resource JSON | `{"error":"..."}` or empty body (e.g. `404`/`503` on `/api/v1/event`, `400` on `/api/v1/passes`) |
-| Rewritten v1 race control (`/api/v1/race/countdown`, `/start`, `/stop`, `/clear`) | Legacy `{"status":"OK"}` or `202 {"status":"OK","gateManaged":true}` | `{"status":"ERROR","message":"..."}` or `{"error":"..."}` |
+| Timing API v1 (`/api/v1/*`) | `{"ok":true}` or resource JSON | Structured JSON `{"error":"..."}` on `400`, `404` and `503` |
+| Timing API v1 race control (`/api/v1/race/countdown`, `/start`, `/stop`, `/clear`) | `200 {"ok":true}` or `202 {"ok":true,"queued":true,"gateManaged":true}` (C5) | `409 {"ok":false,"error":"..."}` |
 | Legacy routes (`/timer/*`, `/races/*`, `/led/*`, `/webhooks/*`) | `{"status":"OK",...}` | `{"status":"ERROR","message":"..."}` or `{"error":"..."}` |
-| Legacy pass replay (`/api/rh/passes`) | JSON pass page | Empty body on `400` (bad cursor) and `503` (buffer unavailable) |
+| Legacy pass replay (`/api/rh/passes`) | JSON pass page | `{"error":"..."}` on `400` (bad cursor) and `503` (buffer unavailable or response too large) |
 
 Real `400` example (missing required parameter on `/led/color`):
 
@@ -2415,7 +2429,7 @@ unreachable.
 
 Build, test and contribute to FPVGate firmware (`v1.9.1`) and its embedded web
 interface. Every command, target name and file path on this page is verified
-against the `v1.9.1-rc.1` source tree (`b69631b6`).
+against the `v1.9.1-rc.2` source tree (`b88c114b`).
 
 ---
 
@@ -2668,7 +2682,7 @@ EVENT:{"type":"raceState","data":{"state":"running","elapsedMs":0}}
 
 ### Worked example: expose a field in `GET /api/system/info`
 
-This walkthrough traces a real route in the `v1.9.1-rc.1` tree so you can see
+This walkthrough traces a real route in the `v1.9.1-rc.2` tree so you can see
 how firmware data flows from C++ to the web UI without inventing APIs:
 
 1. **Inspect the owning module:** system health and flash slot metadata are
@@ -2705,8 +2719,8 @@ pio run -e FPVGateC5MKAIO -t upload
 curl -s http://192.168.7.1/api/system/info
 ```
 
-Before your change, the JSON object begins with `"version":"1.9.1-rc.1"`. After
-uploading, the same request includes `"buildStage":"rc.1"`, and the Diagnostics
+Before your change, the JSON object begins with `"version":"1.9.1-rc.2"`. After
+uploading, the same request includes `"buildStage":"rc.2"`, and the Diagnostics
 card shows the new value on the next 1.5-second poll.
 
 ### Serial monitor and baud rates
@@ -3023,16 +3037,16 @@ involved), the commands you ran and before/after behaviour.
 ### Version numbering and source of truth
 
 FPVGate follows semantic versioning (`MAJOR.MINOR.PATCH`, with optional stage
-tags such as `rc.1`). The single source of truth for the firmware version is
+tags such as `rc.2`). The single source of truth for the firmware version is
 `lib/VERSION/version.h` (not `platformio.ini`):
 
 ```cpp-nocopy
 #define FPVGATE_VERSION "1.9.1"
-#define FPVGATE_VERSION_STAGE "rc.1"
+#define FPVGATE_VERSION_STAGE "rc.2"
 ```
 
 When `FPVGATE_VERSION_STAGE` is empty (`""`), `FPVGATE_VERSION_STRING()`
-resolves to `"1.9.1"`. When set to `"rc.1"`, it resolves to `"1.9.1-rc.1"`.
+resolves to `"1.9.1"`. When set to `"rc.2"`, it resolves to `"1.9.1-rc.2"`.
 ESP32-C5 receiver firmware (`FPVGateC5MK`, e.g. `v1.3.1`) is versioned and
 released in its own repository independently of the S3 firmware number.
 

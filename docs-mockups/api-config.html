@@ -63,14 +63,14 @@
 <button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <span>Search docs</span><kbd>/</kbd></button>
-<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">Preview v1.9.1-rc.2</span>
 </div>
 </div>
 </div>
 <main class="mk-guide" id="main">
 <aside class="mk-side" id="doc-side" aria-label="Documentation">
 <div class="mk-side-inner">
-<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
 <div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html" aria-current="page">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/api-config.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
 </div>
 </aside>
@@ -102,9 +102,11 @@ password (<code>pwd</code>) in plaintext so the built-in Configuration form can 
 unchanged values. Keep the gate on a trusted local network and redact <code>pwd</code>
 before sharing diagnostics.</li><li><strong>Separate settings stores:</strong> ELRS Backpack settings are stored in NVS and
 managed exclusively via <code>/api/elrs</code>, not <code>/config</code>. Browser-only UI
-preferences (such as client-side language override or table filter choices)
-live in browser <code>localStorage</code>, whereas <code>theme</code>, <code>selectedVoice</code> and
-<code>lapFormat</code> are stored on the gate.</li><li><strong>Race-locked fields:</strong> during a C5 race, switching <code>receiverRadio</code> returns
+preferences (such as client-side language override, custom theme colour hex
+values in <code>themeCustomColors</code>, browser beep style, or table filter choices)
+live in browser <code>localStorage</code> and are not posted to <code>/config</code>, whereas
+<code>theme</code>, <code>selectedVoice</code>, <code>lapFormat</code>, <code>lapPrefix</code> and <code>beepVolume</code> are
+synced and stored on the gate in EEPROM.</li><li><strong>Race-locked fields:</strong> during a C5 race, switching <code>receiverRadio</code> returns
 <code>409</code>. Threshold, lap-limit, gain, channel and pilot changes are accepted and
 written to storage after the race stops.</li></ul>
 <p>Smallest safe <code>POST /config</code> example (update only the gate display name and
@@ -141,7 +143,7 @@ stores only the derived UID (the plaintext phrase is never stored or returned).<
 <p>Captured response from <code>FPVGateC5MKAIO</code> identifying firmware version, board,
 running OTA slot (<code>app0</code>/<code>app1</code>) and LittleFS offset/size:</p>
 <div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
-  <span class="tok-key">"version"</span>: <span class="tok-str">"1.9.1-rc.1"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"1.9.1-rc.2"</span>,
   <span class="tok-key">"board"</span>: <span class="tok-str">"FPVGateC5MKAIO"</span>,
   <span class="tok-key">"chip"</span>: <span class="tok-str">"ESP32-S3"</span>,
   <span class="tok-key">"chipRevision"</span>: <span class="tok-num">0</span>,
@@ -193,16 +195,18 @@ running OTA slot (<code>app0</code>/<code>app1</code>) and LittleFS offset/size:
 inserts a <strong>19th check</strong> (<code>&quot;C5 identity&quot;</code>) directly after <code>RX5808</code> and adds a
 top-level <code>&quot;c5&quot;</code> object (<code>serial</code>, <code>firmware</code>, <code>board</code>).</p>
 <p>Status encoding rules:</p>
-<ul><li><code>status</code> is <strong>lowercase</strong>: <code>&quot;pass&quot;</code>, <code>&quot;fail&quot;</code> or <code>&quot;skip&quot;</code>.</li><li><code>passed</code> is <code>true</code> for <strong>both <code>&quot;pass&quot;</code> and <code>&quot;skip&quot;</code></strong> (<code>passed = status != fail</code>).
-Clients displaying per-check icons must inspect <code>status</code>, not only <code>passed</code>.</li><li>Unsupported features on a given board (such as <code>RX5808</code> on a C5 board, or
-<code>Battery</code> on a board without a voltage divider) return <code>&quot;status&quot;: &quot;skip&quot;</code>.</li></ul>
+<ul><li><code>status</code> is <strong>lowercase</strong>: <code>&quot;pass&quot;</code>, <code>&quot;fail&quot;</code> or <code>&quot;skip&quot;</code>.</li><li><code>skipped</code> is a boolean: <code>true</code> when <code>status</code> is <code>&quot;skip&quot;</code>, and <code>false</code> for
+<code>&quot;pass&quot;</code> or <code>&quot;fail&quot;</code>.</li><li><code>passed</code> is <code>true</code> for <code>&quot;pass&quot;</code>, <code>false</code> for <code>&quot;fail&quot;</code>, and <code>null</code> for
+<code>&quot;skip&quot;</code>.</li><li>Unsupported features on a given board (such as <code>RX5808</code> on a C5 board, or
+<code>Battery</code> on a board without a voltage divider) return
+<code>&quot;status&quot;: &quot;skip&quot;, &quot;passed&quot;: null, &quot;skipped&quot;: true</code>.</li></ul>
 <p>Excerpt from a healthy <code>FPVGateC5MKAIO</code> self-test (3 of 19 rows shown to
 illustrate <code>skip</code>, <code>pass</code> and the top-level <code>c5</code> object):</p>
 <div class="code-block" data-no-copy><div class="code-head"><span>JSON (excerpt)</span></div><pre><code class="language-json">{
   <span class="tok-key">"tests"</span>: [
-    {<span class="tok-key">"name"</span>: <span class="tok-str">"RX5808"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Disabled in C5 mode"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
-    {<span class="tok-key">"name"</span>: <span class="tok-str">"C5 identity"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"pass"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"C5MK-14C19F65A360 | 1.3.1 | c5mkaio"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
-    {<span class="tok-key">"name"</span>: <span class="tok-str">"Battery"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Not fitted on this board"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>}
+    {<span class="tok-key">"name"</span>: <span class="tok-str">"RX5808"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">null</span>, <span class="tok-key">"skipped"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Disabled in C5 mode"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
+    {<span class="tok-key">"name"</span>: <span class="tok-str">"C5 identity"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"pass"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"skipped"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"C5MK-14C19F65A360 | 1.3.1 | c5mkaio"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
+    {<span class="tok-key">"name"</span>: <span class="tok-str">"Battery"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">null</span>, <span class="tok-key">"skipped"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Not fitted on this board"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>}
   ],
   <span class="tok-key">"c5"</span>: {
     <span class="tok-key">"serial"</span>: <span class="tok-str">"C5MK-14C19F65A360"</span>,
@@ -213,8 +217,8 @@ illustrate <code>skip</code>, <code>pass</code> and the top-level <code>c5</code
 <p>Offline C5 receiver failure row (when the S3 cannot read identity from the C5):</p>
 <div class="code-block" data-no-copy><div class="code-head"><span>JSON (excerpt)</span></div><pre><code class="language-json">{
   <span class="tok-key">"tests"</span>: [
-    {<span class="tok-key">"name"</span>: <span class="tok-str">"RX5808"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Disabled in C5 mode"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
-    {<span class="tok-key">"name"</span>: <span class="tok-str">"C5 identity"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"fail"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"C5 firmware status unavailable"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>}
+    {<span class="tok-key">"name"</span>: <span class="tok-str">"RX5808"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"skip"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">null</span>, <span class="tok-key">"skipped"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"Disabled in C5 mode"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>},
+    {<span class="tok-key">"name"</span>: <span class="tok-str">"C5 identity"</span>, <span class="tok-key">"status"</span>: <span class="tok-str">"fail"</span>, <span class="tok-key">"passed"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"skipped"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"details"</span>: <span class="tok-str">"C5 firmware status unavailable"</span>, <span class="tok-key">"duration"</span>: <span class="tok-num">0</span>}
   ],
   <span class="tok-key">"c5"</span>: {
     <span class="tok-key">"serial"</span>: <span class="tok-str">""</span>,
@@ -227,8 +231,8 @@ illustrate <code>skip</code>, <code>pass</code> and the top-level <code>c5</code
 </div>
 <nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="api-history.html"><span>&larr; Previous</span><strong>History &amp; events</strong><em>Saved races, uploads, Event Director document revisions and binary RSSI traces.</em></a><a class="mk-next-card is-next" href="api-devices.html"><span>Next &rarr;</span><strong>LEDs &amp; calibration routes</strong><em>WS2812 LED control, buzzer volume, calibration samples and LED controller webhooks.</em></a></div></nav>
 <div class="mk-endnote">
-<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20api-config.html%20-%20&amp;body=Page%3A%20api-config.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
-<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/api-config.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20api-config.html%20-%20&amp;body=Page%3A%20api-config.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/api-config.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
 </div>
 <nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="api-history.html">&larr; History &amp; events</a><a class="next" href="api-devices.html">LEDs &amp; calibration routes &rarr;</a></nav>
 </article>
@@ -271,7 +275,7 @@ illustrate <code>skip</code>, <code>pass</code> and the top-level <code>c5</code
         </div>
     </div>
 </footer>
-<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.2</a>
 <div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
 <script src="../theme.js"></script>
 <script src="search-index.js?v=20261216d"></script>

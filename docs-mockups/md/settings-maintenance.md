@@ -22,7 +22,7 @@ Receiver Tuning waterfall, firmware updates, backup coverage and Diagnostics.
 
  | Backup / export | What it includes | What import replaces or omits |
 | --- | --- | --- |
-| Download / Import Config (Firmware & backup) | Full GET /config snapshot (Wi-Fi, receiver, C5 pilots, Ethernet, filters, battery, LEDs, webhooks, sync) | Important: Import restores core timer, Wi-Fi, LED, track-toggle, and webhook fields to EEPROM, and writes theme/voice/pilot-display prefs to browser storage only. It does not restore c5Pilots, receiverRadio, eventMode, eth*, novaFilter*, battery*, or ELRS NVS settings. |
+| Download / Import Config (Firmware & backup) | Full GET /config snapshot (Wi-Fi, receiver, C5 pilots, Ethernet, filters, battery, LEDs, webhooks, sync, audio/theme) plus browser custom theme colours | Restores all v1.9.x EEPROM settings (including c5Pilots, receiverRadio, eventMode, practiceMode, eth*, gateName, novaFilter*, battery*, beepVolume, and pilot/LED colours, normalising legacy #RRGGBB strings) and syncs browser localStorage caches. Does not include ELRS NVS settings. |
 | Download / Import Races (Race History) | Saved race summaries, lap times, discarded passes, and notes (races.json). Excludes binary .rssi traces. | Merges by race timestamp; existing timestamps are kept untouched. |
 | Export / Import Event (Event tab) | Complete /event.json (pilots, groups, formats, schedule, recorded results, Node Editor layout) | Replaces the current event on the gate (clears active heat until loaded). |
 | Raw RSSI traces & voice packs (microSD) | Binary .rssi sidecars and /voice_* folders on the microSD card | Back up by copying files directly from the microSD card on a computer. |

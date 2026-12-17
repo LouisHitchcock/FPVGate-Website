@@ -98,7 +98,7 @@
 <article class="dev-content">
 <p>Build, test and contribute to FPVGate firmware (<code>v1.9.1</code>) and its embedded web
 interface. Every command, target name and file path on this page is verified
-against the <code>v1.9.1-rc.1</code> source tree (<code>b69631b6</code>).</p>
+against the <code>v1.9.1-rc.2</code> source tree (<code>b88c114b</code>).</p>
 <hr>
 <h2 id="development-setup">Development Setup<a class="heading-anchor" href="#development-setup" aria-label="Link to this section">#</a></h2>
 <h3 id="prerequisites">Prerequisites<a class="heading-anchor" href="#prerequisites" aria-label="Link to this section">#</a></h3>
@@ -258,7 +258,7 @@ gate itself only drives its onboard passive piezo buzzer (<code>lib/BUZZER</code
 2700 Hz PWM when <code>BUZZER_PASSIVE=1</code>) and serves recorded MP3 voice clips from
 the microSD card.</li></ul>
 <h3 id="worked-example-expose-a-field-in-get-apisysteminfo">Worked example: expose a field in <code>GET /api/system/info</code><a class="heading-anchor" href="#worked-example-expose-a-field-in-get-apisysteminfo" aria-label="Link to this section">#</a></h3>
-<p>This walkthrough traces a real route in the <code>v1.9.1-rc.1</code> tree so you can see
+<p>This walkthrough traces a real route in the <code>v1.9.1-rc.2</code> tree so you can see
 how firmware data flows from C++ to the web UI without inventing APIs:</p>
 <ol><li><strong>Inspect the owning module:</strong> system health and flash slot metadata are
 assembled in <code>lib/WEBSERVER/webserver.cpp</code> inside the <code>/api/system/info</code>
@@ -284,8 +284,8 @@ not standalone):</li></ol>
 UI.</li><li><strong>Build, upload and verify before/after output:</strong></li></ol>
 <div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-kw">pio</span> run <span class="tok-flag">-e</span> FPVGateC5MKAIO <span class="tok-flag">-t</span> upload
 <span class="tok-kw">curl</span> <span class="tok-flag">-s</span> http://192.168.7.1/api/system/info</code></pre></div>
-<p>Before your change, the JSON object begins with <code>&quot;version&quot;:&quot;1.9.1-rc.1&quot;</code>. After
-uploading, the same request includes <code>&quot;buildStage&quot;:&quot;rc.1&quot;</code>, and the Diagnostics
+<p>Before your change, the JSON object begins with <code>&quot;version&quot;:&quot;1.9.1-rc.2&quot;</code>. After
+uploading, the same request includes <code>&quot;buildStage&quot;:&quot;rc.2&quot;</code>, and the Diagnostics
 card shows the new value on the next 1.5-second poll.</p>
 <h3 id="serial-monitor-and-baud-rates">Serial monitor and baud rates<a class="heading-anchor" href="#serial-monitor-and-baud-rates" aria-label="Link to this section">#</a></h3>
 <p>Shipping ESP32-S3 targets configure <code>SERIAL_BAUD 460800</code> in
@@ -490,12 +490,12 @@ labels and API field names, and verified commands only.</li></ul>
 <h2 id="release-process">Release Process<a class="heading-anchor" href="#release-process" aria-label="Link to this section">#</a></h2>
 <h3 id="version-numbering-and-source-of-truth">Version numbering and source of truth<a class="heading-anchor" href="#version-numbering-and-source-of-truth" aria-label="Link to this section">#</a></h3>
 <p>FPVGate follows semantic versioning (<code>MAJOR.MINOR.PATCH</code>, with optional stage
-tags such as <code>rc.1</code>). The single source of truth for the firmware version is
+tags such as <code>rc.2</code>). The single source of truth for the firmware version is
 <code>lib/VERSION/version.h</code> (not <code>platformio.ini</code>):</p>
 <div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp">#<span class="tok-kw">define</span> FPVGATE_VERSION <span class="tok-str">"1.9.1"</span>
-#<span class="tok-kw">define</span> FPVGATE_VERSION_STAGE <span class="tok-str">"rc.1"</span></code></pre></div>
+#<span class="tok-kw">define</span> FPVGATE_VERSION_STAGE <span class="tok-str">"rc.2"</span></code></pre></div>
 <p>When <code>FPVGATE_VERSION_STAGE</code> is empty (<code>&quot;&quot;</code>), <code>FPVGATE_VERSION_STRING()</code>
-resolves to <code>&quot;1.9.1&quot;</code>. When set to <code>&quot;rc.1&quot;</code>, it resolves to <code>&quot;1.9.1-rc.1&quot;</code>.
+resolves to <code>&quot;1.9.1&quot;</code>. When set to <code>&quot;rc.2&quot;</code>, it resolves to <code>&quot;1.9.1-rc.2&quot;</code>.
 ESP32-C5 receiver firmware (<code>FPVGateC5MK</code>, e.g. <code>v1.3.1</code>) is versioned and
 released in its own repository independently of the S3 firmware number.</p>
 <h3 id="packaging-a-release-locally-or-in-ci">Packaging a release locally or in CI<a class="heading-anchor" href="#packaging-a-release-locally-or-in-ci" aria-label="Link to this section">#</a></h3>

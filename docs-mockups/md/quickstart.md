@@ -8,7 +8,7 @@ v1.9.1 first, or use the
 Every route, field and status code is documented in the
 [API Reference](api-overview.md).
 
-- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.1` and later).
+- **Applies to:** FPVGate v1.9.1 (`1.9.1-rc.2` and later).
 - **Transport:** HTTP + JSON, WebSocket (`ws://`) or Server-Sent Events on the
   gate's local network. There is no cloud service in between.
 - **Authentication:** None. Anything that can reach the gate can control it, so
@@ -394,10 +394,12 @@ curl -X POST http://192.168.4.1/api/v1/race/stop
 Important behaviour on C5 gates:
 
 - `POST /api/v1/race/start`, `POST /api/v1/race/stop` and
-  `POST /api/v1/race/clear` return `202` (queued) on C5, with the legacy body
-  `{"status":"OK","gateManaged":true}` rather than `{"ok":true}`.
-- A `409` response means the gate is busy, an SD card mount is in progress, or
-  the race is in the wrong state for that command.
+  `POST /api/v1/race/clear` return `202` (queued) on C5 with
+  `{"ok":true,"queued":true,"gateManaged":true}` (or `200 {"ok":true}` on
+  single-pilot gates).
+- A `409` response returns `{"ok":false,"error":"..."}` when the gate is busy,
+  an SD card mount is in progress, or the race is in the wrong state for that
+  command.
 - Because `202` means queued, poll `GET /api/c5/race` (check `busy`, `running`,
   `savedTimestamp`, `saveFailed`, `error`) or `GET /api/v1/race` (`state`) to
   confirm the action completed.

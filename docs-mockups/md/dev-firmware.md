@@ -16,7 +16,7 @@ Task layout, verified route example, debugging macros and target monitor baud ra
 
 ### Worked example: expose a field in `GET /api/system/info`
 
-This walkthrough traces a real route in the `v1.9.1-rc.1` tree so you can see
+This walkthrough traces a real route in the `v1.9.1-rc.2` tree so you can see
 how firmware data flows from C++ to the web UI without inventing APIs:
 
 1. **Inspect the owning module:** system health and flash slot metadata are
@@ -53,8 +53,8 @@ pio run -e FPVGateC5MKAIO -t upload
 curl -s http://192.168.7.1/api/system/info
 ```
 
-Before your change, the JSON object begins with `"version":"1.9.1-rc.1"`. After
-uploading, the same request includes `"buildStage":"rc.1"`, and the Diagnostics
+Before your change, the JSON object begins with `"version":"1.9.1-rc.2"`. After
+uploading, the same request includes `"buildStage":"rc.2"`, and the Diagnostics
 card shows the new value on the next 1.5-second poll.
 
 ### Serial monitor and baud rates

@@ -10,7 +10,7 @@ Open **Configuration** from the top navigation bar. Settings are organised into 
 | --- | --- | --- |
 | Gate device (EEPROM) | Auto-saves after ~1 s or on Save Configuration; persists across reboots for every connected device | Reboot the gate and confirm the value stays set |
 | Gate ELRS (NVS) | Saved separately on Save and restart inside Radio control (ELRS); not included in Config Backup | Reconnect after reboot and check status under Radio control (ELRS) |
-| Browser only (localStorage) | Stored locally in the current browser (language, browser beep style/volume, Race Notes toggle, History filters, Event Director layout, custom theme colours) | Change a browser preference on a laptop and open the same gate on a phone: the phone keeps its own setting |
+| Browser only (localStorage) | Stored locally in the current browser (language, browser beep style, Race Notes toggle, History filters, Event Director layout, custom theme colours in themeCustomColors) | Change a browser preference on a laptop and open the same gate on a phone: the phone keeps its own setting |
 | Event draft / live race | Event Mode Node Editor edits stay in a local draft until you click Apply; live C5 edits during a race apply immediately in RAM and save to flash at Stop | Confirm the Draft badge clears after Apply, or verify thresholds after Stop |
 
 ## Configuration groups

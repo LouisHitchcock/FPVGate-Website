@@ -31,7 +31,7 @@ These five beep samples use the exact oscillator waveforms, frequencies, and tim
 - **Lap Announcement Format** (Gate EEPROM): `Lap + Time` (“Lap 5, 12.34”) or `Time Only` (“12.34”). Check the live **Sample Callout** text and press **Test Callout** to hear it immediately.
 - **Browser Beep & Muted** (Browser `localStorage`): choose `Classic`, `Soft`, `High`, `Low`, `Double`, or **Muted (no beeps)**. Selecting **Muted** silences *all* browser Web Audio tones (crossing beeps, preview beeps, and countdown/start tones) while leaving spoken callouts and the gate hardware buzzer unaffected.
 - **Beep Every Lap**, **Beep for Gate 1**, and **Say Lap Time Too** (Browser `localStorage`): combine crossing beeps with speech or speak the individual lap time ahead of a 2-/3-lap rolling total.
-- **Announcer Rate** (`0.1–2.0`, default `1.0`, Gate EEPROM) and **Beep Volume** (`0–100%`, Browser `localStorage`, scales both browser beeps and spoken audio).
+- **Announcer Rate** (`0.1–2.0`, default `1.0`, Gate EEPROM) and **Beep Volume** (`0–100%`, synced to Gate EEPROM via `/config` and cached in browser `localStorage`, scales both browser beeps and spoken audio).
 
 ## Offline voice packs
 

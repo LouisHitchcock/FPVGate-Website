@@ -1,6 +1,6 @@
 // Interactive Hardware Configurator for FPVGate docs (wiring.html / docs.html).
 // Every pin mapping, battery monitor gate, buzzer mode, and C5 profile is verified
-// against FPVGate v1.9.1-rc.1 (commit b69631b6) lib/CONFIG/config.h, targets/*.ini,
+// against FPVGate v1.9.1-rc.2 (commit b88c114b) lib/CONFIG/config.h, targets/*.ini,
 // and FPVGate C5MK v1.3.1 multipilot/platformio.ini & release/QUALIFICATION.json.
 // Persists selection in URL query parameters (?mode=&prebuilt=&host=&rx=&c5=) so
 // shared links, reloads, and printed sheets preserve the exact hardware choice.
@@ -65,7 +65,7 @@
         }
     };
 
-    // Pin maps verified directly against FPVGate v1.9.1-rc.1 (b69631b6) lib/CONFIG/config.h and targets/*.ini.
+    // Pin maps verified directly against FPVGate v1.9.1-rc.2 (b88c114b) lib/CONFIG/config.h and targets/*.ini.
     const DIY_HOSTS = {
         xiao_s3: {
             label: 'Seeed XIAO ESP32S3',
@@ -419,7 +419,7 @@
                                     <img src="${schemPng}" width="2160" height="1320" alt="Wiring schematic for ${esc(titleText)}" loading="lazy" decoding="async">
                                 </picture>
                             </a>
-                            <figcaption>Verified schematic for <strong>${esc(hostObj.env)}</strong> (FPVGate v1.9.1-rc.1). <a href="${schemPng}" target="_blank" rel="noopener">Open full-size PNG</a> &middot; <a href="${schemSvg}" target="_blank" rel="noopener">Open vector SVG</a></figcaption>
+                            <figcaption>Verified schematic for <strong>${esc(hostObj.env)}</strong> (FPVGate v1.9.1-rc.2). <a href="${schemPng}" target="_blank" rel="noopener">Open full-size PNG</a> &middot; <a href="${schemSvg}" target="_blank" rel="noopener">Open vector SVG</a></figcaption>
                         </figure>` : '';
 
                 details = `

@@ -10,7 +10,7 @@ Choose the route below that matches your gate's current state. Back up your save
 
  | Channel | S3 timer firmware | C5MK receiver firmware | Where to install |
 | --- | --- | --- | --- |
-| Preview (this portal) | v1.9.1-rc.1 | v1.3.1 | Gate UI with Pre-release toggled on, or staged release binaries |
+| Preview (this portal) | v1.9.1-rc.2 | v1.3.1 | Gate UI with Pre-release toggled on, or staged release binaries |
 | Public stable | v1.9.0 | v1.3.0 | Web Flasher and gate UI default channel |
 
 **S3 timer and C5 receiver are separate chips.** Updating the S3 timer changes the web UI and race logic. Updating the C5 receiver changes RF scanning. On an existing C5MK AIO, update the S3 first, then update the onboard C5 through **Configuration → Firmware & backup → C5 receiver firmware** using the `c5mkaio` image (never `xiaoc5`). Only use the C5's own USB port for a blank DIY C5 board or recovery.
@@ -21,10 +21,10 @@ Choose the route below that matches your gate's current state. Back up your save
 *Configuration -> Firmware & backup: install matching S3 firmware and filesystem updates, plus onboard C5 receiver updates.*
 
 1. Connect your gate to Wi-Fi or open it from a laptop that has internet access (your browser downloads the release bundle from `api.fpvgate.xyz` and uploads it to the gate).
-2. Open **Configuration → Firmware & backup**. Toggle **Pre-release** only if you want a release candidate such as `v1.9.1-rc.1`.
+2. Open **Configuration → Firmware & backup**. Toggle **Pre-release** only if you want a release candidate such as `v1.9.1-rc.2`.
 3. Select the target release and click **Install Update**. Wait for both the firmware image and filesystem image to upload and for the gate to reboot.
 4. Reload the page, open **Configuration → Diagnostics**, and confirm the reported S3 version matches the release you selected.
-5. If you have a C5MK gate, return to **Firmware & backup → C5 receiver firmware** and update to the paired C5MK release (`1.3.1` for `v1.9.1-rc.1`).
+5. If you have a C5MK gate, return to **Firmware & backup → C5 receiver firmware** and update to the paired C5MK release (`1.3.1` for `v1.9.1-rc.2`).
 
 ## Install on a blank board (Web Flasher)
 

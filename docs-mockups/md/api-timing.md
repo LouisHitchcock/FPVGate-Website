@@ -30,7 +30,7 @@ with other examples):
   "uid": "a1b2c3d4e5f6",
   "gateName": "FPVGate 0",
   "hostname": "fpvgate.local",
-  "version": "1.9.1-rc.1",
+  "version": "1.9.1-rc.2",
   "board": "FPVGateC5MKAIO",
   "capabilities": [
     "ws",
@@ -102,10 +102,12 @@ Key receiver and scale notes:
   0 ms median window report `{"kind": "legacy-ema", "medianMs": 0}`.
   Single-pilot builds report `{"kind": "novacore"}` or `{"kind": "rx5808"}` with
   no `medianMs` field.
-- **`radio.gain` (compatibility API field):** Emitted only when `radio.type` is
-  `"c5"`, and omitted on RX5808 and Novacore boards. Ordinary timing clients
-  should leave receiver gain at the gate's default and omit `gain` from routine
-  slot writes.
+- **`radio.gain` (advanced/internal API parameter):** Emitted only when
+  `radio.type` is `"c5"`, and omitted on RX5808 and Novacore boards. C5 Gain
+  controls are intentionally removed from the web UI (Calibration,
+  `Configuration -> Pilot & channel`, and Receiver Tuning) to prevent
+  accidental mis-tuning; ordinary timing clients should leave receiver gain at
+  the gate's default and omit `gain` from routine slot writes.
 
 ### 1.2 Clock and keepalive
 
@@ -129,8 +131,9 @@ timing lease for HTTP-only clients:
 The gate buffers the latest **64 finalised passes**. `truncated: true` means
 passes newer than `since` were already overwritten before the request arrived.
 Only finalised `pass` events are replayable here; edge events (`enter`, `exit`)
-are live-only. A malformed or out-of-range `since` returns `400` with an empty
-body.
+are live-only. A malformed or out-of-range `since` returns `400`
+(`{"error":"invalid since parameter"}`), and a response overflow returns `503`
+(`{"error":"pass replay response too large"}`).
 
 ### 1.4 Slot tuning
 
@@ -146,8 +149,9 @@ body.
   `exit`, `name`, `phonetic`, `color` (`#RRGGBB`) and `racing`.
 - Thresholds are `0` to `255` and `enter` must be strictly greater than `exit`.
   Names are capped at 20 UTF-8 bytes.
-- Optional C5 compatibility field: `gain` (`0` to `89`) is accepted only in C5
-  mode and returns `400` on RX5808 or Novacore boards.
+- Optional C5 advanced/internal field: `gain` (`0` to `89`) is accepted only in
+  C5 mode (not exposed in the web UI) and returns `400` on RX5808 or Novacore
+  boards.
 - Writes default to a volatile RAM overlay (`persist: false`) that resets on
   reboot. Set `persist: true` to write through to saved configuration. Batch
   validation is atomic: if any slot entry is invalid, nothing is applied.
@@ -158,24 +162,26 @@ body.
 and `exit` in order. It consumes a real `seq` number and enters the 64-pass
 replay ring, but does not add a lap to the gate's internal race table or alter
 saved history. Keep synthetic passes out of live scoring sessions. Returns
-`200 {"ok":true}`, or `400` for an invalid slot or peak.
+`200 {"ok":true}`, or `400 {"error":"invalid slot or peak"}` for an invalid
+slot or peak.
 
 ### 1.6 Race state and control
 
 | Method | Path | Response |
 | --- | --- | --- |
 | `GET` | `/api/v1/race` | `state`, `elapsedMs`, `maxLaps`, `timeLimitS`, `groupName`, `activeStep`, `heatStep`, `slots[]` |
-| `POST` | `/api/v1/race/countdown` | Requests the countdown cue (`200 {"status":"OK"}`) |
-| `POST` | `/api/v1/race/start` | Starts the race; `202` queued on C5, `409` if busy or SD mount in progress |
-| `POST` | `/api/v1/race/stop` | Stops and saves through the normal path; `202` queued on C5 |
-| `POST` | `/api/v1/race/clear` | Clears the live lap table; `202` queued on C5 (race must be stopped and saved first), `409` if busy |
+| `POST` | `/api/v1/race/countdown` | Requests the countdown cue (`200 {"ok":true}`) |
+| `POST` | `/api/v1/race/start` | Starts the race; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5, `409 {"ok":false,"error":"..."}` if busy, unsaved, no racers, lap limit exceeds 63, or SD mount in progress |
+| `POST` | `/api/v1/race/stop` | Stops and saves through the normal path; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5 |
+| `POST` | `/api/v1/race/clear` | Clears the live lap table; `200 {"ok":true}` on single-pilot, `202 {"ok":true,"queued":true,"gateManaged":true}` on C5 (race must be stopped and saved first), `409 {"ok":false,"error":"Stop and save the race before clearing laps"}` if busy |
 
 Each `slots[]` entry contains `slot`, `laps[]`, `bestLapMs` and `lastLapMs`.
 `state` is `idle`, `countdown`, `running` or `finished`.
 
-> These four `POST` routes rewrite to the legacy `/timer/*` handlers, so their
-> responses use the legacy body shape (`{"status":"OK"}` or
-> `{"status":"OK","gateManaged":true}`), not `{"ok":true}`. On C5 gates, poll
+> These four `POST` routes use dedicated Timing API v1 handlers returning
+> `{"ok":true}`, `{"ok":true,"queued":true,"gateManaged":true}` (`202` on C5),
+> or `{"ok":false,"error":"..."}` (`409` on conflict), while legacy `/timer/*`
+> routes continue returning `{"status":"OK"}`. On C5 gates, poll
 > `GET /api/c5/race` or `GET /api/v1/race` after a `202` response to confirm
 > completion.
 
@@ -222,8 +228,9 @@ in a v1 envelope. Captured response from a gate with an initialised empty event:
 }
 ```
 
-Returns `404` (empty body) when no event is stored, or `503` (empty body) when
-event storage is busy. To write an event document, use `POST /api/event` (see
+Returns `404 {"error":"no event"}` when no event is stored, or
+`503 {"error":"event storage busy or recovery required"}` when event storage is
+busy. To write an event document, use `POST /api/event` (see
 [5.2 Event Director](api-history.md#52-event-director)).
 
 ### 1.8 Diagnostics
@@ -243,7 +250,7 @@ memory, power, network and connected timing clients:
 
 | Method | Path | Response |
 | --- | --- | --- |
-| `GET` | `/api/v1/traces` | `{"schemaVersion":1,"gateId":"...","traces":[...]}` |
+| `GET` | `/api/v1/traces` | `{"schemaVersion":1,"gateId":"...","traces":[...]}`; `503 {"error":"trace index unavailable"}` if indexing fails |
 | `GET` | `/api/v1/traces/{timestamp}` | Trace payload for the saved race |
 
 Inspect the `Content-Type` response header before decoding:

@@ -128,8 +128,9 @@
     }
 
     function close() {
+        input.blur();
         overlay.hidden = true;
-        if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        if (lastTrigger && lastTrigger !== document.body && typeof lastTrigger.focus === 'function') {
             lastTrigger.focus();
         }
         lastTrigger = null;

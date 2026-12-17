@@ -2,7 +2,7 @@
 
 Build, test and contribute to FPVGate firmware (`v1.9.1`) and its embedded web
 interface. Every command, target name and file path on this page is verified
-against the `v1.9.1-rc.1` source tree (`b69631b6`).
+against the `v1.9.1-rc.2` source tree (`b88c114b`).
 
 ---
 
@@ -255,7 +255,7 @@ EVENT:{"type":"raceState","data":{"state":"running","elapsedMs":0}}
 
 ### Worked example: expose a field in `GET /api/system/info`
 
-This walkthrough traces a real route in the `v1.9.1-rc.1` tree so you can see
+This walkthrough traces a real route in the `v1.9.1-rc.2` tree so you can see
 how firmware data flows from C++ to the web UI without inventing APIs:
 
 1. **Inspect the owning module:** system health and flash slot metadata are
@@ -292,8 +292,8 @@ pio run -e FPVGateC5MKAIO -t upload
 curl -s http://192.168.7.1/api/system/info
 ```
 
-Before your change, the JSON object begins with `"version":"1.9.1-rc.1"`. After
-uploading, the same request includes `"buildStage":"rc.1"`, and the Diagnostics
+Before your change, the JSON object begins with `"version":"1.9.1-rc.2"`. After
+uploading, the same request includes `"buildStage":"rc.2"`, and the Diagnostics
 card shows the new value on the next 1.5-second poll.
 
 ### Serial monitor and baud rates
@@ -610,16 +610,16 @@ involved), the commands you ran and before/after behaviour.
 ### Version numbering and source of truth
 
 FPVGate follows semantic versioning (`MAJOR.MINOR.PATCH`, with optional stage
-tags such as `rc.1`). The single source of truth for the firmware version is
+tags such as `rc.2`). The single source of truth for the firmware version is
 `lib/VERSION/version.h` (not `platformio.ini`):
 
 ```cpp-nocopy
 #define FPVGATE_VERSION "1.9.1"
-#define FPVGATE_VERSION_STAGE "rc.1"
+#define FPVGATE_VERSION_STAGE "rc.2"
 ```
 
 When `FPVGATE_VERSION_STAGE` is empty (`""`), `FPVGATE_VERSION_STRING()`
-resolves to `"1.9.1"`. When set to `"rc.1"`, it resolves to `"1.9.1-rc.1"`.
+resolves to `"1.9.1"`. When set to `"rc.2"`, it resolves to `"1.9.1-rc.2"`.
 ESP32-C5 receiver firmware (`FPVGateC5MK`, e.g. `v1.3.1`) is versioned and
 released in its own repository independently of the S3 firmware number.
 

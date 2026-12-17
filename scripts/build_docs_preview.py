@@ -26,7 +26,7 @@ import build_developer_docs as bdd  # noqa: E402
 SITE = 'https://fpvgate.xyz'
 GITHUB = 'https://github.com/LouisHitchcock/FPVGate'
 ASSET = '20261216d'
-PREVIEW_VERSION = 'v1.9.1-rc.1'
+PREVIEW_VERSION = 'v1.9.1-rc.2'
 C5_VERSION = 'v1.3.1'
 
 

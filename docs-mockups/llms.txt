@@ -1,6 +1,6 @@
 # FPVGate documentation
 
-> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Preview documentation for firmware v1.9.1-rc.1 (paired with C5MK v1.3.1). Timing API v1 (HTTP/JSON, WebSocket, Server-Sent Events and UDP discovery on port 39491) was introduced in v1.9.1. Legacy RotorHazard bridge routes are also documented.
+> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Preview documentation for firmware v1.9.1-rc.2 (paired with C5MK v1.3.1). Timing API v1 (HTTP/JSON, WebSocket, Server-Sent Events and UDP discovery on port 39491) was introduced in v1.9.1. Legacy RotorHazard bridge routes are also documented.
 
 Focused topics grouped by intent. Fetch a page Markdown file for detail, or llms-full.txt for everything.
 

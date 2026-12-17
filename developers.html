@@ -103,7 +103,7 @@ v1.9.1 first, or use the
 <a href="api-reference.html#11-legacy-pass-and-rssi-bridge">Legacy pass and RSSI bridge</a>.
 Every route, field and status code is documented in the
 <a href="api-reference.html">API Reference</a>.</p>
-<ul><li><strong>Applies to:</strong> FPVGate v1.9.1 (<code>1.9.1-rc.1</code> and later).</li><li><strong>Transport:</strong> HTTP + JSON, WebSocket (<code>ws://</code>) or Server-Sent Events on the
+<ul><li><strong>Applies to:</strong> FPVGate v1.9.1 (<code>1.9.1-rc.2</code> and later).</li><li><strong>Transport:</strong> HTTP + JSON, WebSocket (<code>ws://</code>) or Server-Sent Events on the
 gate's local network. There is no cloud service in between.</li><li><strong>Authentication:</strong> None. Anything that can reach the gate can control it, so
 keep the gate on a trusted local network.</li></ul>
 <hr>
@@ -405,9 +405,11 @@ case you save explicitly via <code>POST /api/c5/race/save</code>).</p>
 <span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/v1/race/stop</code></pre></div>
 <p>Important behaviour on C5 gates:</p>
 <ul><li><code>POST /api/v1/race/start</code>, <code>POST /api/v1/race/stop</code> and
-<code>POST /api/v1/race/clear</code> return <code>202</code> (queued) on C5, with the legacy body
-<code>{&quot;status&quot;:&quot;OK&quot;,&quot;gateManaged&quot;:true}</code> rather than <code>{&quot;ok&quot;:true}</code>.</li><li>A <code>409</code> response means the gate is busy, an SD card mount is in progress, or
-the race is in the wrong state for that command.</li><li>Because <code>202</code> means queued, poll <code>GET /api/c5/race</code> (check <code>busy</code>, <code>running</code>,
+<code>POST /api/v1/race/clear</code> return <code>202</code> (queued) on C5 with
+<code>{&quot;ok&quot;:true,&quot;queued&quot;:true,&quot;gateManaged&quot;:true}</code> (or <code>200 {&quot;ok&quot;:true}</code> on
+single-pilot gates).</li><li>A <code>409</code> response returns <code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;...&quot;}</code> when the gate is busy,
+an SD card mount is in progress, or the race is in the wrong state for that
+command.</li><li>Because <code>202</code> means queued, poll <code>GET /api/c5/race</code> (check <code>busy</code>, <code>running</code>,
 <code>savedTimestamp</code>, <code>saveFailed</code>, <code>error</code>) or <code>GET /api/v1/race</code> (<code>state</code>) to
 confirm the action completed.</li></ul>
 <p>To verify your pass pipeline without flying a quad, publish a synthetic pass

@@ -81,10 +81,10 @@ first, then inspect payload-level status fields (such as `saveFailed: true` or
 
 | Route family | Success body | Error body |
 | --- | --- | --- |
-| Timing API v1 (`/api/v1/*`) | `{"ok":true}` or resource JSON | `{"error":"..."}` or empty body (e.g. `404`/`503` on `/api/v1/event`, `400` on `/api/v1/passes`) |
-| Rewritten v1 race control (`/api/v1/race/countdown`, `/start`, `/stop`, `/clear`) | Legacy `{"status":"OK"}` or `202 {"status":"OK","gateManaged":true}` | `{"status":"ERROR","message":"..."}` or `{"error":"..."}` |
+| Timing API v1 (`/api/v1/*`) | `{"ok":true}` or resource JSON | Structured JSON `{"error":"..."}` on `400`, `404` and `503` |
+| Timing API v1 race control (`/api/v1/race/countdown`, `/start`, `/stop`, `/clear`) | `200 {"ok":true}` or `202 {"ok":true,"queued":true,"gateManaged":true}` (C5) | `409 {"ok":false,"error":"..."}` |
 | Legacy routes (`/timer/*`, `/races/*`, `/led/*`, `/webhooks/*`) | `{"status":"OK",...}` | `{"status":"ERROR","message":"..."}` or `{"error":"..."}` |
-| Legacy pass replay (`/api/rh/passes`) | JSON pass page | Empty body on `400` (bad cursor) and `503` (buffer unavailable) |
+| Legacy pass replay (`/api/rh/passes`) | JSON pass page | `{"error":"..."}` on `400` (bad cursor) and `503` (buffer unavailable or response too large) |
 
 Real `400` example (missing required parameter on `/led/color`):
 

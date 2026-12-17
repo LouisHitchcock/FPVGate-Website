@@ -129,7 +129,7 @@
     <section class="docs-hero">
         <div class="container">
             <h1>Documentation</h1>
-            <p class="subtitle">FPVGate <strong>v1.9.1-rc.1</strong> preview, paired with FPVGate C5MK <strong>1.3.1</strong>: hardware, wiring, settings, calibration, networking and integrations.</p>
+            <p class="subtitle">FPVGate <strong>v1.9.1-rc.2</strong> preview, paired with FPVGate C5MK <strong>1.3.1</strong>: hardware, wiring, settings, calibration, networking and integrations.</p>
         </div>
     </section>
 
@@ -249,7 +249,7 @@
                         <div id="wiring-static-fallback">
                             <h3 id="board-support-matrix">Supported S3 host boards (v1.9.1)</h3>
                             <p>Prebuilt release targets ship in the Web Flasher with USB networking (<code>http://192.168.7.1</code> on Windows and Linux). Two additional community targets are maintained in source and must be built with PlatformIO.</p>
-                            <div class="c5-table-scroll"><table class="c5-table"><caption>S3 board pinout and capability summary (verified against v1.9.1 commit b69631b6)</caption><thead><tr><th scope="col">Board (PlatformIO env)</th><th scope="col">Tier &amp; USB net</th><th scope="col">C5 UART (S3 TX / RX)</th><th scope="col">RX5808 (RSSI / DATA / SEL / CLK)</th><th scope="col">microSD (CS / SCK / MOSI / MISO)</th><th scope="col">Buzzer / WS2812 / VBAT</th></tr></thead><tbody>
+                            <div class="c5-table-scroll"><table class="c5-table"><caption>S3 board pinout and capability summary (verified against v1.9.1 commit b88c114b)</caption><thead><tr><th scope="col">Board (PlatformIO env)</th><th scope="col">Tier &amp; USB net</th><th scope="col">C5 UART (S3 TX / RX)</th><th scope="col">RX5808 (RSSI / DATA / SEL / CLK)</th><th scope="col">microSD (CS / SCK / MOSI / MISO)</th><th scope="col">Buzzer / WS2812 / VBAT</th></tr></thead><tbody>
                                 <tr><th scope="row">Seeed XIAO ESP32S3 (<code>SeeedXIAOESP32S3</code>)</th><td>Shipping &middot; USB net</td><td>D3 (4) / D4 (5)</td><td>D2 (3) / D4 (5) / D5 (6) / D3 (4)</td><td>D1 (2) / D8 (7) / D9 (8) / D10 (9)</td><td>D6 (43) / D7 (44) / D0 (1, divider req.)</td></tr>
                                 <tr><th scope="row">ESP32-S3 DevKitC-1 N8 (<code>ESP32S3</code>)</th><td>Shipping &middot; USB net &middot; N8 no-PSRAM only</td><td>GPIO43 / GPIO44</td><td>4 / 10 / 11 / 12</td><td>39 / 36 / 35 / 37</td><td>6 / 5 / 1 (divider req.)</td></tr>
                                 <tr><th scope="row">Waveshare ESP32-S3-ETH (<code>WaveshareS3ETH</code>)</th><td>Shipping &middot; 16&nbsp;MB &middot; W5500 ETH + USB net</td><td>GPIO43 (Hdr 21) / GPIO44 (Hdr 22)</td><td>1 (25) / 15 (29) / 16 (32) / 17 (34)</td><td>Onboard: 4 / 7 / 6 / 5</td><td>18 (31) / 21 (35) / 2 (custom build only)</td></tr>
@@ -303,7 +303,7 @@
 
                         <h3 id="version-pairing">Firmware version pairing</h3>
                         <div class="c5-table-scroll"><table class="c5-table"><caption>Matched S3 timer and C5MK receiver releases (checked December 2026)</caption><thead><tr><th scope="col">Channel</th><th scope="col">S3 timer firmware</th><th scope="col">C5MK receiver firmware</th><th scope="col">Where to install</th></tr></thead><tbody>
-                            <tr><th scope="row">Preview (this portal)</th><td><code>v1.9.1-rc.1</code></td><td><code>v1.3.1</code></td><td>Gate UI with <strong>Pre-release</strong> toggled on, or staged release binaries</td></tr>
+                            <tr><th scope="row">Preview (this portal)</th><td><code>v1.9.1-rc.2</code></td><td><code>v1.3.1</code></td><td>Gate UI with <strong>Pre-release</strong> toggled on, or staged release binaries</td></tr>
                             <tr><th scope="row">Public stable</th><td><code>v1.9.0</code></td><td><code>v1.3.0</code></td><td>Web Flasher and gate UI default channel</td></tr>
                         </tbody></table></div>
 
@@ -314,10 +314,10 @@
                         <h3 id="update-working-gate">1. Update a working gate (v1.9.0+)</h3>
                         <ol>
                             <li>Connect your gate to Wi-Fi or open it from a laptop that has internet access (your browser downloads the release bundle from <code>api.fpvgate.xyz</code> and uploads it to the gate).</li>
-                            <li>Open <strong>Configuration &rarr; Firmware &amp; backup</strong>. Toggle <strong>Pre-release</strong> only if you want a release candidate such as <code>v1.9.1-rc.1</code>.</li>
+                            <li>Open <strong>Configuration &rarr; Firmware &amp; backup</strong>. Toggle <strong>Pre-release</strong> only if you want a release candidate such as <code>v1.9.1-rc.2</code>.</li>
                             <li>Select the target release and click <strong>Install Update</strong>. Wait for both the firmware image and filesystem image to upload and for the gate to reboot.</li>
                             <li>Reload the page, open <strong>Configuration &rarr; Diagnostics</strong>, and confirm the reported S3 version matches the release you selected.</li>
-                            <li>If you have a C5MK gate, return to <strong>Firmware &amp; backup &rarr; C5 receiver firmware</strong> and update to the paired C5MK release (<code>1.3.1</code> for <code>v1.9.1-rc.1</code>).</li>
+                            <li>If you have a C5MK gate, return to <strong>Firmware &amp; backup &rarr; C5 receiver firmware</strong> and update to the paired C5MK release (<code>1.3.1</code> for <code>v1.9.1-rc.2</code>).</li>
                         </ol>
 
                         <h3 id="install-blank-board">2. Install on a blank board (Web Flasher)</h3>
@@ -464,7 +464,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                         <div class="c5-table-scroll"><table class="c5-table"><caption>Where each kind of setting is saved</caption><thead><tr><th scope="col">Scope</th><th scope="col">How it saves</th><th scope="col">How to verify</th></tr></thead><tbody>
                             <tr><th scope="row">Gate device (EEPROM)</th><td>Auto-saves after ~1&nbsp;s or on <strong>Save Configuration</strong>; persists across reboots for every connected device</td><td>Reboot the gate and confirm the value stays set</td></tr>
                             <tr><th scope="row">Gate ELRS (NVS)</th><td>Saved separately on <strong>Save and restart</strong> inside Radio control (ELRS); not included in Config Backup</td><td>Reconnect after reboot and check status under Radio control (ELRS)</td></tr>
-                            <tr><th scope="row">Browser only (<code>localStorage</code>)</th><td>Stored locally in the current browser (language, browser beep style/volume, Race Notes toggle, History filters, Event Director layout, custom theme colours)</td><td>Change a browser preference on a laptop and open the same gate on a phone: the phone keeps its own setting</td></tr>
+                            <tr><th scope="row">Browser only (<code>localStorage</code>)</th><td>Stored locally in the current browser (language, browser beep style, Race Notes toggle, History filters, Event Director layout, custom theme colours in <code>themeCustomColors</code>)</td><td>Change a browser preference on a laptop and open the same gate on a phone: the phone keeps its own setting</td></tr>
                             <tr><th scope="row">Event draft / live race</th><td>Event Mode Node Editor edits stay in a local draft until you click <strong>Apply</strong>; live C5 edits during a race apply immediately in RAM and save to flash at Stop</td><td>Confirm the <em>Draft</em> badge clears after Apply, or verify thresholds after Stop</td></tr>
                         </tbody></table></div>
 
@@ -601,7 +601,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                             <details><summary><span class="dv-group">Maintenance</span> Firmware &amp; backup</summary>
                                 <p><strong>Update or back up:</strong> install matched S3 app + LittleFS releases via <strong>Install Update</strong> (toggle <strong>Pre-release</strong> for release candidates), upload custom <code>.bin</code> files via <strong>Use my own files</strong>, or update an online C5 receiver under <strong>C5 receiver firmware</strong> (which verifies board identity such as <code>c5mkaio</code> before writing).</p>
                                 <div class="c5-table-scroll"><table class="c5-table"><caption>Backup and export coverage (verified v1.9.1)</caption><thead><tr><th scope="col">Backup / export</th><th scope="col">What it includes</th><th scope="col">What import replaces or omits</th></tr></thead><tbody>
-                                    <tr><th scope="row">Download / Import Config (Firmware &amp; backup)</th><td>Full <code>GET /config</code> snapshot (Wi-Fi, receiver, C5 pilots, Ethernet, filters, battery, LEDs, webhooks, sync)</td><td><strong>Important:</strong> Import restores core timer, Wi-Fi, LED, track-toggle, and webhook fields to EEPROM, and writes theme/voice/pilot-display prefs to browser storage only. It does <strong>not</strong> restore <code>c5Pilots</code>, <code>receiverRadio</code>, <code>eventMode</code>, <code>eth*</code>, <code>novaFilter*</code>, <code>battery*</code>, or ELRS NVS settings.</td></tr>
+                                    <tr><th scope="row">Download / Import Config (Firmware &amp; backup)</th><td>Full <code>GET /config</code> snapshot (Wi-Fi, receiver, C5 pilots, Ethernet, filters, battery, LEDs, webhooks, sync, audio/theme) plus browser custom theme colours</td><td>Restores all v1.9.x EEPROM settings (including <code>c5Pilots</code>, <code>receiverRadio</code>, <code>eventMode</code>, <code>practiceMode</code>, <code>eth*</code>, <code>gateName</code>, <code>novaFilter*</code>, <code>battery*</code>, <code>beepVolume</code>, and pilot/LED colours, normalising legacy <code>#RRGGBB</code> strings) and syncs browser <code>localStorage</code> caches. Does <strong>not</strong> include ELRS NVS settings.</td></tr>
                                     <tr><th scope="row">Download / Import Races (Race History)</th><td>Saved race summaries, lap times, discarded passes, and notes (<code>races.json</code>). Excludes binary <code>.rssi</code> traces.</td><td>Merges by race timestamp; existing timestamps are kept untouched.</td></tr>
                                     <tr><th scope="row">Export / Import Event (Event tab)</th><td>Complete <code>/event.json</code> (pilots, groups, formats, schedule, recorded results, Node Editor layout)</td><td><strong>Replaces</strong> the current event on the gate (clears active heat until loaded).</td></tr>
                                     <tr><th scope="row">Raw RSSI traces &amp; voice packs (microSD)</th><td>Binary <code>.rssi</code> sidecars and <code>/voice_*</code> folders on the microSD card</td><td>Back up by copying files directly from the microSD card on a computer.</td></tr>
@@ -734,7 +734,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                             <li><strong>Lap Announcement Format</strong> (Gate EEPROM): <code>Lap + Time</code> (&ldquo;Lap 5, 12.34&rdquo;) or <code>Time Only</code> (&ldquo;12.34&rdquo;). Check the live <strong>Sample Callout</strong> text and press <strong>Test Callout</strong> to hear it immediately.</li>
                             <li><strong>Browser Beep &amp; Muted</strong> (Browser <code>localStorage</code>): choose <code>Classic</code>, <code>Soft</code>, <code>High</code>, <code>Low</code>, <code>Double</code>, or <strong>Muted (no beeps)</strong>. Selecting <strong>Muted</strong> silences <em>all</em> browser Web Audio tones (crossing beeps, preview beeps, and countdown/start tones) while leaving spoken callouts and the gate hardware buzzer unaffected.</li>
                             <li><strong>Beep Every Lap</strong>, <strong>Beep for Gate 1</strong>, and <strong>Say Lap Time Too</strong> (Browser <code>localStorage</code>): combine crossing beeps with speech or speak the individual lap time ahead of a 2-/3-lap rolling total.</li>
-                            <li><strong>Announcer Rate</strong> (<code>0.1&ndash;2.0</code>, default <code>1.0</code>, Gate EEPROM) and <strong>Beep Volume</strong> (<code>0&ndash;100%</code>, Browser <code>localStorage</code>, scales both browser beeps and spoken audio).</li>
+                            <li><strong>Announcer Rate</strong> (<code>0.1&ndash;2.0</code>, default <code>1.0</code>, Gate EEPROM) and <strong>Beep Volume</strong> (<code>0&ndash;100%</code>, synced to Gate EEPROM via <code>/config</code> and cached in browser <code>localStorage</code>, scales both browser beeps and spoken audio).</li>
                         </ul>
 
                         <h3>Offline voice packs</h3>

@@ -42,7 +42,7 @@ pass recovery added in `v1.9.1`.
 | --- | --- | --- | --- |
 | `GET` | `/api/rh/info` | None | `api` (`2`), `passSeq` (`true` in v1.9.1), `version`, `board`, `radio`, `rssiMax`, `rawMax` (C5), `filter` (C5), `minMhz`, `maxMhz`, `nodes[]`, `us` |
 | `GET` | `/api/rh/clock` | None | `{"us":N}`; renews the legacy bridge lease |
-| `GET` | `/api/rh/passes` | `since` (unsigned integer cursor, default `0`) | Buffered RH passes since cursor; `400` invalid cursor, `503` buffer unavailable (empty body on both) (v1.9.1) |
+| `GET` | `/api/rh/passes` | `since` (unsigned integer cursor, default `0`) | Buffered RH passes since cursor; `400 {"error":"invalid since parameter"}`, `503 {"error":"pass replay unavailable"}` or `{"error":"pass replay response too large"}` (v1.9.1) |
 | `POST` | `/api/rh/testPass` | Form `node` (`0` to `7`) | `{"status":"OK"}`; `400` bad node, `409` bridge not linked, `503` queue full |
 | `POST` | `/api/rh/node` | JSON `{"node":0,"frequency":5658,"enter":72,"exit":68}` | Stored slot as `{"node":...,"frequency":...,"enter":...,"exit":...}`; `400` bad node |
 | `GET` | `/api/rh/events` | None | SSE stream emitting `rhPass` and `rhRssi` while the lease is active |

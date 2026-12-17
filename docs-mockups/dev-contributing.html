@@ -63,14 +63,14 @@
 <button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <span>Search docs</span><kbd>/</kbd></button>
-<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.1 and C5MK v1.3.1">Preview v1.9.1-rc.1</span>
+<span class="mk-version-badge" title="Documentation preview for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">Preview v1.9.1-rc.2</span>
 </div>
 </div>
 </div>
 <main class="mk-guide" id="main">
 <aside class="mk-side" id="doc-side" aria-label="Documentation">
 <div class="mk-side-inner">
-<div class="mk-side-head"><strong>Guides (v1.9.1-rc.1)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
 <div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html" aria-current="page">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/dev-contributing.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
 </div>
 </aside>
@@ -117,12 +117,12 @@ labels and API field names, and verified commands only.</li></ul>
 <h2 id="release-process">Release process<a class="heading-anchor" href="#release-process" aria-label="Link to this section">#</a></h2>
 <h3 id="version-numbering-and-source-of-truth">Version numbering and source of truth<a class="heading-anchor" href="#version-numbering-and-source-of-truth" aria-label="Link to this section">#</a></h3>
 <p>FPVGate follows semantic versioning (<code>MAJOR.MINOR.PATCH</code>, with optional stage
-tags such as <code>rc.1</code>). The single source of truth for the firmware version is
+tags such as <code>rc.2</code>). The single source of truth for the firmware version is
 <code>lib/VERSION/version.h</code> (not <code>platformio.ini</code>):</p>
 <div class="code-block" data-no-copy><div class="code-head"><span>C++ (excerpt)</span></div><pre><code class="language-cpp">#<span class="tok-kw">define</span> FPVGATE_VERSION <span class="tok-str">"1.9.1"</span>
-#<span class="tok-kw">define</span> FPVGATE_VERSION_STAGE <span class="tok-str">"rc.1"</span></code></pre></div>
+#<span class="tok-kw">define</span> FPVGATE_VERSION_STAGE <span class="tok-str">"rc.2"</span></code></pre></div>
 <p>When <code>FPVGATE_VERSION_STAGE</code> is empty (<code>&quot;&quot;</code>), <code>FPVGATE_VERSION_STRING()</code>
-resolves to <code>&quot;1.9.1&quot;</code>. When set to <code>&quot;rc.1&quot;</code>, it resolves to <code>&quot;1.9.1-rc.1&quot;</code>.
+resolves to <code>&quot;1.9.1&quot;</code>. When set to <code>&quot;rc.2&quot;</code>, it resolves to <code>&quot;1.9.1-rc.2&quot;</code>.
 ESP32-C5 receiver firmware (<code>FPVGateC5MK</code>, e.g. <code>v1.3.1</code>) is versioned and
 released in its own repository independently of the S3 firmware number.</p>
 <h3 id="packaging-a-release-locally-or-in-ci">Packaging a release locally or in CI<a class="heading-anchor" href="#packaging-a-release-locally-or-in-ci" aria-label="Link to this section">#</a></h3>
@@ -151,8 +151,8 @@ Releases. Contributors do not need to run publication workflows.</p>
 </div>
 <nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="dev-testing.html"><span>&larr; Previous</span><strong>Testing</strong><em>Verified Jest, Python, native C++, Playwright and live Timing API test matrix.</em></a><a class="mk-next-card is-next" href="dev-troubleshooting.html"><span>Next &rarr;</span><strong>Build troubleshooting</strong><em>Diagnose PlatformIO package, compiler, linker, LittleFS, USB and boot errors.</em></a></div></nav>
 <div class="mk-endnote">
-<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.1%29%3A%20dev-contributing.html%20-%20&amp;body=Page%3A%20dev-contributing.html%0AFirmware%20target%3A%20v1.9.1-rc.1%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
-<span class="mk-endnote-meta">Preview v1.9.1-rc.1 &middot; C5MK v1.3.1 &middot; <a href="md/dev-contributing.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20dev-contributing.html%20-%20&amp;body=Page%3A%20dev-contributing.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">Preview v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/dev-contributing.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
 </div>
 <nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="dev-testing.html">&larr; Testing</a><a class="next" href="dev-troubleshooting.html">Build troubleshooting &rarr;</a></nav>
 </article>
@@ -195,7 +195,7 @@ Releases. Contributors do not need to run publication workflows.</p>
         </div>
     </div>
 </footer>
-<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.1</a>
+<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview v1.9.1-rc.2</a>
 <div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
 <script src="../theme.js"></script>
 <script src="search-index.js?v=20261216d"></script>

@@ -9,7 +9,7 @@ Saved races, uploads, Event Director document revisions and binary RSSI traces.
 | `GET /races` | Built-in web UI | `{"races":[...]}` (adds `hasMore`, `nextBefore`, `total` when `page` or `before` is passed) | Optional (`page` or `before`) | Read-only (mutations via `/races/*`) |
 | `GET /api/v1/race-results` | External scoring clients | `{"schemaVersion":1,"races":[...],"hasMore":bool,"nextBefore":N,"total":N}` | Always paginated (up to 4 races per page) | Read-only |
 | `GET` / `POST /api/event` | Built-in Event Director UI and full event sync | Raw Event Director JSON (schema version `3`) | None (single document) | Optimistic lock via `gateRevision` (`409` on conflict) |
-| `GET /api/v1/event` | External read-only overlays and clients | `{"schemaVersion":1,"gateId":"...","event":{...}}` | None (single document) | Read-only (`404` / `503` empty body) |
+| `GET /api/v1/event` | External read-only overlays and clients | `{"schemaVersion":1,"gateId":"...","event":{...}}` | None (single document) | Read-only (`404` / `503` JSON `{"error":"..."}`) |
 
 ### 5.1 History
 
