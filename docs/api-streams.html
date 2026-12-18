@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Streams &amp; events | FPVGate Docs</title>
+<meta name="description" content="WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.">
+<link rel="alternate" type="text/markdown" href="md/api-streams.md" title="Streams &amp; events (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/api-streams.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs/api-streams.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fpvgate.xyz/docs/api-streams.html">
+<meta property="og:title" content="Streams &amp; events | FPVGate Docs">
+<meta property="og:description" content="WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Developers</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Streams &amp; events</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">v1.9.1-rc.2</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html" aria-current="page">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/api-streams.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="streams-events">Streams &amp; events</h1>
+<p class="mk-lead">WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.</p>
+
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#2-websocket-and-sse-streams-v191">WebSocket and SSE streams v1.9.1</a></li><li class="lvl3"><a href="#websocket-lifecycle-15-s-lease-and-64-pass-ring">WebSocket lifecycle, 15 s lease and 64-pass ring</a></li><li class="lvl3"><a href="#21-commands">Commands</a></li><li class="lvl3"><a href="#22-event-objects">Event objects</a></li><li class="lvl3"><a href="#23-sampled-rssi-stream">Sampled RSSI stream</a></li><li class="lvl3"><a href="#24-spectrum-scan-v191">Spectrum scan v1.9.1</a></li><li class="lvl3"><a href="#25-sse-equivalent-v191">SSE equivalent v1.9.1</a></li><li class="lvl2"><a href="#12-legacy-sse-stream-events">Legacy SSE stream /events</a></li></ul></details>
+<div class="mk-body">
+<h2 id="2-websocket-and-sse-streams-v191">WebSocket and SSE streams <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#2-websocket-and-sse-streams-v191" aria-label="Link to this section">#</a></h2>
+<p>Connect to <code>ws://&lt;gate&gt;/api/v1/ws</code>. The server accepts up to **4 concurrent
+WebSocket clients** when at least <code>24576</code> bytes of internal heap are free:</p>
+<ul><li>Close <code>1013</code> (Try Again Later): client limit reached or internal heap below
+24 KB.</li><li>Close <code>1003</code> (Unsupported Data): non-text frame or frame larger than 4096
+bytes.</li><li>Close <code>1007</code> (Invalid Payload): malformed JSON command.</li></ul>
+<p>The first text frame after connect is <code>hello</code>:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"hello"</span>,
+  <span class="tok-key">"us"</span>: <span class="tok-num">994665719</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-str">"0b9716c0"</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>,
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"fpvgate-a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"uid"</span>: <span class="tok-str">"a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"gateName"</span>: <span class="tok-str">"FPVGate 0"</span>,
+  <span class="tok-key">"sampleHzMax"</span>: <span class="tok-num">100</span>,
+  <span class="tok-key">"capabilities"</span>: [<span class="tok-str">"rssiBatch"</span>, <span class="tok-str">"rssiReplay"</span>, <span class="tok-str">"set_nodes"</span>, <span class="tok-str">"identify"</span>, <span class="tok-str">"health"</span>, <span class="tok-str">"scan"</span>],
+  <span class="tok-key">"discoveryPort"</span>: <span class="tok-num">39491</span>,
+  <span class="tok-key">"nodesMax"</span>: <span class="tok-num">8</span>,
+  <span class="tok-key">"rawMax"</span>: <span class="tok-num">1023</span>,
+  <span class="tok-key">"rssiHz"</span>: <span class="tok-num">30</span>,
+  <span class="tok-key">"maxRssiHz"</span>: <span class="tok-num">50</span>
+}</code></pre></div>
+<h3 id="websocket-lifecycle-15-s-lease-and-64-pass-ring">WebSocket lifecycle, 15 s lease and 64-pass ring<a class="heading-anchor" href="#websocket-lifecycle-15-s-lease-and-64-pass-ring" aria-label="Link to this section">#</a></h3>
+<figure class="dv-figure"><a class="mk-shot-dark" href="wiring/diagrams/api-ws-sequence.svg"><img src="wiring/diagrams/api-ws-sequence.svg" width="960" height="540" alt="FPVGate WebSocket API v1 lifecycle: connect, hello, subscribe with no ack, 15-second ping lease, disconnect buffering up to 64 passes, reconnect, replay, and replayEnd" loading="lazy"></a><a class="mk-shot-light" href="wiring/diagrams/api-ws-sequence-light.svg"><img src="wiring/diagrams/api-ws-sequence-light.svg" width="960" height="540" alt="FPVGate WebSocket API v1 lifecycle: connect, hello, subscribe with no ack, 15-second ping lease, disconnect buffering up to 64 passes, reconnect, replay, and replayEnd" loading="lazy"></a></figure>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">Client                                           FPVGate (/api/v1/ws)
+  | --- WebSocket upgrade ---------------------&gt; |  starts 15 s timing lease
+  | &lt;--- {"type":"hello","bootId":"0b9716c0",    |
+  |       "latestPassSeq":17,...} -------------- |
+  | --- {"op":"subscribe","events":["pass"],     |  no ack on success
+  |      "rssiHz":0} --------------------------&gt; |  ({"type":"error"} only on failure)
+  | --- {"op":"ping","t":1700000000} ----------&gt; |  renews 15 s lease (send &lt;= 10 s)
+  | &lt;--- {"type":"pong","gateUs":...} ---------- |
+  | &lt;--- {"type":"pass","seq":18,...} ---------- |  also appended to 64-pass ring
+  |                                              |
+  |   [network drop; passes 19..21 occur and     |  ring holds latest 64 finalised
+  |    stay buffered in the 64-pass ring]        |  passes; lease expires at 15 s
+  |                                              |
+  | --- reconnect /api/v1/ws ------------------&gt; |  restarts 15 s lease
+  | &lt;--- {"type":"hello","bootId":"0b9716c0",    |  same bootId -&gt; keep lastSeq = 18
+  |       "latestPassSeq":21,...} -------------- |  (new bootId -&gt; reset lastSeq = 0)
+  | --- {"op":"replay","since":18} ------------&gt; |
+  | &lt;--- {"type":"pass","seq":19,...} ---------- |
+  | &lt;--- {"type":"pass","seq":20,...} ---------- |
+  | &lt;--- {"type":"pass","seq":21,...} ---------- |
+  | &lt;--- {"type":"replayEnd","latestSeq":21,     |  truncated:true if &gt; 64 passes
+  |       "truncated":false} ------------------- |  occurred while disconnected</code></pre></div>
+<p>The <strong>15-second timing lease</strong> controls whether the gate actively streams
+timing telemetry for external clients; it is independent of the **64-pass ring
+buffer**, which keeps finalised passes across short disconnects until a reboot
+or overwrite.</p>
+<p>Commands accept <code>op</code> or <code>cmd</code> interchangeably. An optional <code>id</code> field is echoed
+on replies and error frames.</p>
+<h3 id="21-commands">Commands<a class="heading-anchor" href="#21-commands" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Command</th><th>Fields</th><th>Reply</th></tr></thead><tbody><tr id="2-1-commands-ping"><td><code>ping</code></td><td>Optional <code>t</code> (or <code>clientTs</code>)</td><td><code>{&quot;type&quot;:&quot;pong&quot;,&quot;t&quot;:...,&quot;clientTs&quot;:...,&quot;us&quot;:...,&quot;gateUs&quot;:...,&quot;bootId&quot;:&quot;...&quot;,&quot;latestPassSeq&quot;:N}</code></td></tr><tr id="2-1-commands-subscribe"><td><code>subscribe</code></td><td>Optional <code>events[]</code>, <code>rssiHz</code> (<code>0</code> to <code>50</code>), <code>sampleHz</code> (<code>0</code>, <code>50</code> or <code>100</code>), <code>batchSize</code> (<code>2</code> to <code>4</code>)</td><td><strong>No acknowledgement on success</strong>; <code>{&quot;type&quot;:&quot;error&quot;,...}</code> on validation failure. Omitted fields keep their current value.</td></tr><tr id="2-1-commands-replay"><td><code>replay</code></td><td><code>since</code> (integer <code>&gt;= 0</code>)</td><td>Buffered <code>pass</code> frames, then <code>{&quot;type&quot;:&quot;replayEnd&quot;,&quot;latestSeq&quot;:N,&quot;truncated&quot;:bool}</code></td></tr><tr id="2-1-commands-rssi_replay"><td><code>rssi_replay</code></td><td><code>since</code> (integer <code>&gt;= 0</code>)</td><td>Buffered <code>rssiBatch</code> frames, then <code>{&quot;type&quot;:&quot;rssiReplayEnd&quot;,&quot;latestSeq&quot;:N,&quot;truncated&quot;:bool}</code></td></tr><tr id="2-1-commands-set_nodes"><td><code>set_nodes</code></td><td><code>nodes[]</code>, optional <code>gain</code> (C5 only), <code>persist</code></td><td><code>{&quot;type&quot;:&quot;set_nodes&quot;,&quot;ok&quot;:bool,&quot;status&quot;:N}</code></td></tr><tr id="2-1-commands-health"><td><code>health</code></td><td>None</td><td><code>{&quot;type&quot;:&quot;health&quot;,...}</code> with C5 status, scan rate, link state, battery, heap and uptime</td></tr><tr id="2-1-commands-identify"><td><code>identify</code></td><td><code>on</code> (boolean)</td><td>Acknowledgement; pulses LEDs and chirps the buzzer for 15 s</td></tr><tr id="2-1-commands-race_state"><td><code>race_state</code></td><td><code>state</code>: <code>countdown</code>, <code>running</code>, <code>finished</code> or <code>idle</code></td><td>Acknowledgement; cues local hardware</td></tr><tr id="2-1-commands-lap_fx"><td><code>lap_fx</code></td><td>Optional <code>lapMs</code>, <code>slot</code>, <code>color</code> (<code>#RRGGBB</code>)</td><td>Acknowledgement; flashes lap LEDs (uses <code>color</code>, else the slot's pilot colour, else white)</td></tr><tr id="2-1-commands-scan"><td><code>scan</code></td><td><code>mode</code>, optional <code>startMhz</code>, <code>stopMhz</code>, <code>stepMhz</code></td><td>Scan acknowledgement; see <a href="#24-spectrum-scan-v191">2.4 Spectrum scan</a></td></tr></tbody></table></div>
+<p>The default subscription enables <code>rssi</code>, <code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code> and
+<code>slot</code> with <code>rssiHz: 30</code> and <code>sampleHz: 0</code>. Add <code>&quot;effect&quot;</code> to <code>events</code> to opt
+in to accepted cue requests (<code>identify</code>, <code>race_state</code>, <code>lap_fx</code>).</p>
+<p><code>set_nodes</code> accepts one entry per slot (<code>nodesMax</code> entries). Each entry accepts
+<code>slot</code> (defaults to array index), <code>frequencyMhz</code> (or <code>freqMhz</code>), <code>enabled</code>,
+<code>enter</code>, <code>exit</code>, <code>name</code>, <code>phonetic</code>, <code>color</code> (<code>#RRGGBB</code>) and <code>racing</code>.
+<code>enabled: false</code> or <code>frequencyMhz: 0</code> parks a slot. Changes are volatile unless
+<code>persist: true</code>. Antenna and dBm fields are not available.</p>
+<h3 id="22-event-objects">Event objects<a class="heading-anchor" href="#22-event-objects" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Fields</th></tr></thead><tbody><tr id="2-2-event-objects-rssi"><td><code>rssi</code></td><td><code>us</code>, <code>rssi[]</code>, <code>raw[]</code>, <code>peakAge[]</code>, <code>inMask</code></td></tr><tr id="2-2-event-objects-enter"><td><code>enter</code></td><td><code>bootId</code>, <code>slot</code>, <code>frequencyMhz</code>, <code>us</code>, <code>rssi</code>, <code>raw</code>, <code>threshold</code></td></tr><tr id="2-2-event-objects-exit"><td><code>exit</code></td><td>Same as <code>enter</code>, plus <code>peak</code> and <code>rawPeak</code></td></tr><tr id="2-2-event-objects-pass"><td><code>pass</code></td><td><code>bootId</code>, <code>seq</code>, <code>slot</code>, <code>frequencyMhz</code>, <code>us</code>, <code>levelUs</code>, <code>enterUs</code>, <code>exitUs</code>, <code>peak</code>, <code>rawPeak</code>, <code>node</code>, <code>freqMhz</code>, <code>peakUs</code>, <code>floorRaw</code></td></tr><tr id="2-2-event-objects-race"><td><code>race</code></td><td><code>state</code>, <code>us</code>, <code>elapsedMs</code>, <code>groupName</code>, <code>activeStep</code></td></tr><tr id="2-2-event-objects-slot"><td><code>slot</code></td><td><code>slot</code>, <code>frequencyMhz</code>, <code>enabled</code>, <code>enter</code>, <code>exit</code>, <code>name</code>, <code>phonetic</code>, <code>color</code>, <code>racing</code>, <code>inside</code>, <code>gain</code> (C5 only), <code>persisted</code></td></tr><tr id="2-2-event-objects-effect"><td><code>effect</code></td><td>Accepted <code>identify</code>, <code>race_state</code> and <code>lap_fx</code> cue requests</td></tr></tbody></table></div>
+<p>On C5, <code>raw</code> is the highest admitted 10-bit sample (<code>0</code> to <code>1023</code>) and <code>rssi</code>
+is <code>floor(raw / 4)</code> (<code>0</code> to <code>255</code>). A pass commits after 300 ms below <code>exit</code>;
+re-entering within that 300 ms window can emit extra <code>enter</code>/<code>exit</code> edges for
+the same pass before the single <code>pass</code> commits. <code>us</code> (<code>peakUs</code>) is the midpoint
+of the full-resolution peak and <code>levelUs</code> is the midpoint at the 0 to 255
+scale.</p>
+<h3 id="23-sampled-rssi-stream">Sampled RSSI stream<a class="heading-anchor" href="#23-sampled-rssi-stream" aria-label="Link to this section">#</a></h3>
+<p>Send <code>subscribe</code> with <code>sampleHz</code> set to <code>50</code> or <code>100</code> to receive <code>rssiBatch</code>
+frames (the permitted set for <code>sampleHz</code> is strictly <code>{0, 50, 100}</code>; other
+values such as <code>25</code> return an error):</p>
+<ul><li>At <code>sampleHz: 100</code>, <code>batchSize</code> may be <code>2</code>, <code>3</code> or <code>4</code>.</li><li>At <code>sampleHz: 50</code>, <code>batchSize</code> <strong>must be <code>2</code></strong>.</li></ul>
+<p>Each <code>rssiBatch</code> frame contains <code>type</code>, <code>seq</code>, <code>seqStep</code>, <code>bootId</code>, <code>gateUs</code>,
+<code>dtUs</code>, <code>rawMax</code> (<code>1023</code> on C5, <code>255</code> on single-pilot), <code>offsetUs[]</code>,
+<code>enabledMask[]</code>, <code>samples[][]</code>, <code>truncated</code> and <code>replay</code>.</p>
+<p>Sequence and timing arithmetic:</p>
+<ul><li>The underlying sampler increments <code>sampleSeq</code> by <code>1</code> every <code>10000 us</code>
+(<code>100 Hz</code>).</li><li><code>stride = (sampleHz == 100) ? 1 : 2</code>, so <code>seqStep = stride</code> and
+<code>dtUs = 10000 * stride</code>.</li><li>The timestamp of row <code>i</code> is <code>gateUs + offsetUs[i]</code>.</li><li>The sequence number of the last row in a frame is
+<code>seq + (samples.length - 1) * seqStep</code>. For example, a <code>50 Hz</code> batch with
+<code>seq: 100</code>, <code>seqStep: 2</code> and 2 rows covers rows <code>100</code> and <code>102</code>.</li></ul>
+<p>Sampled RSSI replay (<code>rssi_replay</code>) is separate from finalised pass replay
+(<code>replay</code>):</p>
+<ul><li>The sample ring capacity (<code>sampleCapacity</code>) is <strong>256 rows</strong> (~2.56 s at
+100 Hz) on PSRAM boards and <strong>64 rows</strong> (~0.64 s at 100 Hz) on boards without
+PSRAM.</li><li>Disabled slots report <code>0</code> in <code>samples</code>. Resume <code>rssi_replay</code> from the last
+row's computed sequence (<code>seq + (samples.length - 1) * seqStep</code>).</li></ul>
+<h3 id="24-spectrum-scan-v191">Spectrum scan <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#24-spectrum-scan-v191" aria-label="Link to this section">#</a></h3>
+<p>Sweeps the 5.8 GHz band by temporarily retuning the C5 receiver's eight slots
+in batches, then restoring the normal pilot slots. Requires the C5 receiver to
+be online and refuses to run while a race is active.</p>
+<p>Request for a 3-bin sweep (<code>5180</code> to <code>5190 MHz</code> in <code>5 MHz</code> steps):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"cmd"</span>: <span class="tok-str">"scan"</span>, <span class="tok-key">"mode"</span>: <span class="tok-str">"once"</span>, <span class="tok-key">"startMhz"</span>: <span class="tok-num">5180</span>, <span class="tok-key">"stopMhz"</span>: <span class="tok-num">5190</span>, <span class="tok-key">"stepMhz"</span>: <span class="tok-num">5</span>, <span class="tok-key">"id"</span>: <span class="tok-num">7</span>}</code></pre></div>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Default</th><th>Meaning</th></tr></thead><tbody><tr id="2-4-spectrum-scan-mode"><td><code>mode</code></td><td><code>once</code></td><td><code>once</code>, <code>live</code> or <code>stop</code></td></tr><tr id="2-4-spectrum-scan-startmhz"><td><code>startMhz</code></td><td><code>5180</code></td><td>Clamped to <code>5180</code> minimum</td></tr><tr id="2-4-spectrum-scan-stopmhz"><td><code>stopMhz</code></td><td><code>5917</code></td><td>Clamped to <code>5917</code> maximum</td></tr><tr id="2-4-spectrum-scan-stepmhz"><td><code>stepMhz</code></td><td><code>5</code></td><td><code>1</code> to <code>50 MHz</code></td></tr></tbody></table></div>
+<p>Bin count formula (maximum <code>160</code> bins):</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>TEXT (excerpt)</span></div><pre><code class="language-text">bins = floor((stopMhz - startMhz) / stepMhz) + 1</code></pre></div>
+<p>With the default full-band parameters (<code>startMhz: 5180</code>, <code>stopMhz: 5917</code>,
+<code>stepMhz: 5</code>), integer stepping yields <strong>148 bins</strong> with the final bin centred
+at <strong>5915 MHz</strong>.</p>
+<p>Acknowledgement for the 3-bin request above:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"scan"</span>,
+  <span class="tok-key">"id"</span>: <span class="tok-num">7</span>,
+  <span class="tok-key">"ok"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"status"</span>: <span class="tok-num">200</span>,
+  <span class="tok-key">"mode"</span>: <span class="tok-str">"once"</span>,
+  <span class="tok-key">"startMhz"</span>: <span class="tok-num">5180</span>,
+  <span class="tok-key">"stopMhz"</span>: <span class="tok-num">5190</span>,
+  <span class="tok-key">"stepMhz"</span>: <span class="tok-num">5</span>,
+  <span class="tok-key">"bins"</span>: <span class="tok-num">3</span>
+}</code></pre></div>
+<p>Completed 3-bin sweep (delivered only to the requesting client):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"type"</span>: <span class="tok-str">"scan"</span>,
+  <span class="tok-key">"startMhz"</span>: <span class="tok-num">5180</span>,
+  <span class="tok-key">"stopMhz"</span>: <span class="tok-num">5190</span>,
+  <span class="tok-key">"stepMhz"</span>: <span class="tok-num">5</span>,
+  <span class="tok-key">"passMs"</span>: <span class="tok-num">115</span>,
+  <span class="tok-key">"values"</span>: [<span class="tok-num">12</span>, <span class="tok-num">14</span>, <span class="tok-num">13</span>]
+}</code></pre></div>
+<p><code>values[i]</code> is the RSSI at <code>startMhz + i * stepMhz</code>. Stopping a live scan with
+<code>{&quot;cmd&quot;:&quot;scan&quot;,&quot;mode&quot;:&quot;stop&quot;}</code> replies:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{<span class="tok-key">"type"</span>: <span class="tok-str">"scan"</span>, <span class="tok-key">"ok"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"status"</span>: <span class="tok-num">200</span>, <span class="tok-key">"mode"</span>: <span class="tok-str">"stop"</span>}</code></pre></div>
+<p>Error statuses on the acknowledgement: <code>503</code> (C5 offline), <code>409</code> (race
+running), <code>400</code> (invalid range, mode or <code>&gt; 160</code> bins).</p>
+<p><strong>Slot restoration:</strong> the gate restores the normal pilot frequencies as soon as
+a <code>once</code> sweep finishes, when the client sends <code>mode: &quot;stop&quot;</code>, if a race
+starts, if the requesting WebSocket closes, or if the C5 link drops.</p>
+<h3 id="25-sse-equivalent-v191">SSE equivalent <span class="ver-badge">v1.9.1</span><a class="heading-anchor" href="#25-sse-equivalent-v191" aria-label="Link to this section">#</a></h3>
+<p><code>GET /api/v1/events</code> is an EventSource stream carrying the same named events:
+<code>hello</code>, <code>rssi</code> (30 Hz), <code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code>, <code>slot</code> and <code>effect</code>
+(<code>effect</code> is included automatically on SSE). Connecting starts and renews the
+15-second timing lease. Because SSE is server-to-client only, use HTTP
+endpoints (<code>POST /api/v1/slots</code>, <code>GET /api/v1/passes?since=...</code>,
+<code>GET /api/v1/clock</code>) for commands and replay.</p>
+<p>Listen for named events explicitly (the default <code>onmessage</code> handler does not
+fire for named SSE events):</p>
+<div class="code-block"><div class="code-head"><span>JavaScript</span></div><pre><code class="language-javascript"><span class="tok-kw">const</span> es = <span class="tok-kw">new</span> EventSource(<span class="tok-str">"http://192.168.4.1/api/v1/events"</span>);
+
+es.addEventListener(<span class="tok-str">"hello"</span>, (ev) =&gt; {
+  <span class="tok-kw">const</span> hello = JSON.parse(ev.data);
+  console.log(<span class="tok-str">"Connected to"</span>, hello.gateId, <span class="tok-str">"bootId"</span>, hello.bootId);
+});
+
+es.addEventListener(<span class="tok-str">"pass"</span>, (ev) =&gt; {
+  <span class="tok-kw">const</span> pass = JSON.parse(ev.data);
+  console.log(<span class="tok-str">`slot ${pass.slot} seq=${pass.seq} peak=${pass.peak}`</span>);
+});
+
+es.addEventListener(<span class="tok-str">"race"</span>, (ev) =&gt; {
+  <span class="tok-kw">const</span> race = JSON.parse(ev.data);
+  console.log(<span class="tok-str">"race"</span>, race.state, race.elapsedMs);
+});</code></pre></div>
+<hr>
+<h2 id="12-legacy-sse-stream-events">Legacy SSE stream <code>/events</code><a class="heading-anchor" href="#12-legacy-sse-stream-events" aria-label="Link to this section">#</a></h2>
+<p><code>GET /events</code> is the EventSource stream used by the built-in web interface.</p>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Payload</th></tr></thead><tbody><tr><td>default (<code>message</code>)</td><td>Initial <code>start</code> payload with an event ID and a 1 s reconnect hint</td></tr><tr id="12-legacy-sse-stream-events-lap"><td><code>lap</code></td><td>Single-pilot lap time in milliseconds as a number</td></tr><tr id="12-legacy-sse-stream-events-rssi"><td><code>rssi</code></td><td>Single-pilot RSSI as a number</td></tr><tr id="12-legacy-sse-stream-events-racestate"><td><code>raceState</code></td><td><code>starting</code>, <code>started</code>, <code>stopped</code> or <code>cleared</code></td></tr><tr id="12-legacy-sse-stream-events-slavelap"><td><code>slaveLap</code></td><td><code>lapTimeMs</code>, <code>pilotName</code>, <code>pilotPhonetic</code>, <code>pilotColor</code>, <code>slaveHostname</code></td></tr><tr id="12-legacy-sse-stream-events-c5rssi"><td><code>c5Rssi</code></td><td><code>rssi[]</code>, <code>freq[]</code>, <code>in[]</code>, link counters, <code>on</code>, <code>hears</code>, <code>st</code> (receiver state string), <code>gain</code> and related monitor fields</td></tr><tr id="12-legacy-sse-stream-events-c5timing"><td><code>c5Timing</code></td><td><code>tuneToTuningUs</code>, <code>tuningToReadyUs</code>, <code>readyToFirstSampleUs</code>, <code>tuneToFirstSampleUs</code></td></tr><tr id="12-legacy-sse-stream-events-c5lap"><td><code>c5Lap</code></td><td><code>pilot</code>, <code>lap</code>, <code>lapTimeMs</code>, <code>racer</code>, <code>countedLap</code>, <code>countedMs</code></td></tr><tr id="12-legacy-sse-stream-events-c5rssifast"><td><code>c5RssiFast</code></td><td><code>v[]</code> (0 to 1023 peaks) and <code>in</code> (bitmask)</td></tr><tr id="12-legacy-sse-stream-events-configupdated"><td><code>configUpdated</code></td><td><code>updated</code></td></tr><tr id="12-legacy-sse-stream-events-c5racesync"><td><code>c5RaceSync</code></td><td><code>sync</code></td></tr><tr id="12-legacy-sse-stream-events-keepalive"><td><code>keepalive</code></td><td><code>&quot;ping&quot;</code> sent every 15 s with the gate's <code>millis()</code> value in the SSE <code>id:</code> field</td></tr></tbody></table></div>
+<hr>
+
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="api-timing.html"><span>&larr; Previous</span><strong>Timing API v1</strong><em>Discovery, gate identity, pass replay, slot tuning, race state and results.</em></a><a class="mk-next-card is-next" href="api-race.html"><span>Next &rarr;</span><strong>Race control</strong><em>C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20api-streams.html%20-%20&amp;body=Page%3A%20api-streams.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">FPVGate v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/api-streams.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="api-timing.html">&larr; Timing API v1</a><a class="next" href="api-race.html">Race control &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#2-websocket-and-sse-streams-v191">WebSocket and SSE streams v1.9.1</a></li><li class="lvl3"><a href="#websocket-lifecycle-15-s-lease-and-64-pass-ring">WebSocket lifecycle, 15 s lease and 64-pass ring</a></li><li class="lvl3"><a href="#21-commands">Commands</a></li><li class="lvl3"><a href="#22-event-objects">Event objects</a></li><li class="lvl3"><a href="#23-sampled-rssi-stream">Sampled RSSI stream</a></li><li class="lvl3"><a href="#24-spectrum-scan-v191">Spectrum scan v1.9.1</a></li><li class="lvl3"><a href="#25-sse-equivalent-v191">SSE equivalent v1.9.1</a></li><li class="lvl2"><a href="#12-legacy-sse-stream-events">Legacy SSE stream /events</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

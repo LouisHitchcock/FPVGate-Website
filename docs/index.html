@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPVGate Documentation | Guides, Wiring &amp; Timing API (v1.9.1-rc.2)</title>
+<meta name="description" content="FPVGate v1.9.1-rc.2 documentation: C5MK AIO, Novacore AIO, DIY wiring, firmware, calibration, Event Mode, Node Editor and Timing API v1.">
+<link rel="canonical" href="https://fpvgate.xyz/docs/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fpvgate.xyz/docs/">
+<meta property="og:title" content="FPVGate Documentation">
+<meta property="og:description" content="FPVGate v1.9.1-rc.2 documentation: C5MK AIO, Novacore AIO, DIY wiring, firmware, calibration, Event Mode, Node Editor and Timing API v1.">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<main id="main">
+<div class="mk-hub-hero">
+<h1>FPVGate Documentation</h1>
+<p>Which gate do you have? Pick your hardware to reach your first timed lap, or search across every guide and API endpoint. <span class="mk-version-badge">v1.9.1-rc.2 &middot; C5MK v1.3.1</span></p>
+<div class="mk-hub-search" role="button" tabindex="0" data-search-open aria-label="Search the docs">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search guides, IPs, settings, symptoms and endpoints</span><kbd>Ctrl K</kbd>
+</div>
+<div class="mk-hub-paths">
+<a class="mk-path-card" href="official-hardware.html#first-lap-official"><strong>FPVGate C5MK AIO <span aria-hidden="true">&rarr;</span></strong><span>Up to 8 pilots on one prebuilt gate. Connect S3 USB or hotspot, check C5 link and calibrate.</span><em>First lap on C5MK AIO</em></a>
+<a class="mk-path-card" href="official-hardware.html#compare-official-models"><strong>FPVGate Novacore AIO <span aria-hidden="true">&rarr;</span></strong><span>Single-pilot prebuilt gate. Connect, choose your VTX channel, run the 3-pass wizard and fly.</span><em>First lap on Novacore AIO</em></a>
+<a class="mk-path-card" href="wiring.html"><strong>DIY build <span aria-hidden="true">&rarr;</span></strong><span>Choose your ESP32-S3 board and RX5808 or ESP32-C5 receiver for exact pins and flash targets.</span><em>Open wiring configurator</em></a>
+</div>
+<p class="mk-hub-identify">Not sure which board you have? <a href="official-hardware.html">Identify your gate</a> &middot; Writing software? <a href="quickstart.html">Build a timing client</a> &middot; Prefer one scrollable page? <a href="../docs.html">Classic single-page guide</a></p>
+<div class="mk-hub-quickconnect" aria-label="Local gate addresses">
+<strong>Local gate URLs:</strong>
+<span>Hotspot (<code>FPVGate_XXXX</code> / <code>fpvgate1</code>): <code>http://192.168.4.1</code></span>
+<span>USB (Win/Linux): <code>http://192.168.7.1</code></span>
+<span>Ethernet fallback: <code>http://192.168.8.1</code></span>
+</div>
+<div class="mk-hub-chips">
+<a class="mk-chip" href="calibration.html">Calibrate thresholds</a>
+<a class="mk-chip" href="flashing.html">Update firmware</a>
+<a class="mk-chip" href="troubleshooting.html#cant-connect">Can't connect</a>
+<a class="mk-chip" href="troubleshooting.html#no-laps">Missed or double laps</a>
+<a class="mk-chip" href="event-mode.html">Run a club event</a>
+<a class="mk-chip" href="quickstart.html">Timing API v1</a>
+</div>
+</div>
+<div class="mk-hub">
+<section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>Start here</h2><p>First-lap setup for prebuilt gates and overview for new builders.</p></div></div><div class="mk-cards"><a class="mk-card is-wide" href="introduction.html"><h3>Introduction<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Have a built gate? Connect it. Building one? Choose the board and receiver.</p></a><a class="mk-card is-wide" href="official-hardware.html"><h3>Official hardware<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Compare C5MK AIO and Novacore AIO, identify ports and record your first timed lap.</p><span class="mk-card-meta">Official hardware</span></a></div></section><section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>Build &amp; flash</h2><p>Wire a DIY board, prepare the microSD card, install firmware and connect.</p></div></div><div class="mk-cards"><a class="mk-card" href="wiring.html"><h3>Wiring &amp; 3D prints<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Choose your S3 host board and receiver to see verified pins, battery divider sizing and build targets.</p><span class="mk-card-meta">DIY builds · Official hardware</span></a><a class="mk-card" href="flashing.html"><h3>Flash firmware<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Update a working gate over Wi-Fi/USB, install on a blank board, or recover a gate that will not boot.</p><span class="mk-card-meta">DIY builds · Official hardware</span></a><a class="mk-card" href="sdcard.html"><h3>SD card<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Format a 4-32 GB microSD card as FAT32, install voice packs and recover from stalled saves.</p><span class="mk-card-meta">DIY builds</span></a><a class="mk-card" href="networking.html"><h3>Networking<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Open the gate web app over Wi-Fi hotspot, USB networking, router Wi-Fi or wired Ethernet.</p></a></div></section><section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>Configure &amp; race</h2><p>Calibrate thresholds, run races, manage club events and tune settings.</p></div></div><h3 class="mk-hub-subhead">Race day</h3><div class="mk-cards"><a class="mk-card is-wide" href="calibration.html"><h3>Calibration<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Set Enter and Exit thresholds so every real pass counts once, and fix bad passes with Visual Marshal.</p></a><a class="mk-card" href="practice.html"><h3>Practice &amp; race history<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Understand Gate 1 timing, run open Practice Mode sessions, discard false laps live and export history.</p></a><a class="mk-card" href="audio.html"><h3>Voice &amp; audio<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Preview firmware-accurate beep styles, configure spoken lap callouts and cache voice packs for offline use.</p></a><a class="mk-card is-wide" href="event-mode.html"><h3>Event mode<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Run a 12-pilot club night from roster entry and qualifying heats to finals and exported standings.</p></a><a class="mk-card" href="node-editor.html"><h3>Node editor<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Wire multi-stage events visually: 12-pilot A/B-Main walkthrough, all 15 node types, drafts and seeding.</p></a><a class="mk-card" href="multi-pilot.html"><h3>Multi-pilot &amp; multi-timer<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Choose between one 8-pilot C5MK gate and linked single-pilot RX5808/Novacore timers on a LAN.</p></a></div><h3 class="mk-hub-subhead">Settings reference</h3><div class="mk-cards"><a class="mk-card" href="settings.html"><h3>Settings overview<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Find any Configuration screen and see whether it saves on the gate, in ELRS NVS or in your browser.</p></a><a class="mk-card" href="settings-race.html"><h3>Race setup<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Configure lap and time limits, pilot channels, IMD6 presets and saved tracks.</p></a><a class="mk-card" href="settings-device.html"><h3>Device<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Configure receiver mode, Novacore filtering, battery monitoring, Wi-Fi/Ethernet, ELRS and LEDs.</p></a><a class="mk-card" href="settings-interface.html"><h3>Interface<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Switch Event and Practice workflows, choose an Event Director layout, set themes and copy OBS URLs.</p></a><a class="mk-card" href="settings-maintenance.html"><h3>Maintenance<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Inspect the live Receiver Tuning waterfall, update firmware, understand backup limits and run Diagnostics.</p></a></div></section><section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>Reference</h2><p>Symptom-based troubleshooting and integrations with RotorHazard, OBS and ELRS.</p></div></div><div class="mk-cards"><a class="mk-card is-wide" href="troubleshooting.html"><h3>Troubleshooting<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Diagnose connection, SD card, C5 link, lap counting, audio and firmware update problems.</p></a><a class="mk-card is-wide" href="integrations.html"><h3>Integrations &amp; API<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Connect RotorHazard, OBS overlays and ExpressLRS radios, or build a Timing API v1 client.</p></a></div></section><section class="mk-hub-section"><div class="mk-hub-section-head"><div><h2>Developers</h2><p>Stream passes over Timing API v1 or build and test firmware from source.</p></div></div><h3 class="mk-hub-subhead">API reference</h3><div class="mk-cards"><a class="mk-card is-compact" href="quickstart.html"><h3>Integration quickstart<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Connect to a v1.9.1 gate, stream passes over WebSocket, replay after disconnects and fetch results.</p></a><a class="mk-card is-compact" href="api-overview.html"><h3>API overview<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Base URLs, route map, error response shapes and build-flag behaviour.</p></a><a class="mk-card is-compact" href="api-timing.html"><h3>Timing API v1<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Discovery, gate identity, pass replay, slot tuning, race state and results.</p></a><a class="mk-card is-compact" href="api-streams.html"><h3>Streams &amp; events<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.</p></a><a class="mk-card is-compact" href="api-race.html"><h3>Race control<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.</p></a><a class="mk-card is-compact" href="api-history.html"><h3>History &amp; events<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Saved races, uploads, Event Director document revisions and binary RSSI traces.</p></a><a class="mk-card is-compact" href="api-config.html"><h3>Configuration routes<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Tracks, configuration fields, ELRS, system info, logs, storage and self-test.</p></a><a class="mk-card is-compact" href="api-devices.html"><h3>LEDs &amp; calibration routes<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>WS2812 LED control, buzzer volume, calibration samples and LED controller webhooks.</p></a><a class="mk-card is-compact" href="api-firmware.html"><h3>Firmware &amp; OTA API<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Hosted S3 &amp; C5MK Firmware Releases API (api.fpvgate.xyz), esptool offsets and on-device OTA.</p></a><a class="mk-card is-compact" href="api-legacy.html"><h3>Legacy endpoints<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Legacy timer control, RotorHazard bridge and GET /api/rh/passes replay.</p></a></div><h3 class="mk-hub-subhead">Development guide</h3><div class="mk-cards"><a class="mk-card is-compact" href="dev-setup.html"><h3>Setup &amp; build<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Install PlatformIO, build firmware and LittleFS images, and upload safely.</p></a><a class="mk-card is-compact" href="dev-structure.html"><h3>Project structure<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Repository entry points, firmware modules, web assets, targets and tests.</p></a><a class="mk-card is-compact" href="dev-firmware.html"><h3>Firmware<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Task layout, verified route example, debugging macros and target monitor baud rates.</p></a><a class="mk-card is-compact" href="dev-web.html"><h3>Web UI<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Editing data/, LittleFS gzip staging, C5 lap arrays, themes and i18n locale keys.</p></a><a class="mk-card is-compact" href="dev-testing.html"><h3>Testing<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Verified Jest, Python, native C++, Playwright and live Timing API test matrix.</p></a><a class="mk-card is-compact" href="dev-contributing.html"><h3>Contributing<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Patch workflow, lib/VERSION/version.h, package_release.py and CI release gates.</p></a><a class="mk-card is-compact" href="dev-troubleshooting.html"><h3>Build troubleshooting<span class="mk-card-arrow" aria-hidden="true">&rarr;</span></h3><p>Diagnose PlatformIO package, compiler, linker, LittleFS, USB and boot errors.</p></a></div></section>
+<section class="mk-hub-section mk-hub-agents"><div class="mk-hub-section-head"><div><h2>Tools &amp; machine-readable exports</h2><p>Plain Markdown and JSON exports for scripts and AI coding assistants.</p></div></div>
+<ul class="mk-popular">
+<li><a href="llms.txt"><span>Index</span>llms.txt</a></li>
+<li><a href="llms-full.txt"><span>All docs</span>llms-full.txt</a></li>
+<li><a href="search-index.json"><span>JSON</span>search-index.json</a></li>
+</ul></section>
+<div class="mk-hub-help">
+<div><h2>Still stuck?</h2><p>Share your Diagnostics output on Discord or open an issue on GitHub.</p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="mk-btn" href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Join Discord</a>
+<a class="mk-btn mk-btn-ghost" href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener">Open an issue</a>
+</div>
+</div>
+</div>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+</body>
+</html>

@@ -446,7 +446,7 @@ def sidebar(current, renders):
                  f'<li><a href="{GITHUB}" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li>'
                  '<li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li>'
                  '<li><a href="firmware-api-key.html">Request API key</a></li>'
-                 '<li><a href="docs.html">User documentation</a></li>'
+                 '<li><a href="docs/">User documentation</a></li>'
                  '</ul></div>')
     return ''.join(parts)
 

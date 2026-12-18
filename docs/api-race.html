@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Race control | FPVGate Docs</title>
+<meta name="description" content="C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.">
+<link rel="alternate" type="text/markdown" href="md/api-race.md" title="Race control (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/api-race.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs/api-race.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fpvgate.xyz/docs/api-race.html">
+<meta property="og:title" content="Race control | FPVGate Docs">
+<meta property="og:description" content="C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Developers</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Race control</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">v1.9.1-rc.2</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html" aria-current="page">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/api-race.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="3-live-race-and-c5-endpoints">Race control</h1>
+<p class="mk-lead">C5 race snapshot, start/stop, live lap editing, recalculation and C5 link monitor.</p>
+
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#31-c5-race-snapshot">C5 race snapshot</a></li><li class="lvl2"><a href="#32-race-control">Race control</a></li><li class="lvl2"><a href="#33-live-lap-editing">Live lap editing</a></li><li class="lvl3"><a href="#comparing-discard-lap-delete-lap-and-discard-unsaved-race">Comparing discard lap, delete lap and discard unsaved race</a></li><li class="lvl2"><a href="#34-c5-timing-trace">C5 timing trace</a></li><li class="lvl2"><a href="#35-c5-firmware-and-link-health">C5 firmware and link health</a></li><li class="lvl3"><a href="#interpreting-apic5monitor-link-flags">Interpreting /api/c5/monitor link flags</a></li></ul></details>
+<div class="mk-body">
+<h2 id="31-c5-race-snapshot">C5 race snapshot<a class="heading-anchor" href="#31-c5-race-snapshot" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/c5/race</code> (base route <code>v1.9.0</code>; <code>rawLaps</code>, <code>discarded</code>, <code>practiceMode</code>,
+<code>practiceUnsaved</code>, <code>stopReason</code> and <code>eventManaged</code> added or extended in
+<code>v1.9.1</code>) returns the active or most recently completed race.</p>
+<p>Key encoding conventions:</p>
+<ul><li><code>racers</code> and <code>finished</code> are <strong>8-bit slot bitmasks</strong> (bit <code>0</code> = slot <code>0</code>, bit
+<code>1</code> = slot <code>1</code>, so <code>racers: 3</code> means slots <code>0</code> and <code>1</code> are racing).</li><li><code>pilots[].laps[0]</code> is <strong>Gate 1</strong> (the start crossing after race start);
+<code>laps[1]</code> is Lap 1, <code>laps[2]</code> is Lap 2, and <code>totalLaps</code> counts timed laps
+excluding Gate 1.</li><li><code>pilots[].name</code>, <code>pilots[].phonetic</code> and <code>pilots[].color</code> (a <code>uint32_t</code> RGB
+integer, e.g. <code>33023</code> = <code>#0080FF</code>) are emitted when a race is active or has a
+non-zero <code>timestamp</code>.</li><li><code>rawLaps</code> and <code>discarded</code> appear only on pilots that have at least one
+discarded crossing. <code>discarded</code> holds zero-based indices into <code>rawLaps</code>.</li></ul>
+<p><strong>Before discarding a false crossing</strong> (slot 0 had a false mid-lap crossing
+splitting a 10.0 s Lap 2 into <code>3000 ms</code> at raw index <code>2</code> and <code>7000 ms</code> at raw
+index <code>3</code>; 2 of 8 slots shown):</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>JSON (excerpt)</span></div><pre><code class="language-json">{
+  <span class="tok-key">"running"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"racers"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"multi"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"gateManaged"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"eventManaged"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"eventFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"error"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"busy"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+  <span class="tok-key">"savedTimestamp"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"saveFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceMode"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceUnsaved"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"stopReason"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"finished"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"pilots"</span>: [
+    {
+      <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"frequency"</span>: <span class="tok-num">5658</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"color"</span>: <span class="tok-num">33023</span>,
+      <span class="tok-key">"totalLaps"</span>: <span class="tok-num">4</span>,
+      <span class="tok-key">"bestLapMs"</span>: <span class="tok-num">3000</span>,
+      <span class="tok-key">"best3Ms"</span>: <span class="tok-num">19800</span>,
+      <span class="tok-key">"laps"</span>: [<span class="tok-num">1800</span>, <span class="tok-num">9800</span>, <span class="tok-num">3000</span>, <span class="tok-num">7000</span>, <span class="tok-num">9900</span>]
+    },
+    {
+      <span class="tok-key">"slot"</span>: <span class="tok-num">1</span>,
+      <span class="tok-key">"frequency"</span>: <span class="tok-num">5695</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Nova"</span>,
+      <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Nova"</span>,
+      <span class="tok-key">"color"</span>: <span class="tok-num">16233259</span>,
+      <span class="tok-key">"totalLaps"</span>: <span class="tok-num">2</span>,
+      <span class="tok-key">"bestLapMs"</span>: <span class="tok-num">10200</span>,
+      <span class="tok-key">"best3Ms"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"laps"</span>: [<span class="tok-num">2100</span>, <span class="tok-num">10500</span>, <span class="tok-num">10200</span>]
+    }
+  ]
+}</code></pre></div>
+<p><strong>After calling <code>POST /api/c5/discardLap</code> with <code>pilot=0&amp;index=2&amp;discard=1</code></strong>
+(raw index <code>2</code> is folded into the following crossing <code>7000 ms</code> to restore a
+<code>10000 ms</code> Lap 2; <code>totalLaps</code> becomes <code>3</code>, <code>bestLapMs</code> becomes <code>9800</code>, and
+<code>best3Ms</code> becomes <code>9800 + 10000 + 9900 = 29700</code>):</p>
+<div class="code-block" data-no-copy><div class="code-head"><span>JSON (excerpt)</span></div><pre><code class="language-json">{
+  <span class="tok-key">"running"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"racers"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"multi"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"gateManaged"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"eventManaged"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"eventFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"error"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"busy"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+  <span class="tok-key">"savedTimestamp"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"saveFailed"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceMode"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"practiceUnsaved"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"stopReason"</span>: <span class="tok-str">""</span>,
+  <span class="tok-key">"finished"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"pilots"</span>: [
+    {
+      <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"frequency"</span>: <span class="tok-num">5658</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Viper"</span>,
+      <span class="tok-key">"color"</span>: <span class="tok-num">33023</span>,
+      <span class="tok-key">"totalLaps"</span>: <span class="tok-num">3</span>,
+      <span class="tok-key">"bestLapMs"</span>: <span class="tok-num">9800</span>,
+      <span class="tok-key">"best3Ms"</span>: <span class="tok-num">29700</span>,
+      <span class="tok-key">"laps"</span>: [<span class="tok-num">1800</span>, <span class="tok-num">9800</span>, <span class="tok-num">10000</span>, <span class="tok-num">9900</span>],
+      <span class="tok-key">"rawLaps"</span>: [<span class="tok-num">1800</span>, <span class="tok-num">9800</span>, <span class="tok-num">3000</span>, <span class="tok-num">7000</span>, <span class="tok-num">9900</span>],
+      <span class="tok-key">"discarded"</span>: [<span class="tok-num">2</span>]
+    },
+    {
+      <span class="tok-key">"slot"</span>: <span class="tok-num">1</span>,
+      <span class="tok-key">"frequency"</span>: <span class="tok-num">5695</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Nova"</span>,
+      <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Nova"</span>,
+      <span class="tok-key">"color"</span>: <span class="tok-num">16233259</span>,
+      <span class="tok-key">"totalLaps"</span>: <span class="tok-num">2</span>,
+      <span class="tok-key">"bestLapMs"</span>: <span class="tok-num">10200</span>,
+      <span class="tok-key">"best3Ms"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"laps"</span>: [<span class="tok-num">2100</span>, <span class="tok-num">10500</span>, <span class="tok-num">10200</span>]
+    }
+  ]
+}</code></pre></div>
+<p>If you discard the final crossing in <code>rawLaps</code> (when there is no following lap
+to fold its time into), that trailing crossing is omitted from <code>laps</code> until a
+later crossing arrives or you restore it with <code>discard=0</code>.</p>
+<h2 id="32-race-control">Race control<a class="heading-anchor" href="#32-race-control" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-race-discard" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/discard</code></td><td>None</td><td><code>202</code> queued, <code>409</code> busy or running, <code>404</code> no C5 race control <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-save" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/save</code></td><td>None</td><td><code>202</code> queued, <code>409</code> no unsaved practice session <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-recalculate" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/recalculate</code></td><td>Optional form <code>pilot</code> (<code>0</code> to <code>7</code>)</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> if no race running or no live RSSI capture <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-race-setlaps" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/race/setLaps</code></td><td>JSON <code>{&quot;minLapMs&quot;:...,&quot;pilots&quot;:[{&quot;slot&quot;:0,&quot;lapTimes&quot;:[...]}]}</code></td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> if no race running or no active pilot updated <span class="ver-badge">v1.9.1</span></td></tr></tbody></table></div>
+<ul><li><code>/api/c5/race/recalculate</code> requires a **running race with an active live RSSI
+capture**; it re-runs threshold detection against the live capture using the
+current thresholds and <code>minLap</code>.</li><li><code>/api/c5/race/setLaps</code> is used by mid-race Visual Marshal edits to replace
+active slot lap arrays directly.</li><li><code>/api/c5/race/save</code> commits an unsaved Practice Mode session to race history.</li></ul>
+<h2 id="33-live-lap-editing">Live lap editing<a class="heading-anchor" href="#33-live-lap-editing" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters (form-encoded)</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-addlap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/addLap</code></td><td><code>pilot</code> (<code>0</code> to <code>7</code>)</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> missing pilot, <code>409</code> no running race <span class="ver-badge">v1.9.0</span></td></tr><tr id="post-api-c5-discardlap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/discardLap</code></td><td><code>pilot</code>, <code>index</code>, optional <code>discard</code> (<code>1</code> discard, <code>0</code> restore)</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> or <code>409</code> on error <span class="ver-badge">v1.9.1</span></td></tr><tr id="post-api-c5-deletelap" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/deleteLap</code></td><td><code>pilot</code>, <code>index</code>, optional <code>merge</code> (<code>1</code> folds time into next lap)</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>400</code> or <code>409</code> on error <span class="ver-badge">v1.9.0</span></td></tr></tbody></table></div>
+<h3 id="comparing-discard-lap-delete-lap-and-discard-unsaved-race">Comparing discard lap, delete lap and discard unsaved race<a class="heading-anchor" href="#comparing-discard-lap-delete-lap-and-discard-unsaved-race" aria-label="Link to this section">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Route and request</th><th>Scope</th><th>Undoable?</th><th>Completion check</th></tr></thead><tbody><tr><td>Discard one lap</td><td><code>POST /api/c5/discardLap</code> (<code>pilot=0&amp;index=2&amp;discard=1</code>)</td><td>Single raw crossing on one pilot</td><td>Yes (<code>discard=0</code> restores it)</td><td>Synchronous <code>200</code>; verify <code>discarded</code> in <code>GET /api/c5/race</code></td></tr><tr><td>Delete one lap</td><td><code>POST /api/c5/deleteLap</code> (<code>pilot=0&amp;index=2&amp;merge=1</code>)</td><td>Single crossing on one pilot</td><td>No (removed from live race)</td><td>Synchronous <code>200</code>; verify <code>laps</code> in <code>GET /api/c5/race</code></td></tr><tr><td>Discard unsaved race</td><td><code>POST /api/c5/race/discard</code> (empty body)</td><td>Entire unsaved or failed-save race</td><td>No (clears pending race state)</td><td>Returns <code>202</code> queued; poll <code>GET /api/c5/race</code> until <code>busy: false</code>, <code>saveFailed: false</code>, <code>practiceUnsaved: false</code></td></tr></tbody></table></div>
+<div class="code-block"><div class="code-head"><span>Shell</span></div><pre><code class="language-bash"><span class="tok-com"># 1. Mark raw crossing index 2 as discarded (reversible)</span>
+<span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/c5/discardLap <span class="tok-flag">-d</span> <span class="tok-str">"pilot=0&amp;index=2&amp;discard=1"</span>
+
+<span class="tok-com"># 2. Permanently delete crossing index 2 and fold its time into the next lap</span>
+<span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/c5/deleteLap <span class="tok-flag">-d</span> <span class="tok-str">"pilot=0&amp;index=2&amp;merge=1"</span>
+
+<span class="tok-com"># 3. Clear an unsaved practice race or recover after saveFailed=true (returns 202)</span>
+<span class="tok-kw">curl</span> <span class="tok-flag">-X</span> POST http://192.168.4.1/api/c5/race/discard</code></pre></div>
+<h2 id="34-c5-timing-trace">C5 timing trace<a class="heading-anchor" href="#34-c5-timing-trace" aria-label="Link to this section">#</a></h2>
+<p>These routes exist only on builds compiled with <code>C5_TIMING_TRACE</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-trace" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/trace</code></td><td><code>node</code> (<code>0</code> to <code>7</code>), <code>ms</code> (<code>1</code> to <code>180000</code>)</td><td><code>200 &quot;Armed&quot;</code>, <code>409</code> if busy, invalid or no PSRAM</td></tr><tr id="delete-api-c5-trace" class="route"><td><span class="method method-delete">DELETE</span></td><td><code>/api/c5/trace</code></td><td>None</td><td><code>200 &quot;Stopped&quot;</code></td></tr><tr id="get-api-c5-trace" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/trace</code></td><td>None</td><td><code>active</code>, <code>full</code>, <code>count</code>, <code>firstUs</code>, <code>pilot</code>, <code>recordBytes</code></td></tr><tr id="get-api-c5-trace-bin" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/trace.bin</code></td><td>None</td><td><code>application/octet-stream</code> sample dump; <code>409</code> while trace is active</td></tr></tbody></table></div>
+<h2 id="35-c5-firmware-and-link-health">C5 firmware and link health<a class="heading-anchor" href="#35-c5-firmware-and-link-health" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="post-api-c5-firmware" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/firmware</code></td><td>Raw ESP32-C5 application <code>.bin</code> body</td><td><code>200 {&quot;board&quot;:...,&quot;version&quot;:...,&quot;size&quot;:...}</code>, <code>400</code> invalid image, <code>409</code> busy or race running</td></tr><tr id="post-api-c5-update" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/update</code></td><td>None</td><td><code>200 {&quot;status&quot;:&quot;OK&quot;}</code>; <code>409</code> with <code>error</code> if offline, too old, wrong board, race running or update busy</td></tr><tr id="get-api-c5-update" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/update</code></td><td>Optional <code>releaseRx</code> (bench)</td><td><code>c5</code>, <code>image</code>, <code>link</code>, <code>releasedRx</code>, <code>sent</code>, <code>size</code>, <code>state</code>, <code>error</code></td></tr><tr id="get-api-c5-monitor" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/monitor</code></td><td>None</td><td>Identity, UART link counters, live RSSI and on-demand health <span class="ver-badge">v1.9.1</span></td></tr><tr id="get-api-c5-diagstate" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/c5/diagState</code></td><td>None</td><td><code>eventActive</code>, <code>eventError</code>, <code>eventLocked</code> (build flag <code>C5_UART_TRACE</code>)</td></tr><tr id="post-api-c5-diagpriority" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/c5/diagPriority</code></td><td><code>priority</code></td><td>Sets UART diagnostic priority; <code>400</code> or <code>409</code> on error (build flag <code>C5_UART_TRACE</code>)</td></tr></tbody></table></div>
+<p><code>/api/c5/update</code> <code>state</code> progresses through <code>idle</code>, <code>starting</code>, <code>sending</code>,
+<code>finishing</code>, <code>restarting</code>, <code>done</code> or <code>failed</code>.</p>
+<h3 id="interpreting-apic5monitor-link-flags">Interpreting <code>/api/c5/monitor</code> link flags<a class="heading-anchor" href="#interpreting-apic5monitor-link-flags" aria-label="Link to this section">#</a></h3>
+<p>Three fields separate physical UART reception from two-way command delivery:</p>
+<ul><li><code>online</code>: <code>true</code> when the S3 received a valid line from the C5 within the
+last 5 seconds.</li><li><code>hearingKnown</code>: <code>true</code> when C5MK firmware (<code>&gt; 1.3.0</code>, such as <code>1.3.1</code>)
+reports its received command counter back to the S3.</li><li><code>hearsS3</code>: <code>true</code> when the link is healthy (or when <code>!online</code> /
+<code>!hearingKnown</code> so older firmware does not false-alarm); flips to <code>false</code>
+when <code>online &amp;&amp; hearingKnown</code> and at least 3 commands go unacknowledged over
+at least 3 seconds (indicating a broken S3-TX to C5-RX wire or pin mismatch).</li></ul>
+<p>Healthy captured snapshot (<code>FPVGateC5MKAIO</code> + <code>c5mkaio</code> v1.3.1; poll twice 1 s
+apart and verify <code>rxBytes</code>, <code>acceptedSamples</code> and <code>scanRecords</code> increase while
+<code>heartbeatAgeMs</code> stays low):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"present"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"online"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"hearsS3"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"hearingKnown"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"state"</span>: <span class="tok-str">"SCAN"</span>,
+  <span class="tok-key">"scanMode"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"firmware"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"1.3.1"</span>,
+  <span class="tok-key">"board"</span>: <span class="tok-str">"c5mkaio"</span>,
+  <span class="tok-key">"serial"</span>: <span class="tok-str">"C5MK-14C19F65A360"</span>,
+  <span class="tok-key">"gain"</span>: <span class="tok-num">30</span>,
+  <span class="tok-key">"enabledPilots"</span>: <span class="tok-num">8</span>,
+  <span class="tok-key">"heartbeatAgeMs"</span>: <span class="tok-num">40</span>,
+  <span class="tok-key">"link"</span>: {
+    <span class="tok-key">"rxBytes"</span>: <span class="tok-num">43422454</span>,
+    <span class="tok-key">"txBytes"</span>: <span class="tok-num">10008</span>,
+    <span class="tok-key">"acceptedSamples"</span>: <span class="tok-num">8253104</span>,
+    <span class="tok-key">"scanRecords"</span>: <span class="tok-num">1031638</span>,
+    <span class="tok-key">"sampleSequenceGaps"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"sampleQueueDrops"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badRecords"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badCrcs"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badLengths"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badShapes"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartFifoOverflows"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartBufferFull"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartFrameErrors"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"maxPollGapUs"</span>: <span class="tok-num">1820</span>,
+    <span class="tok-key">"deafEvents"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"echoLines"</span>: <span class="tok-num">0</span>
+  },
+  <span class="tok-key">"rssi"</span>: [<span class="tok-num">149</span>, <span class="tok-num">142</span>, <span class="tok-num">134</span>, <span class="tok-num">141</span>, <span class="tok-num">143</span>, <span class="tok-num">134</span>, <span class="tok-num">128</span>, <span class="tok-num">127</span>],
+  <span class="tok-key">"health"</span>: {
+    <span class="tok-key">"supported"</span>: <span class="tok-kw">false</span>
+  }
+}</code></pre></div>
+<p>Stale or one-way link example (S3 receives C5 telemetry, so <code>online</code> is <code>true</code>,
+but S3 commands are not reaching the C5):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"present"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"online"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"hearsS3"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"hearingKnown"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"state"</span>: <span class="tok-str">"SCAN"</span>,
+  <span class="tok-key">"scanMode"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"firmware"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"1.3.1"</span>,
+  <span class="tok-key">"board"</span>: <span class="tok-str">"c5mkaio"</span>,
+  <span class="tok-key">"serial"</span>: <span class="tok-str">"C5MK-14C19F65A360"</span>,
+  <span class="tok-key">"gain"</span>: <span class="tok-num">30</span>,
+  <span class="tok-key">"enabledPilots"</span>: <span class="tok-num">8</span>,
+  <span class="tok-key">"heartbeatAgeMs"</span>: <span class="tok-num">95</span>,
+  <span class="tok-key">"link"</span>: {
+    <span class="tok-key">"rxBytes"</span>: <span class="tok-num">184200</span>,
+    <span class="tok-key">"txBytes"</span>: <span class="tok-num">640</span>,
+    <span class="tok-key">"acceptedSamples"</span>: <span class="tok-num">32100</span>,
+    <span class="tok-key">"scanRecords"</span>: <span class="tok-num">4012</span>,
+    <span class="tok-key">"sampleSequenceGaps"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"sampleQueueDrops"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badRecords"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badCrcs"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badLengths"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"badShapes"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartFifoOverflows"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartBufferFull"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"uartFrameErrors"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"maxPollGapUs"</span>: <span class="tok-num">2100</span>,
+    <span class="tok-key">"deafEvents"</span>: <span class="tok-num">1</span>,
+    <span class="tok-key">"echoLines"</span>: <span class="tok-num">0</span>
+  },
+  <span class="tok-key">"rssi"</span>: [<span class="tok-num">52</span>, <span class="tok-num">49</span>, <span class="tok-num">50</span>, <span class="tok-num">48</span>, <span class="tok-num">51</span>, <span class="tok-num">49</span>, <span class="tok-num">47</span>, <span class="tok-num">50</span>],
+  <span class="tok-key">"health"</span>: {
+    <span class="tok-key">"supported"</span>: <span class="tok-kw">false</span>
+  }
+}</code></pre></div>
+<p>On non-C5 boards (or when C5 mode is disabled), <code>/api/c5/monitor</code> returns
+<code>{&quot;enabled&quot;:false,&quot;present&quot;:false}</code>. When <code>health.supported</code> is <code>true</code>, the
+<code>health</code> object adds <code>uptimeSec</code>, <code>freeHeap</code>, <code>minFreeHeap</code>, <code>largestBlock</code>,
+<code>tempC</code>, <code>resetReason</code>, <code>cycles</code>, <code>abortedCycles</code>, <code>radioTimeouts</code>,
+<code>radioIncomplete</code>, <code>uartBadLines</code>, <code>uartDriverErrors</code> and <code>ageMs</code>.</p>
+<hr>
+
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="api-streams.html"><span>&larr; Previous</span><strong>Streams &amp; events</strong><em>WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.</em></a><a class="mk-next-card is-next" href="api-history.html"><span>Next &rarr;</span><strong>History &amp; events</strong><em>Saved races, uploads, Event Director document revisions and binary RSSI traces.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20api-race.html%20-%20&amp;body=Page%3A%20api-race.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">FPVGate v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/api-race.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="api-streams.html">&larr; Streams &amp; events</a><a class="next" href="api-history.html">History &amp; events &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#31-c5-race-snapshot">C5 race snapshot</a></li><li class="lvl2"><a href="#32-race-control">Race control</a></li><li class="lvl2"><a href="#33-live-lap-editing">Live lap editing</a></li><li class="lvl3"><a href="#comparing-discard-lap-delete-lap-and-discard-unsaved-race">Comparing discard lap, delete lap and discard unsaved race</a></li><li class="lvl2"><a href="#34-c5-timing-trace">C5 timing trace</a></li><li class="lvl2"><a href="#35-c5-firmware-and-link-health">C5 firmware and link health</a></li><li class="lvl3"><a href="#interpreting-apic5monitor-link-flags">Interpreting /api/c5/monitor link flags</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-/* Browser checks for docs-mockups/: links + anchors, page anatomy, search,
+/* Browser checks for docs/: links + anchors, page anatomy, search,
    settings filter, mobile drawer and agent endpoints.
 
    Usage (from the repo root, with a server running):
      python -m http.server 8000
-     node scripts/test_docs_preview_browser.cjs [http://localhost:8000/docs-mockups/]
+     node scripts/test_docs_preview_browser.cjs [http://localhost:8000/docs/]
 
    Set PLAYWRIGHT_PATH if playwright is not resolvable from this repo. */
 'use strict';
@@ -12,8 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
-const BASE = (process.argv[2] || 'http://localhost:8000/docs-mockups/').replace(/\/?$/, '/');
-const DIR = path.resolve(__dirname, '..', 'docs-mockups');
+const BASE = (process.argv[2] || 'http://localhost:8000/docs/').replace(/\/?$/, '/');
+const DIR = path.resolve(__dirname, '..', 'docs');
 const pages = fs.readdirSync(DIR).filter(f => f.endsWith('.html'));
 const failures = [];
 const fail = (msg) => failures.push(msg);

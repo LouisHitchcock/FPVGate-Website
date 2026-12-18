@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs-mockups/ - full-scale docs preview split into focused topics.
+"""Build docs/ - full-scale FPVGate documentation portal split into focused topics.
 
 The user guide is split from docs.html into intent-based topics (some sections are
 merged, settings is split by its four Config-menu groups, event mode is split from
@@ -19,7 +19,7 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'docs-mockups'
+OUT = ROOT / 'docs'
 sys.path.insert(0, str(Path(__file__).parent))
 import build_developer_docs as bdd  # noqa: E402
 
@@ -856,14 +856,16 @@ def subnav(page):
 <button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <span>Search docs</span><kbd>/</kbd></button>
-<span class="mk-version-badge" title="Documentation preview for FPVGate {PREVIEW_VERSION} and C5MK {C5_VERSION}">Preview {PREVIEW_VERSION}</span>
+<span class="mk-version-badge" title="Documentation for FPVGate {PREVIEW_VERSION} and C5MK {C5_VERSION}">{PREVIEW_VERSION}</span>
 </div>
 </div>
 </div>'''
 
 
 def nav():
-    return rootify(bdd.nav_html()).replace('href="../docs.html"', 'href="index.html"')
+    return (rootify(bdd.nav_html())
+            .replace('href="../docs.html"', 'href="index.html"')
+            .replace('href="../docs/"', 'href="index.html"'))
 
 
 def rootify(text):
@@ -894,8 +896,9 @@ def render_page(page):
 <link rel="alternate" type="text/markdown" href="md/{mdname}" title="{html.escape(page['nav'])} (Markdown)">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <!-- AI agents: markdown source md/{mdname}; index llms.txt; all docs llms-full.txt. -->
-<link rel="canonical" href="{SITE}/docs-mockups/{page['file']}">
+<link rel="canonical" href="{SITE}/docs/{page['file']}">
 <meta property="og:type" content="article">
+<meta property="og:url" content="{SITE}/docs/{page['file']}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{html.escape(page['summary'])}">
 <link rel="icon" type="image/png" href="../logo-black.png">
@@ -933,14 +936,13 @@ def render_page(page):
 {next_steps(page)}
 <div class="mk-endnote">
 <div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="{report_href}" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
-<span class="mk-endnote-meta">Preview {PREVIEW_VERSION} &middot; C5MK {C5_VERSION} &middot; <a href="md/{mdname}">Markdown</a> &middot; <a href="{GITHUB}/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+<span class="mk-endnote-meta">FPVGate {PREVIEW_VERSION} &middot; C5MK {C5_VERSION} &middot; <a href="md/{mdname}">Markdown</a> &middot; <a href="{GITHUB}/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
 </div>
 {pager(page)}
 </article>
 {toc(page)}
 </main>
 {rootify(bdd.footer_html())}
-<a class="mk-mockup-tag" href="index.html"><span class="dot"></span>Preview {PREVIEW_VERSION}</a>
 {search_overlay()}
 <script src="../theme.js"></script>
 <script src="search-index.js?v={ASSET}"></script>
@@ -1000,8 +1002,13 @@ def render_hub():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FPVGate Documentation | Preview {PREVIEW_VERSION}</title>
+<title>FPVGate Documentation | Guides, Wiring &amp; Timing API ({PREVIEW_VERSION})</title>
 <meta name="description" content="FPVGate {PREVIEW_VERSION} documentation: C5MK AIO, Novacore AIO, DIY wiring, firmware, calibration, Event Mode, Node Editor and Timing API v1.">
+<link rel="canonical" href="{SITE}/docs/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}/docs/">
+<meta property="og:title" content="FPVGate Documentation">
+<meta property="og:description" content="FPVGate {PREVIEW_VERSION} documentation: C5MK AIO, Novacore AIO, DIY wiring, firmware, calibration, Event Mode, Node Editor and Timing API v1.">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="icon" type="image/png" href="../logo-black.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1017,7 +1024,7 @@ def render_hub():
 <main id="main">
 <div class="mk-hub-hero">
 <h1>FPVGate Documentation</h1>
-<p>Which gate do you have? Pick your hardware to reach your first timed lap, or search across every guide and API endpoint. <span class="mk-version-badge">Preview {PREVIEW_VERSION} &middot; C5MK {C5_VERSION}</span></p>
+<p>Which gate do you have? Pick your hardware to reach your first timed lap, or search across every guide and API endpoint. <span class="mk-version-badge">{PREVIEW_VERSION} &middot; C5MK {C5_VERSION}</span></p>
 <div class="mk-hub-search" role="button" tabindex="0" data-search-open aria-label="Search the docs">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <span>Search guides, IPs, settings, symptoms and endpoints</span><kbd>Ctrl K</kbd>
@@ -1027,7 +1034,7 @@ def render_hub():
 <a class="mk-path-card" href="official-hardware.html#compare-official-models"><strong>FPVGate Novacore AIO <span aria-hidden="true">&rarr;</span></strong><span>Single-pilot prebuilt gate. Connect, choose your VTX channel, run the 3-pass wizard and fly.</span><em>First lap on Novacore AIO</em></a>
 <a class="mk-path-card" href="wiring.html"><strong>DIY build <span aria-hidden="true">&rarr;</span></strong><span>Choose your ESP32-S3 board and RX5808 or ESP32-C5 receiver for exact pins and flash targets.</span><em>Open wiring configurator</em></a>
 </div>
-<p class="mk-hub-identify">Not sure which board you have? <a href="official-hardware.html">Identify your gate</a> &middot; Writing software? <a href="quickstart.html">Build a timing client</a> &middot; Need stable v1.9.0 docs? <a href="../docs.html">Open live docs</a></p>
+<p class="mk-hub-identify">Not sure which board you have? <a href="official-hardware.html">Identify your gate</a> &middot; Writing software? <a href="quickstart.html">Build a timing client</a> &middot; Prefer one scrollable page? <a href="../docs.html">Classic single-page guide</a></p>
 <div class="mk-hub-quickconnect" aria-label="Local gate addresses">
 <strong>Local gate URLs:</strong>
 <span>Hotspot (<code>FPVGate_XXXX</code> / <code>fpvgate1</code>): <code>http://192.168.4.1</code></span>
@@ -1131,6 +1138,8 @@ def rewrite_links_in(body, current_file):
             return m.group(0) if current_file in dev_files else f'{attr}="../quickstart.html{frag and ("#" + frag) or ""}"'
         if base in ('guide.html',):
             return f'{attr}="introduction.html"'
+        if base.startswith('docs/') and base[5:] in {p['file'] for p in PAGES}:
+            return f'{attr}="{base[5:]}{("#" + frag) if frag else ""}"'
         if base in {p['file'] for p in PAGES} or base.startswith('wiring/'):
             return m.group(0)
         return f'{attr}="../{url}"'
@@ -1409,7 +1418,7 @@ for p in PAGES:
 def llms_index():
     lines = [
         '# FPVGate documentation', '',
-        f'> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Preview documentation for firmware {PREVIEW_VERSION} (paired with C5MK {C5_VERSION}). '
+        f'> FPVGate is an open-source ESP32-S3 lap timer for FPV drone racing. Documentation for firmware {PREVIEW_VERSION} (paired with C5MK {C5_VERSION}). '
         'Timing API v1 (HTTP/JSON, WebSocket, Server-Sent Events and UDP discovery on port 39491) was introduced in v1.9.1. Legacy RotorHazard bridge routes are also documented.', '',
         'Focused topics grouped by intent. Fetch a page Markdown file for detail, or llms-full.txt for everything.', ''
     ]
@@ -1429,7 +1438,7 @@ def llms_index():
 
 
 def resolve_for_root_md(md_text):
-    """Rewrite md/-relative links so they resolve from docs-mockups/llms-full.txt."""
+    """Rewrite md/-relative links so they resolve from docs/llms-full.txt."""
     def repl(m):
         url = m.group(1)
         if re.match(r'^(https?:|mailto:|#)', url):

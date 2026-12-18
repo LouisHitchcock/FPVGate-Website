@@ -109,7 +109,7 @@
             <div class="nav-links">
                 <a href="index.html">Home</a>
                 <a href="shop.html">Shop</a>
-                <a href="docs.html">Documentation</a>
+                <a href="docs/">Documentation</a>
                 <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
                 <a href="c5.html">C5 Radio</a>
                 <a href="flasher.html" class="btn-primary">Flash Firmware</a>
@@ -129,7 +129,7 @@
     <section class="docs-hero">
         <div class="container">
             <h1>Documentation</h1>
-            <p class="subtitle">FPVGate <strong>v1.9.1-rc.2</strong> preview, paired with FPVGate C5MK <strong>1.3.1</strong>: hardware, wiring, settings, calibration, networking and integrations.</p>
+            <p class="subtitle">FPVGate <strong>v1.9.1-rc.2</strong> documentation, paired with FPVGate C5MK <strong>1.3.1</strong>: hardware, wiring, settings, calibration, networking and integrations.</p>
         </div>
     </section>
 
@@ -303,7 +303,7 @@
 
                         <h3 id="version-pairing">Firmware version pairing</h3>
                         <div class="c5-table-scroll"><table class="c5-table"><caption>Matched S3 timer and C5MK receiver releases (checked December 2026)</caption><thead><tr><th scope="col">Channel</th><th scope="col">S3 timer firmware</th><th scope="col">C5MK receiver firmware</th><th scope="col">Where to install</th></tr></thead><tbody>
-                            <tr><th scope="row">Preview (this portal)</th><td><code>v1.9.1-rc.2</code></td><td><code>v1.3.1</code></td><td>Gate UI with <strong>Pre-release</strong> toggled on, or staged release binaries</td></tr>
+                            <tr><th scope="row">Release candidate (this portal)</th><td><code>v1.9.1-rc.2</code></td><td><code>v1.3.1</code></td><td>Gate UI with <strong>Pre-release</strong> toggled on, or staged release binaries</td></tr>
                             <tr><th scope="row">Public stable</th><td><code>v1.9.0</code></td><td><code>v1.3.0</code></td><td>Web Flasher and gate UI default channel</td></tr>
                         </tbody></table></div>
 
@@ -337,7 +337,7 @@
                             <li>Run a full install in the <a href="flasher.html">Web Flasher</a> (which writes bootloader, partitions, <code>boot_app0.bin</code> at <code>0xe000</code>, firmware, and LittleFS).</li>
                             <li>Unplug and replug USB power, then confirm the web interface loads and reports the expected version.</li>
                         </ol>
-                        <p>If flashing manually from the command line with <code>esptool</code>, always use the full five-file offset layout documented in the <a href="api-firmware.html">Firmware &amp; OTA API</a>. Never erase flash and write <code>firmware.bin</code> to <code>0x0</code>.</p>
+                        <p>If flashing manually from the command line with <code>esptool</code>, always use the full five-file offset layout documented in the <a href="docs/api-firmware.html">Firmware &amp; OTA API</a>. Never erase flash and write <code>firmware.bin</code> to <code>0x0</code>.</p>
 
                         <h3 id="what-did-the-flasher-say">What did the flasher say?</h3>
                         <div class="c5-table-scroll"><table class="c5-table"><caption>Interpreting flasher outcomes</caption><thead><tr><th scope="col">Observed message or symptom</th><th scope="col">What it means</th><th scope="col">Next step</th></tr></thead><tbody>
@@ -628,7 +628,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                         <p><strong>Goal:</strong> fly three passes at race VTX power. Each pass should climb cleanly above <strong>Enter</strong>, fall below <strong>Exit</strong>, and count as one crossing.</p>
                         <p>Start with the section for your receiver: <a href="#rx5808-and-novacore-gates">RX5808 and Novacore gates</a> or <a href="#esp32-c5-c5mk-gates">ESP32-C5 (C5MK) gates</a>.</p>
 
-                        <h3>RX5808 and Novacore gates</h3>
+                        <h3 id="rx5808-and-novacore-gates">RX5808 and Novacore gates</h3>
                         <ol>
                             <li><strong>Set your channel:</strong> confirm your quad's VTX channel is selected in <strong>Configuration &rarr; Pilot &amp; channel</strong> (or at the top of the Calibration tab) and powered at your normal race output power.</li>
                             <li><strong>Measure empty gate (5&nbsp;s):</strong> place the quad well away from the gate (or powered off), start the <strong>Calibration Wizard</strong>, and let it sample the empty-gate noise floor for 5&nbsp;seconds.</li>
@@ -639,7 +639,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                         </ol>
                         <p>Manual <strong>Enter</strong> and <strong>Exit</strong> sliders are always available below the graph for small field adjustments.</p>
 
-                        <h3>ESP32-C5 (C5MK) gates</h3>
+                        <h3 id="esp32-c5-c5mk-gates">ESP32-C5 (C5MK) gates</h3>
                         <ol>
                             <li><strong>Verify every pilot's channel first:</strong> open <strong>Configuration &rarr; Receiver Tuning</strong> and power one quad at a time. Confirm only that pilot's row rises strongly. If an adjacent channel spikes almost as high as a weaker pilot's pass (cross-talk), switch to cleaner spaced channels such as the <strong>IMD6</strong> preset or lower excessive VTX pit power before calibrating.</li>
                             <li><strong>Run Auto-calibrate:</strong> open the <strong>Calibration</strong> tab, click <strong>Auto-calibrate</strong>, wait 5&nbsp;seconds with the gate empty, then have each pilot fly at least 3 passes at race power.</li>
@@ -953,9 +953,9 @@ Wrong (nested one level too deep - gate will see zero voices):
 
                         <h4>OBS Studio overlays &amp; ExpressLRS radio control</h4>
                         <ul>
-                            <li><strong>OBS Browser Sources:</strong> Horizontal OSD (<code>/osd.html</code>, <code>1920&times;1080</code>), Vertical OSD (<code>/vert-osd.html</code>, <code>1080&times;1440</code>), and Handcam Overlay (<code>/handcamOverlay</code>). Full URLs and troubleshooting live under <a href="settings-interface.html">Interface settings &rarr; Streaming &amp; overlays</a>.</li>
-                            <li><strong>ExpressLRS backpack start/stop:</strong> trigger heats from a dedicated radio switch (C5 + hotspot mode). Setup and switch safety live under <a href="settings-device.html">Device settings &rarr; Radio control (ELRS)</a>.</li>
-                            <li><strong>Network LED controllers:</strong> trigger external gate LED boxes over Wi-Fi, hotspot, or Ethernet. Setup lives under <a href="settings-device.html">Device settings &rarr; Connections &amp; LEDs</a>.</li>
+                            <li><strong>OBS Browser Sources:</strong> Horizontal OSD (<code>/osd.html</code>, <code>1920&times;1080</code>), Vertical OSD (<code>/vert-osd.html</code>, <code>1080&times;1440</code>), and Handcam Overlay (<code>/handcamOverlay</code>). Full URLs and troubleshooting live under <a href="docs/settings-interface.html">Interface settings &rarr; Streaming &amp; overlays</a>.</li>
+                            <li><strong>ExpressLRS backpack start/stop:</strong> trigger heats from a dedicated radio switch (C5 + hotspot mode). Setup and switch safety live under <a href="docs/settings-device.html">Device settings &rarr; Radio control (ELRS)</a>.</li>
+                            <li><strong>Network LED controllers:</strong> trigger external gate LED boxes over Wi-Fi, hotspot, or Ethernet. Setup lives under <a href="docs/settings-device.html">Device settings &rarr; Connections &amp; LEDs</a>.</li>
                         </ul>
 
                         <h3>Write a timing or scoring client</h3>
@@ -964,7 +964,7 @@ Wrong (nested one level too deep - gate will see zero voices):
                             <li><strong>Third-party scoring apps:</strong> check each scoring application's current release notes before relying on native Timing API v1 support. The <code>fpvgate-rh-plugin</code> v2 bridge is verified against v1.9.1; native Timing API v1 clients for tools such as SlapRF or LapStream depend on their respective upstream releases.</li>
                             <li><strong>S3-side spectrum scan (v1.9.1):</strong> WebSocket command <code>{"op":"scan","mode":"once|live|stop"}</code> sweeps <code>5180&ndash;5917&nbsp;MHz</code> (up to 160 bins). Minimum compatible receiver firmware for scan is C5MK <code>1.3.0</code>; the recommended matched pair is FPVGate <code>v1.9.1</code> with C5MK <code>1.3.1</code>.</li>
                         </ul>
-                        <p><a href="quickstart.html" class="btn btn-primary">Integration Quickstart</a> <a href="api-overview.html" class="btn btn-secondary">Full API Reference</a></p>
+                        <p><a href="quickstart.html" class="btn btn-primary">Integration Quickstart</a> <a href="docs/api-overview.html" class="btn btn-secondary">Full API Reference</a></p>
                     </section>
 
                     <section id="troubleshooting" class="doc-section">
@@ -1066,7 +1066,7 @@ Diagnostics output (paste from Copy results or attach redacted log.txt):</code><
             </nav>
             <nav class="site-footer-group" aria-label="Footer guides">
                 <h2>Guides</h2>
-                <ul><li><a href="quickstart.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="flasher.html">Flash firmware</a></li><li><a href="c5.html">C5 Radio</a></li><li><a href="print-files.html">3D print files</a></li><li><a href="developers.html">Developer API</a></li><li><a href="firmware-api-key.html">Firmware API key</a></li></ul>
+                <ul><li><a href="quickstart.html">Getting started</a></li><li><a href="docs/">Documentation</a></li><li><a href="flasher.html">Flash firmware</a></li><li><a href="c5.html">C5 Radio</a></li><li><a href="print-files.html">3D print files</a></li><li><a href="developers.html">Developer API</a></li><li><a href="firmware-api-key.html">Firmware API key</a></li></ul>
             </nav>
             <nav class="site-footer-group" aria-label="Footer customer help">
                 <h2>Customer help</h2>

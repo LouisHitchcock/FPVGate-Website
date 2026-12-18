@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC_DIRS = {"admin", "firmware", "images", "partials", "preRelease",
+PUBLIC_DIRS = {"admin", "developers", "docs", "firmware", "images", "partials", "preRelease",
                "print-files", "vendor", "wiring"}
 PUBLIC_EXTENSIONS = {".css", ".html", ".js", ".json", ".png", ".txt", ".xml"}
 MAX_ASSET_SIZE = 25 * 1024 * 1024

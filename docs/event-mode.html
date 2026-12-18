@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event mode | FPVGate Docs</title>
+<meta name="description" content="Complete 12-pilot club night walkthrough covering Guided, Club, Node Editor and Custom layouts.">
+<link rel="alternate" type="text/markdown" href="md/event-mode.md" title="Event mode (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/event-mode.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs/event-mode.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fpvgate.xyz/docs/event-mode.html">
+<meta property="og:title" content="Event mode | FPVGate Docs">
+<meta property="og:description" content="Complete 12-pilot club night walkthrough covering Guided, Club, Node Editor and Custom layouts.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Configure &amp; race</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Event mode</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">v1.9.1-rc.2</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html" aria-current="page">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/event-mode.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="event-mode">Event mode</h1>
+<p class="mk-lead">Run a 12-pilot club night from roster entry and qualifying heats to finals and exported standings.</p>
+<dl class="mk-glance"><div><dt>Audience</dt><dd>Everyone</dd></div><div><dt>Before you start</dt><dd>An ESP32-C5 gate with Event Mode enabled</dd></div></dl>
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#event-vocabulary">Core terms used in this guide</a></li><li class="lvl2"><a href="#event-four-modes">Choosing an Event Director experience</a></li><li class="lvl2"><a href="#club-night-walkthrough">Complete worked example: 12-pilot club night</a></li><li class="lvl2"><a href="#event-win-conditions">Win conditions reference</a></li><li class="lvl2"><a href="#event-recovery">Editing during heats and recovering from problems</a></li></ul></details>
+<div class="mk-body">
+<p>Event Mode turns an ESP32-C5 gate into a standalone club race director stored directly on the gate (<code>/event.json</code>). Enter your pilot roster once, split pilots into heats of up to eight, run qualifying rounds, confirm results, advance top pilots into finals, and export standings.</p>
+                        <p>Switch Event Mode on under <strong>Configuration &rarr; User Interface &rarr; Race workflow &rarr; Event Mode</strong>. A new <strong>Event</strong> tab appears in the top bar.</p>
+
+                        <h2 id="event-vocabulary">Core terms used in this guide</h2>
+                        <ul>
+                            <li><strong>Roster:</strong> the master list of all pilots entered in the event (for example, 12 pilots).</li>
+                            <li><strong>Group:</strong> one set of up to 8 pilots assigned to fly together on distinct channels (for example, Group A with 6 pilots and Group B with 6 pilots).</li>
+                            <li><strong>Heat:</strong> one scheduled race run for a group (for example, Heat 1 is Group A Round 1, labelled <code>A1</code>).</li>
+                            <li><strong>Round:</strong> one complete pass through every group in a stage (3 qualifying rounds across 2 groups produce 6 heats: <code>A1, B1, A2, B2, A3, B3</code>).</li>
+                            <li><strong>Stage:</strong> a phase of the event with its own format and progression (for example, Qualifying, followed by A-Main and B-Main Finals).</li>
+                        </ul>
+
+                        <h2 id="event-four-modes">Choosing an Event Director experience</h2>
+                        <p>Switch between four display modes at any time under <strong>Configuration &rarr; User Interface &rarr; Event Director</strong>. This setting is stored in browser <code>localStorage</code> only; changing the layout keeps the gate's current event and recorded heats intact.</p>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>All four Event Director layouts (verified v1.9.1)</caption><thead><tr><th scope="col">Mode</th><th scope="col">Best for</th><th scope="col">What it shows</th></tr></thead><tbody>
+                            <tr><th scope="row">Guided (default)</th><td>First-time race directors and straightforward club nights</td><td>4-step setup wizard (<em>1. Pilots &rarr; 2. Race rules &rarr; 3. Groups &rarr; 4. Review</em>), per-pilot pre-race timing checklist, active heat card, upcoming heat preview, and leaderboard.</td></tr>
+                            <tr><th scope="row">Club</th><td>Regular club nights when you already know the workflow</td><td>Compact schedule dashboard hiding wizard prompts and checklists while keeping <em>Run event</em>, <em>Pilots &amp; setup</em>, <em>Results</em>, upcoming preview, and standings.</td></tr>
+                            <tr><th scope="row">Node Editor</th><td>Multi-stage formats (Qualifying into A/B Mains, Double Elimination, Ladder Mains, ZippyQ, Chase the Ace)</td><td>Visual left-to-right canvas wiring Roster, Seeder, Groups, Formats, Stages, and Cutlines. Uses local drafts with <strong>Apply</strong> and 60-step Undo/Redo. See the <a href="node-editor.html">Node Editor guide</a>.</td></tr>
+                            <tr><th scope="row">Custom</th><td>Tailoring the workspace to a specific tablet or screen</td><td>Activates automatically whenever you choose a specific <em>Layout</em> (<code>Auto</code>, <code>Schedule dashboard</code>, <code>One race at a time</code>, or <code>Full page (classic)</code>) or toggle any of the 8 panel checkboxes (wizard, checklist, prompts, upcoming, schedule, standings, statistics, advanced grouping tools).</td></tr>
+                        </tbody></table></div>
+
+                        <h2 id="club-night-walkthrough">Complete worked example: 12-pilot club night</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/event-guided-setup.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels"><img src="../images/docs/firmware/event-guided-setup.webp" width="1600" height="968" alt="Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/event-guided-setup-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels"><img src="../images/docs/firmware/event-guided-setup-light.webp" width="1600" height="968" alt="Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels" loading="lazy" decoding="async"></a><figcaption>Guided setup with our 12-pilot roster split into Group A and Group B on six clean IMD6 channels.</figcaption></figure>
+                        <p>This walkthrough runs a full club night for 12 pilots across 6 clean IMD6 channels (<code>R1 5658</code>, <code>R2 5695</code>, <code>F2 5760</code>, <code>F4 5800</code>, <code>R7 5880</code>, <code>R8 5917</code>): 2 groups of 6, 3 qualifying rounds (6 heats), then A-Main (Top 6) and B-Main (ranks 7&ndash;12) finals.</p>
+
+                        <ol>
+                            <li>
+                                <strong>Back up any previous event first:</strong> if an older event is loaded on the gate, scroll to the Event footer and click <strong>Export event</strong> to save a JSON backup before clicking <strong>New event</strong>.
+                            </li>
+                            <li>
+                                <strong>Enter the 12-pilot roster and build two groups of six (Guided setup):</strong> in <strong>Event &rarr; Pilots &amp; setup</strong>, paste the 12 pilot names one per line (<code>Alex, Sam, Maya, Owen, Chloe, Ben, Priya, Liam, Hannah, Dan, Toby, Zoe</code>), choose <strong>Pilots flying together = 6</strong>, <strong>Rounds per group = 3</strong>, select the <strong>IMD6</strong> channel band, leave <strong>Assign channels automatically</strong> ticked, and click <strong>Create groups and schedule</strong>.
+                                <p>Confirm <strong>Group A</strong> holds <code>Alex (R1), Sam (R2), Maya (F2), Owen (F4), Chloe (R7), Ben (R8)</code> and <strong>Group B</strong> holds <code>Priya (R1), Liam (R2), Hannah (F2), Dan (F4), Toby (R7), Zoe (R8)</code>. Check that no two pilots inside the same group share a channel (the gate refuses to start a heat with duplicate channels).</p>
+                            </li>
+                            <li>
+                                <strong>Choose the ranking rule and verify edge cases:</strong> set the qualifying format to <code>2 minutes</code> (<code>120&nbsp;s</code>, lap limit <code>0</code>) ranked by <strong>Fastest 3 consecutive laps</strong>, and leave <strong>Require result confirmation before another race</strong> and <strong>Load the next heat automatically</strong> switched on.
+                                <p>How <strong>Best 3 consecutive</strong> handles edge cases in v1.9.1:</p>
+                                <ul>
+                                    <li><strong>Pilot completes fewer than 3 timed laps:</strong> they have no 3-lap score and rank <em>below</em> every pilot who completed 3 or more timed laps. In per-heat standings, pilots with fewer than 3 laps sort by completed lap count then lower total time; in the Event Leaderboard they sort by fastest single lap; in Node Editor Cutlines they fall back to Best 2 consecutive, then Fastest single lap, then total laps.</li>
+                                    <li><strong>Exact ties:</strong> broken by completed lap count, then lower total elapsed time (including Gate 1).</li>
+                                    <li><strong>Unraced pilots (0 heats flown):</strong> appear after all raced pilots in roster order.</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Preview the six qualifying heats and prepare Heat 1:</strong> open <strong>Run event</strong> and confirm the schedule lists six qualifying heats in interleaved rotation: <code>Heat 1 (A1)</code>, <code>Heat 2 (B1)</code>, <code>Heat 3 (A2)</code>, <code>Heat 4 (B2)</code>, <code>Heat 5 (A3)</code>, <code>Heat 6 (B3)</code>.
+                                <p>Click <strong>Prepare this race</strong> on Heat 1 (Group A). The gate writes Group A's six pilots, channels, and format into the active C5 slots. Switch to the <strong>Race</strong> tab and confirm <code>Alex, Sam, Maya, Owen, Chloe, Ben</code> appear on their six IMD6 channels.</p>
+                                <p>What each control changes:</p>
+                                <ul>
+                                    <li><strong>Prepare this race:</strong> loads that heat's pilots, channels, and race limits into the gate and marks the heat <em>Prepared</em>.</li>
+                                    <li><strong>Start (on Race tab):</strong> locks the active heat, writes a recovery journal on the gate, and begins the countdown. <strong>The gate never starts a race automatically.</strong></li>
+                                    <li><strong>Stop:</strong> saves the race to Race History, attaches the result to the event, and pauses progression for review when confirmation is enabled.</li>
+                                    <li><strong>Confirm results:</strong> verifies no pending Marshal edits changed the laps, clears the review lock, and (when auto-load is on) automatically prepares Heat 2 (Group B).</li>
+                                </ul>
+                            </li>
+                            <li>
+                                <strong>Correct a bad lap before confirming:</strong> suppose Chloe clipped a gate and a spurious pass split one of her laps during Heat 1. While the <strong>Review results</strong> card is shown, click <strong>Open Race History / Marshal</strong>, discard the false pass, and click <strong>Save Changes</strong>. Return to the Event tab, click <strong>Refresh corrected results</strong> so the review table updates, then click <strong>Confirm results</strong>. Heat 2 (<code>B1</code>) prepares automatically; switch to the Race tab and start when pilots are ready.
+                            </li>
+                            <li>
+                                <strong>Advance Top 6 to A-Main and B-Main, run finals, and export:</strong> after Heat 6 (<code>B3</code>) is confirmed, review the qualifying standings. To seed A-Main (ranks 1&ndash;6) and B-Main (ranks 7&ndash;12) automatically from those results, switch to the <a href="node-editor.html">Node Editor</a> (or build two finals groups manually in Club mode), run the mains, confirm the final results, and export from the Event footer: <strong>Results CSV</strong>, printable <strong>Results report</strong> (HTML), <strong>FPVScores preview</strong>, and <strong>Export event</strong> (full JSON backup).
+                            </li>
+                        </ol>
+
+                        <h2 id="event-win-conditions">Win conditions reference</h2><figure class="mk-shot"><a class="mk-shot-dark" href="../images/docs/firmware/event-guided-run.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Run event view"><img src="../images/docs/firmware/event-guided-run.webp" width="1600" height="968" alt="Run event view" loading="lazy" decoding="async"></a><a class="mk-shot-light" href="../images/docs/firmware/event-guided-run-light.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: Run event view"><img src="../images/docs/firmware/event-guided-run-light.webp" width="1600" height="968" alt="Run event view" loading="lazy" decoding="async"></a><figcaption>Run event view: Heat 1 (Group A) prepared with pilot channels, timing checklist and upcoming schedule.</figcaption></figure>
+                        <div class="c5-table-scroll"><table class="c5-table"><caption>Event Mode heat ranking rules</caption><thead><tr><th scope="col">Win condition</th><th scope="col">Primary sort</th><th scope="col">Tie-breaker / incomplete heat</th></tr></thead><tbody>
+                            <tr><th scope="row">Most laps, fastest time</th><td>More completed laps (excluding Gate 1)</td><td>Lower total elapsed time (including Gate 1)</td></tr>
+                            <tr><th scope="row">First to the lap limit</th><td>Fastest cumulative time to reach target lap N</td><td>Non-finishers sort after finishers by most laps, then lower total time</td></tr>
+                            <tr><th scope="row">Fastest lap</th><td>Lowest single completed lap</td><td>Most completed laps, then lower total time</td></tr>
+                            <tr><th scope="row">Fastest 3 consecutive laps</th><td>Lowest rolling 3-lap sum</td><td>Pilots with &lt;3 laps rank below 3+ lap pilots (see step 3 above)</td></tr>
+                        </tbody></table></div>
+
+                        <h2 id="event-recovery">Editing during heats and recovering from problems</h2><figure class="mk-shot"><a href="../images/docs/firmware/event.png" target="_blank" rel="noopener" aria-label="Open full-size screenshot: After a heat finishes, review recorded lap times and confirm results before advancing to the next heat"><img src="../images/docs/firmware/event.webp" width="1600" height="1000" alt="After a heat finishes, review recorded lap times and confirm results before advancing to the next heat" loading="lazy" decoding="async"></a><figcaption>After a heat finishes, review recorded lap times and confirm results before advancing to the next heat.</figcaption></figure>
+                        <ul>
+                            <li><strong>Editing while a heat is running:</strong> you can edit upcoming pilots, groups, and schedules while a race is live. The gate avoids flash writes mid-race, so your edits stay queued in the browser until Stop. Keep this tab open until the heat stops and the save finishes, then check the next heat before starting it.</li>
+                            <li><strong>Second operator edited the event:</strong> Event saves use an optimistic <code>gateRevision</code> counter. If another laptop modified the event, the gate rejects a stale save with a conflict warning; click <strong>Reload from gate</strong> to pull the latest version before re-applying your change.</li>
+                            <li><strong>Browser closed with a draft pending:</strong> Guided/Club edits save immediately when idle, while Node Editor changes stay in browser memory until you click <strong>Apply</strong>. Closing the tab before clicking Apply discards the unapplied draft; recorded heats on the gate are unaffected.</li>
+                            <li><strong>Race save failed on SD:</strong> the Event tab keeps the heat locked until you reseat the card and click <strong>Retry Save</strong> (or <strong>Discard &amp; Reset</strong> on the Race tab if the session cannot be recovered).</li>
+                        </ul>
+
+                        
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="audio.html"><span>&larr; Previous</span><strong>Voice &amp; audio</strong><em>Preview firmware-accurate beep styles, configure spoken lap callouts and cache voice packs for offline use.</em></a><a class="mk-next-card is-next" href="node-editor.html"><span>Next &rarr;</span><strong>Node editor</strong><em>Wire multi-stage events visually: 12-pilot A/B-Main walkthrough, all 15 node types, drafts and seeding.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20event-mode.html%20-%20&amp;body=Page%3A%20event-mode.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">FPVGate v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/event-mode.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="audio.html">&larr; Voice &amp; audio</a><a class="next" href="node-editor.html">Node editor &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#event-vocabulary">Core terms used in this guide</a></li><li class="lvl2"><a href="#event-four-modes">Choosing an Event Director experience</a></li><li class="lvl2"><a href="#club-night-walkthrough">Complete worked example: 12-pilot club night</a></li><li class="lvl2"><a href="#event-win-conditions">Win conditions reference</a></li><li class="lvl2"><a href="#event-recovery">Editing during heats and recovering from problems</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>

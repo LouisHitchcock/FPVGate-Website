@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Timing API v1 | FPVGate Docs</title>
+<meta name="description" content="Discovery, gate identity, pass replay, slot tuning, race state and results.">
+<link rel="alternate" type="text/markdown" href="md/api-timing.md" title="Timing API v1 (Markdown)">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<!-- AI agents: markdown source md/api-timing.md; index llms.txt; all docs llms-full.txt. -->
+<link rel="canonical" href="https://fpvgate.xyz/docs/api-timing.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://fpvgate.xyz/docs/api-timing.html">
+<meta property="og:title" content="Timing API v1 | FPVGate Docs">
+<meta property="og:description" content="Discovery, gate identity, pass replay, slot tuning, race state and results.">
+<link rel="icon" type="image/png" href="../logo-black.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script>(function(){try{var t=localStorage.getItem('fpvgate-theme');document.documentElement.setAttribute('data-theme',t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="../styles.css?v=20261209-docs191">
+<link rel="stylesheet" href="../print-files.css?v=20260925a">
+<link rel="stylesheet" href="../c5-site.css?v=20261018c">
+<link rel="stylesheet" href="docs.css?v=20261216d">
+</head>
+<body>
+<a class="mk-skip" href="#main">Skip to content</a>
+<nav class="navbar">
+        <div class="container">
+            <a class="nav-brand" href="../index.html">
+                <img src="../images/LogoAnimated.svg" alt="" class="nav-logo">
+                <span class="brand-name">FPVGate</span>
+            </a>
+            <div class="nav-links">
+                <a href="../index.html">Home</a>
+                <a href="../shop.html">Shop</a>
+                <a href="index.html">Documentation</a>
+                <a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">GitHub</a>
+                <a href="../c5.html">C5 Radio</a>
+                <a href="../flasher.html" class="btn-primary">Flash Firmware</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+                    <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+                </button>
+                <button class="nav-toggle" type="button" data-nav-toggle aria-label="Toggle menu" aria-expanded="false">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+<div class="mk-subnav">
+<div class="mk-subnav-inner">
+<button class="mk-menu-btn" type="button" data-doc-menu aria-controls="doc-side" aria-expanded="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Guides</span>
+</button>
+<nav class="mk-crumbs" aria-label="Breadcrumb">
+<a href="index.html">Docs</a><span class="sep">/</span>
+<a class="crumb-mid" href="index.html">Developers</a><span class="sep crumb-mid">/</span>
+<span class="here" aria-current="page">Timing API v1</span>
+</nav>
+<div class="mk-subnav-tools">
+<button class="mk-search-trigger" type="button" data-search-open aria-label="Search documentation">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<span>Search docs</span><kbd>/</kbd></button>
+<span class="mk-version-badge" title="Documentation for FPVGate v1.9.1-rc.2 and C5MK v1.3.1">v1.9.1-rc.2</span>
+</div>
+</div>
+</div>
+<main class="mk-guide" id="main">
+<aside class="mk-side" id="doc-side" aria-label="Documentation">
+<div class="mk-side-inner">
+<div class="mk-side-head"><strong>Guides (v1.9.1-rc.2)</strong><div class="mk-side-head-actions"><kbd>/</kbd><button class="mk-side-close" type="button" data-doc-menu-close aria-label="Close guides menu">&#10005;</button></div></div>
+<div class="mk-side-group"><p class="mk-side-title">Start here</p><ul><li><a href="introduction.html">Introduction</a></li><li><a href="official-hardware.html">Official hardware</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Build &amp; flash</p><ul><li><a href="wiring.html">Wiring &amp; 3D prints</a></li><li><a href="flashing.html">Flash firmware</a></li><li><a href="sdcard.html">SD card</a></li><li><a href="networking.html">Networking</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Configure &amp; race</p><ul><li><a href="settings.html">Settings overview</a></li><li><a href="settings-race.html">Race setup</a></li><li><a href="settings-device.html">Device</a></li><li><a href="settings-interface.html">Interface</a></li><li><a href="settings-maintenance.html">Maintenance</a></li><li><a href="calibration.html">Calibration</a></li><li><a href="practice.html">Practice &amp; race history</a></li><li><a href="audio.html">Voice &amp; audio</a></li><li><a href="event-mode.html">Event mode</a></li><li><a href="node-editor.html">Node editor</a></li><li><a href="multi-pilot.html">Multi-pilot &amp; multi-timer</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Reference</p><ul><li><a href="troubleshooting.html">Troubleshooting</a></li><li><a href="integrations.html">Integrations &amp; API</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Developers</p><ul><li><a href="quickstart.html">Integration quickstart</a></li><li class="mk-side-sub">API reference</li><li><a href="api-overview.html">API overview</a></li><li><a href="api-timing.html" aria-current="page">Timing API v1</a></li><li><a href="api-streams.html">Streams &amp; events</a></li><li><a href="api-race.html">Race control</a></li><li><a href="api-history.html">History &amp; events</a></li><li><a href="api-config.html">Configuration routes</a></li><li><a href="api-devices.html">LEDs &amp; calibration routes</a></li><li><a href="api-firmware.html">Firmware &amp; OTA API</a></li><li><a href="api-legacy.html">Legacy endpoints</a></li><li class="mk-side-sub">Development guide</li><li><a href="dev-setup.html">Setup &amp; build</a></li><li><a href="dev-structure.html">Project structure</a></li><li><a href="dev-firmware.html">Firmware</a></li><li><a href="dev-web.html">Web UI</a></li><li><a href="dev-testing.html">Testing</a></li><li><a href="dev-contributing.html">Contributing</a></li><li><a href="dev-troubleshooting.html">Build troubleshooting</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Tools &amp; exports</p><ul><li><a href="llms.txt">llms.txt</a></li><li><a href="llms-full.txt">llms-full.txt</a></li><li><a href="md/api-timing.md">This page (.md)</a></li></ul></div><div class="mk-side-group"><p class="mk-side-title">Elsewhere</p><ul><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener">Firmware on GitHub &#8599;</a></li><li><a href="https://github.com/LouisHitchcock/fpvgate-rh-plugin" target="_blank" rel="noopener">RotorHazard plugin &#8599;</a></li><li><a href="../docs.html">Stable single-page docs</a></li></ul></div>
+</div>
+</aside>
+<div class="mk-side-backdrop" data-doc-menu-close hidden></div>
+<article class="mk-article mk-prose doc-article">
+<header class="mk-page-head">
+<h1 id="1-timing-api-v1-v191">Timing API v1</h1>
+<p class="mk-lead">Discovery, gate identity, pass replay, slot tuning, race state and results.</p>
+
+</header>
+<details class="mk-toc-mobile"><summary>On this page</summary><ul><li class="lvl2"><a href="#11-reading-gate-info-get-apiv1info">Reading gate info (GET /api/v1/info)</a></li><li class="lvl2"><a href="#12-clock-and-keepalive">Clock and keepalive</a></li><li class="lvl2"><a href="#13-passes-and-replay">Passes and replay</a></li><li class="lvl2"><a href="#14-slot-tuning">Slot tuning</a></li><li class="lvl2"><a href="#15-synthetic-passes">Synthetic passes</a></li><li class="lvl2"><a href="#16-race-state-and-control">Race state and control</a></li><li class="lvl2"><a href="#17-event-director-document">Event Director document</a></li><li class="lvl2"><a href="#18-diagnostics">Diagnostics</a></li><li class="lvl2"><a href="#19-saved-traces">Saved traces</a></li><li class="lvl2"><a href="#110-saved-race-results">Saved race results</a></li></ul></details>
+<div class="mk-body">
+<p>Use these routes for new external timing, scoring and overlay clients. Timing
+API v1 was introduced in <strong>v1.9.1</strong>: a gate running v1.9.0 returns <code>404</code> on
+<code>/api/v1/*</code>. Probe <code>GET /api/v1/info</code> and fall back to <code>GET /api/system/info</code>
+on <code>404</code> to inspect the installed firmware version.</p>
+<p>The event objects (<code>enter</code>, <code>exit</code>, <code>pass</code>, <code>race</code>, <code>slot</code>, <code>effect</code>) have
+identical fields across WebSocket, SSE and HTTP pass replay.</p>
+<h2 id="11-reading-gate-info-get-apiv1info">Reading gate info (<code>GET /api/v1/info</code>)<a class="heading-anchor" href="#11-reading-gate-info-get-apiv1info" aria-label="Link to this section">#</a></h2>
+<p>Network discovery finds gate IP addresses on the LAN via UDP port <code>39491</code> (see
+<a href="api-overview.html#conventions">Conventions</a>). Once you know a gate's address, call
+<code>GET /api/v1/info</code> to inspect its identity, receiver type, filter configuration,
+slot table, race state and capabilities.</p>
+<p>Captured <code>FPVGateC5MKAIO</code> response (all 8 slots shown; identity values aligned
+with other examples):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"us"</span>: <span class="tok-num">994665719</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-str">"0b9716c0"</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>,
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"fpvgate-a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"uid"</span>: <span class="tok-str">"a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"gateName"</span>: <span class="tok-str">"FPVGate 0"</span>,
+  <span class="tok-key">"hostname"</span>: <span class="tok-str">"fpvgate.local"</span>,
+  <span class="tok-key">"version"</span>: <span class="tok-str">"1.9.1-rc.2"</span>,
+  <span class="tok-key">"board"</span>: <span class="tok-str">"FPVGateC5MKAIO"</span>,
+  <span class="tok-key">"capabilities"</span>: [
+    <span class="tok-str">"ws"</span>,
+    <span class="tok-str">"sse"</span>,
+    <span class="tok-str">"passes"</span>,
+    <span class="tok-str">"edges"</span>,
+    <span class="tok-str">"rssi"</span>,
+    <span class="tok-str">"replay"</span>,
+    <span class="tok-str">"volatileSlots"</span>,
+    <span class="tok-str">"raceResults"</span>,
+    <span class="tok-str">"raceControl"</span>,
+    <span class="tok-str">"eventDirector"</span>,
+    <span class="tok-str">"diagnostics"</span>,
+    <span class="tok-str">"traces"</span>
+  ],
+  <span class="tok-key">"radio"</span>: {
+    <span class="tok-key">"type"</span>: <span class="tok-str">"c5"</span>,
+    <span class="tok-key">"id"</span>: <span class="tok-num">2</span>,
+    <span class="tok-key">"nodesMax"</span>: <span class="tok-num">8</span>,
+    <span class="tok-key">"rawMax"</span>: <span class="tok-num">1023</span>,
+    <span class="tok-key">"rssiMax"</span>: <span class="tok-num">255</span>,
+    <span class="tok-key">"maxRssiHz"</span>: <span class="tok-num">50</span>,
+    <span class="tok-key">"minMhz"</span>: <span class="tok-num">5180</span>,
+    <span class="tok-key">"maxMhz"</span>: <span class="tok-num">5917</span>,
+    <span class="tok-key">"parkMhz"</span>: <span class="tok-num">0</span>,
+    <span class="tok-key">"gain"</span>: {
+      <span class="tok-key">"value"</span>: <span class="tok-num">30</span>,
+      <span class="tok-key">"min"</span>: <span class="tok-num">0</span>,
+      <span class="tok-key">"max"</span>: <span class="tok-num">89</span>
+    },
+    <span class="tok-key">"filter"</span>: {
+      <span class="tok-key">"kind"</span>: <span class="tok-str">"shared-median"</span>,
+      <span class="tok-key">"medianMs"</span>: <span class="tok-num">95</span>
+    },
+    <span class="tok-key">"maxSampleHz"</span>: <span class="tok-num">100</span>
+  },
+  <span class="tok-key">"slots"</span>: [
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">0</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">"Viper"</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#FF6B6B"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">1</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5695</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#F7B32B"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">2</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5732</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#06D6A0"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">3</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5769</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#4CC9F0"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">4</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5806</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#A78BFA"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">5</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5843</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#F78C6B"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">6</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5880</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#7BD389"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>},
+    {<span class="tok-key">"slot"</span>: <span class="tok-num">7</span>, <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5917</span>, <span class="tok-key">"enabled"</span>: <span class="tok-kw">true</span>, <span class="tok-key">"enter"</span>: <span class="tok-num">72</span>, <span class="tok-key">"exit"</span>: <span class="tok-num">68</span>, <span class="tok-key">"name"</span>: <span class="tok-str">""</span>, <span class="tok-key">"phonetic"</span>: <span class="tok-str">""</span>, <span class="tok-key">"color"</span>: <span class="tok-str">"#F472B6"</span>, <span class="tok-key">"racing"</span>: <span class="tok-kw">false</span>, <span class="tok-key">"inside"</span>: <span class="tok-kw">false</span>}
+  ],
+  <span class="tok-key">"race"</span>: {
+    <span class="tok-key">"state"</span>: <span class="tok-str">"idle"</span>,
+    <span class="tok-key">"eventMode"</span>: <span class="tok-kw">false</span>,
+    <span class="tok-key">"groupName"</span>: <span class="tok-str">""</span>,
+    <span class="tok-key">"activeStep"</span>: <span class="tok-kw">null</span>
+  }
+}</code></pre></div>
+<p>Key receiver and scale notes:</p>
+<ul><li><strong>RSSI scales:</strong> <code>rssi</code>, <code>enter</code>, <code>exit</code> and pass <code>peak</code> always use the
+normalised <code>0</code> to <code>255</code> scale (<code>rssiMax: 255</code>). On C5 receivers, full-resolution
+<code>raw</code> and <code>rawPeak</code> values use a 10-bit <code>0</code> to <code>1023</code> scale (<code>rawMax: 1023</code>,
+where <code>rssi = floor(raw / 4)</code>). On single-pilot receivers (RX5808 and
+Novacore), <code>rawMax</code> is <code>255</code>.</li><li><strong>Timestamps:</strong> <code>us</code> and <code>peakUs</code> on a <code>pass</code> event record the gate's
+monotonic microsecond clock at the crossing peak, not the wall time when the
+frame arrives over the network. <code>elapsedMs</code> on <code>/api/v1/race</code> is elapsed race
+time since the race started.</li><li><strong><code>radio.filter</code>:</strong> <code>FPVGateC5MKAIO</code> builds set <code>C5_SHARED_MEDIAN_MS=95</code> and
+report <code>{&quot;kind&quot;: &quot;shared-median&quot;, &quot;medianMs&quot;: 95}</code>. Other C5 boards with a
+0 ms median window report <code>{&quot;kind&quot;: &quot;legacy-ema&quot;, &quot;medianMs&quot;: 0}</code>.
+Single-pilot builds report <code>{&quot;kind&quot;: &quot;novacore&quot;}</code> or <code>{&quot;kind&quot;: &quot;rx5808&quot;}</code> with
+no <code>medianMs</code> field.</li><li><strong><code>radio.gain</code> (advanced/internal API parameter):</strong> Emitted only when
+<code>radio.type</code> is <code>&quot;c5&quot;</code>, and omitted on RX5808 and Novacore boards. C5 Gain
+controls are intentionally removed from the web UI (Calibration,
+<code>Configuration -&gt; Pilot &amp; channel</code>, and Receiver Tuning) to prevent
+accidental mis-tuning; ordinary timing clients should leave receiver gain at
+the gate's default and omit <code>gain</code> from routine slot writes.</li></ul>
+<h2 id="12-clock-and-keepalive">Clock and keepalive<a class="heading-anchor" href="#12-clock-and-keepalive" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/v1/clock</code> returns the current gate clock and renews the 15-second
+timing lease for HTTP-only clients:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"us"</span>: <span class="tok-num">995020471</span>,
+  <span class="tok-key">"bootId"</span>: <span class="tok-str">"0b9716c0"</span>,
+  <span class="tok-key">"latestPassSeq"</span>: <span class="tok-num">17</span>
+}</code></pre></div>
+<h2 id="13-passes-and-replay">Passes and replay<a class="heading-anchor" href="#13-passes-and-replay" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Parameters</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-passes" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/passes</code></td><td><code>since</code> (unsigned integer sequence cursor, default <code>0</code>)</td><td><code>{&quot;latestSeq&quot;:N,&quot;bootId&quot;:&quot;...&quot;,&quot;truncated&quot;:bool,&quot;passes&quot;:[...]}</code></td></tr></tbody></table></div>
+<p>The gate buffers the latest <strong>64 finalised passes</strong>. <code>truncated: true</code> means
+passes newer than <code>since</code> were already overwritten before the request arrived.
+Only finalised <code>pass</code> events are replayable here; edge events (<code>enter</code>, <code>exit</code>)
+are live-only. A malformed or out-of-range <code>since</code> returns <code>400</code>
+(<code>{&quot;error&quot;:&quot;invalid since parameter&quot;}</code>), and a response overflow returns <code>503</code>
+(<code>{&quot;error&quot;:&quot;pass replay response too large&quot;}</code>).</p>
+<h2 id="14-slot-tuning">Slot tuning<a class="heading-anchor" href="#14-slot-tuning" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr></thead><tbody><tr id="post-api-v1-slots" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/slots</code></td><td><code>{&quot;slots&quot;:[...],&quot;persist&quot;:false}</code></td><td><code>200 {&quot;ok&quot;:true}</code>, <code>400</code> invalid, <code>503</code> write failed</td></tr><tr id="post-api-v1-slots-n" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/slots/{n}</code></td><td>Partial slot object for slot <code>n</code></td><td><code>200 {&quot;ok&quot;:true}</code>, <code>400</code> invalid, <code>503</code> write failed</td></tr></tbody></table></div>
+<ul><li>A batch accepts 1 to 8 distinct slots on C5, or slot <code>0</code> on a single-pilot
+receiver.</li><li>Supported per-slot fields: <code>slot</code>, <code>frequencyMhz</code> (<code>5180</code> to <code>5917</code> on C5;
+<code>5645</code> to <code>5945</code> on single-pilot; <code>0</code> parks the slot), <code>enabled</code>, <code>enter</code>,
+<code>exit</code>, <code>name</code>, <code>phonetic</code>, <code>color</code> (<code>#RRGGBB</code>) and <code>racing</code>.</li><li>Thresholds are <code>0</code> to <code>255</code> and <code>enter</code> must be strictly greater than <code>exit</code>.
+Names are capped at 20 UTF-8 bytes.</li><li>Optional C5 advanced/internal field: <code>gain</code> (<code>0</code> to <code>89</code>) is accepted only in
+C5 mode (not exposed in the web UI) and returns <code>400</code> on RX5808 or Novacore
+boards.</li><li>Writes default to a volatile RAM overlay (<code>persist: false</code>) that resets on
+reboot. Set <code>persist: true</code> to write through to saved configuration. Batch
+validation is atomic: if any slot entry is invalid, nothing is applied.</li></ul>
+<h2 id="15-synthetic-passes">Synthetic passes<a class="heading-anchor" href="#15-synthetic-passes" aria-label="Link to this section">#</a></h2>
+<p><code>POST /api/v1/passes/test</code> with <code>{&quot;slot&quot;:0,&quot;peak&quot;:120}</code> emits <code>enter</code>, <code>pass</code>
+and <code>exit</code> in order. It consumes a real <code>seq</code> number and enters the 64-pass
+replay ring, but does not add a lap to the gate's internal race table or alter
+saved history. Keep synthetic passes out of live scoring sessions. Returns
+<code>200 {&quot;ok&quot;:true}</code>, or <code>400 {&quot;error&quot;:&quot;invalid slot or peak&quot;}</code> for an invalid
+slot or peak.</p>
+<h2 id="16-race-state-and-control">Race state and control<a class="heading-anchor" href="#16-race-state-and-control" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-race" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/race</code></td><td><code>state</code>, <code>elapsedMs</code>, <code>maxLaps</code>, <code>timeLimitS</code>, <code>groupName</code>, <code>activeStep</code>, <code>heatStep</code>, <code>slots[]</code></td></tr><tr id="post-api-v1-race-countdown" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/countdown</code></td><td>Requests the countdown cue (<code>200 {&quot;ok&quot;:true}</code>)</td></tr><tr id="post-api-v1-race-start" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/start</code></td><td>Starts the race; <code>200 {&quot;ok&quot;:true}</code> on single-pilot, <code>202 {&quot;ok&quot;:true,&quot;queued&quot;:true,&quot;gateManaged&quot;:true}</code> on C5, <code>409 {&quot;ok&quot;:false,&quot;error&quot;:&quot;...&quot;}</code> if busy, unsaved, no racers, lap limit exceeds 63, or SD mount in progress</td></tr><tr id="post-api-v1-race-stop" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/stop</code></td><td>Stops and saves through the normal path; <code>200 {&quot;ok&quot;:true}</code> on single-pilot, <code>202 {&quot;ok&quot;:true,&quot;queued&quot;:true,&quot;gateManaged&quot;:true}</code> on C5</td></tr><tr id="post-api-v1-race-clear" class="route"><td><span class="method method-post">POST</span></td><td><code>/api/v1/race/clear</code></td><td>Clears the live lap table; <code>200 {&quot;ok&quot;:true}</code> on single-pilot, <code>202 {&quot;ok&quot;:true,&quot;queued&quot;:true,&quot;gateManaged&quot;:true}</code> on C5 (race must be stopped and saved first), <code>409 {&quot;ok&quot;:false,&quot;error&quot;:&quot;Stop and save the race before clearing laps&quot;}</code> if busy</td></tr></tbody></table></div>
+<p>Each <code>slots[]</code> entry contains <code>slot</code>, <code>laps[]</code>, <code>bestLapMs</code> and <code>lastLapMs</code>.
+<code>state</code> is <code>idle</code>, <code>countdown</code>, <code>running</code> or <code>finished</code>.</p>
+<blockquote><p>These four <code>POST</code> routes use dedicated Timing API v1 handlers returning
+<code>{&quot;ok&quot;:true}</code>, <code>{&quot;ok&quot;:true,&quot;queued&quot;:true,&quot;gateManaged&quot;:true}</code> (<code>202</code> on C5),
+or <code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;...&quot;}</code> (<code>409</code> on conflict), while legacy <code>/timer/*</code>
+routes continue returning <code>{&quot;status&quot;:&quot;OK&quot;}</code>. On C5 gates, poll
+<code>GET /api/c5/race</code> or <code>GET /api/v1/race</code> after a <code>202</code> response to confirm
+completion.</p></blockquote>
+<h2 id="17-event-director-document">Event Director document<a class="heading-anchor" href="#17-event-director-document" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/v1/event</code> wraps the stored Event Director document (schema version 3)
+in a v1 envelope. Captured response from a gate with an initialised empty event:</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"gateId"</span>: <span class="tok-str">"fpvgate-a1b2c3d4e5f6"</span>,
+  <span class="tok-key">"event"</span>: {
+    <span class="tok-key">"version"</span>: <span class="tok-num">3</span>,
+    <span class="tok-key">"nextId"</span>: <span class="tok-num">2</span>,
+    <span class="tok-key">"races"</span>: [],
+    <span class="tok-key">"name"</span>: <span class="tok-str">"Club Night"</span>,
+    <span class="tok-key">"gateRevision"</span>: <span class="tok-num">13</span>,
+    <span class="tok-key">"pilots"</span>: [],
+    <span class="tok-key">"formats"</span>: [
+      {
+        <span class="tok-key">"id"</span>: <span class="tok-num">1</span>,
+        <span class="tok-key">"name"</span>: <span class="tok-str">"3 laps"</span>,
+        <span class="tok-key">"maxLaps"</span>: <span class="tok-num">3</span>,
+        <span class="tok-key">"timeLimitS"</span>: <span class="tok-num">0</span>,
+        <span class="tok-key">"win"</span>: <span class="tok-str">"first_to"</span>,
+        <span class="tok-key">"countdown"</span>: <span class="tok-num">1</span>,
+        <span class="tok-key">"minLapS"</span>: <span class="tok-num">3</span>
+      }
+    ],
+    <span class="tok-key">"band"</span>: <span class="tok-str">"R"</span>,
+    <span class="tok-key">"groups"</span>: [],
+    <span class="tok-key">"seed"</span>: <span class="tok-str">"roster"</span>,
+    <span class="tok-key">"groupSize"</span>: <span class="tok-num">4</span>,
+    <span class="tok-key">"active"</span>: <span class="tok-kw">null</span>,
+    <span class="tok-key">"schedule"</span>: {
+      <span class="tok-key">"blocks"</span>: [],
+      <span class="tok-key">"autoChannels"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-key">"auto"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-key">"requireReview"</span>: <span class="tok-kw">true</span>,
+      <span class="tok-key">"pos"</span>: <span class="tok-num">0</span>
+    }
+  }
+}</code></pre></div>
+<p>Returns <code>404 {&quot;error&quot;:&quot;no event&quot;}</code> when no event is stored, or
+<code>503 {&quot;error&quot;:&quot;event storage busy or recovery required&quot;}</code> when event storage is
+busy. To write an event document, use <code>POST /api/event</code> (see
+<a href="api-history.html#52-event-director">5.2 Event Director</a>).</p>
+<h2 id="18-diagnostics">Diagnostics<a class="heading-anchor" href="#18-diagnostics" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/v1/diagnostics</code> returns a single JSON summary covering receiver,
+memory, power, network and connected timing clients:</p>
+<ul><li>Receiver: <code>c5Online</code>, <code>c5Connected</code>, <code>c5Version</code>, <code>scanRateHz</code>, <code>scanRecords</code>,
+<code>sweepHz</code> (<code>null</code> when no spectrum scan is running)</li><li>UART and passes: <code>uartErrors.frame</code>, <code>uartErrors.parity</code>,
+<code>passCounts.latestSeq</code>, <code>passCounts.c5QueueFull</code></li><li>Hardware and network: <code>batteryV</code>, <code>vbatMv</code>, <code>heapFree</code>, <code>uptimeS</code>,
+<code>wifiRssi</code>, <code>ethLink</code></li><li>Clients: <code>linkedClients.ws</code>, <code>linkedClients.sse</code>, <code>linkedClients.lease</code></li></ul>
+<h2 id="19-saved-traces">Saved traces<a class="heading-anchor" href="#19-saved-traces" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Path</th><th>Response</th></tr></thead><tbody><tr id="get-api-v1-traces" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/traces</code></td><td><code>{&quot;schemaVersion&quot;:1,&quot;gateId&quot;:&quot;...&quot;,&quot;traces&quot;:[...]}</code>; <code>503 {&quot;error&quot;:&quot;trace index unavailable&quot;}</code> if indexing fails</td></tr><tr id="get-api-v1-traces-timestamp" class="route"><td><span class="method method-get">GET</span></td><td><code>/api/v1/traces/{timestamp}</code></td><td>Trace payload for the saved race</td></tr></tbody></table></div>
+<p>Inspect the <code>Content-Type</code> response header before decoding:</p>
+<ul><li><code>application/octet-stream</code>: v2 binary trace (<code>FGRH</code> format, used by C5
+multi-pilot recordings).</li><li><code>application/json</code>: legacy single-pilot JSON trace.</li></ul>
+<p>Example legacy JSON trace (3 samples = 60 ms at 20 ms intervals):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+  <span class="tok-key">"intervalMs"</span>: <span class="tok-num">20</span>,
+  <span class="tok-key">"sampleCount"</span>: <span class="tok-num">3</span>,
+  <span class="tok-key">"truncated"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"samples"</span>: [<span class="tok-num">12</span>, <span class="tok-num">14</span>, <span class="tok-num">13</span>]
+}</code></pre></div>
+<p>The wire-level <code>truncated</code> flag indicates whether the gate hit its recording
+buffer limit during the race (independent of how many samples a client chooses
+to display). For full-resolution C5 peaks and threshold edges, use the live
+WebSocket stream.</p>
+<h2 id="110-saved-race-results">Saved race results<a class="heading-anchor" href="#110-saved-race-results" aria-label="Link to this section">#</a></h2>
+<p><code>GET /api/v1/race-results</code> returns up to four saved races per page, newest
+first. Pass <code>nextBefore</code> as the exclusive <code>before</code> query parameter while
+<code>hasMore</code> is <code>true</code>.</p>
+<p>Page 1 (<code>GET /api/v1/race-results</code>, 2 races shown out of 3 stored for brevity;
+in production each full page holds up to 4 races):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"races"</span>: [
+    {
+      <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169900</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Heat A2"</span>,
+      <span class="tok-key">"trackName"</span>: <span class="tok-str">"Club track"</span>,
+      <span class="tok-key">"runs"</span>: [
+        {
+          <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"callsign"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+          <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+          <span class="tok-key">"gate1Ms"</span>: <span class="tok-num">1400</span>,
+          <span class="tok-key">"lapTimesMs"</span>: [<span class="tok-num">8100</span>, <span class="tok-num">7900</span>, <span class="tok-num">8050</span>]
+        }
+      ]
+    },
+    {
+      <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169600</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Heat A1"</span>,
+      <span class="tok-key">"trackName"</span>: <span class="tok-str">"Club track"</span>,
+      <span class="tok-key">"runs"</span>: [
+        {
+          <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"callsign"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+          <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+          <span class="tok-key">"gate1Ms"</span>: <span class="tok-num">1520</span>,
+          <span class="tok-key">"lapTimesMs"</span>: [<span class="tok-num">8320</span>, <span class="tok-num">8010</span>, <span class="tok-num">7980</span>]
+        }
+      ]
+    }
+  ],
+  <span class="tok-key">"hasMore"</span>: <span class="tok-kw">true</span>,
+  <span class="tok-key">"nextBefore"</span>: <span class="tok-num">1796169600</span>,
+  <span class="tok-key">"total"</span>: <span class="tok-num">3</span>
+}</code></pre></div>
+<p>Final page (<code>GET /api/v1/race-results?before=1796169600</code>):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"races"</span>: [
+    {
+      <span class="tok-key">"timestamp"</span>: <span class="tok-num">1796169000</span>,
+      <span class="tok-key">"name"</span>: <span class="tok-str">"Practice 1"</span>,
+      <span class="tok-key">"trackName"</span>: <span class="tok-str">"Club track"</span>,
+      <span class="tok-key">"runs"</span>: [
+        {
+          <span class="tok-key">"name"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"callsign"</span>: <span class="tok-str">"Viper"</span>,
+          <span class="tok-key">"slot"</span>: <span class="tok-num">0</span>,
+          <span class="tok-key">"frequencyMhz"</span>: <span class="tok-num">5658</span>,
+          <span class="tok-key">"gate1Ms"</span>: <span class="tok-num">1800</span>,
+          <span class="tok-key">"lapTimesMs"</span>: [<span class="tok-num">9100</span>, <span class="tok-num">8800</span>]
+        }
+      ]
+    }
+  ],
+  <span class="tok-key">"hasMore"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"nextBefore"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"total"</span>: <span class="tok-num">3</span>
+}</code></pre></div>
+<p>Empty store (or a cursor older than all saved races):</p>
+<div class="code-block"><div class="code-head"><span>JSON</span></div><pre><code class="language-json">{
+  <span class="tok-key">"schemaVersion"</span>: <span class="tok-num">1</span>,
+  <span class="tok-key">"races"</span>: [],
+  <span class="tok-key">"hasMore"</span>: <span class="tok-kw">false</span>,
+  <span class="tok-key">"nextBefore"</span>: <span class="tok-num">0</span>,
+  <span class="tok-key">"total"</span>: <span class="tok-num">0</span>
+}</code></pre></div>
+<ul><li><code>timestamp</code> is the saved race's Unix timestamp in seconds and its local
+history key.</li><li><code>slot</code> is zero-based when known; <code>slot</code> and <code>frequencyMhz</code> are <code>null</code> when
+unknown.</li><li><code>gate1Ms</code> is the first crossing's elapsed time in milliseconds, or <code>null</code>
+when there were no crossings. <code>lapTimesMs</code> holds subsequent timed lap
+durations.</li><li>A malformed <code>before</code> cursor returns <code>400</code>. A busy history store returns <code>503</code>
+with <code>Retry-After: 1</code>.</li><li>Pagination re-reads saved history on each request. Start a fresh walk without
+<code>before</code> to pick up new or edited races.</li></ul>
+<hr>
+
+</div>
+<nav class="mk-next" aria-label="Previous and next article"><div class="mk-next-grid"><a class="mk-next-card is-prev" href="api-overview.html"><span>&larr; Previous</span><strong>API overview</strong><em>Base URLs, route map, error response shapes and build-flag behaviour.</em></a><a class="mk-next-card is-next" href="api-streams.html"><span>Next &rarr;</span><strong>Streams &amp; events</strong><em>WebSocket API, SSE streams, sampled RSSI and S3-side spectrum scan.</em></a></div></nav>
+<div class="mk-endnote">
+<div class="mk-feedback"><span>Spotted an error or missing step?</span><a href="https://github.com/LouisHitchcock/FPVGate/issues/new?title=Docs%20%28v1.9.1-rc.2%29%3A%20api-timing.html%20-%20&amp;body=Page%3A%20api-timing.html%0AFirmware%20target%3A%20v1.9.1-rc.2%20/%20C5MK%20v1.3.1%0A%0AWhat%20was%20unclear%20or%20incorrect%3A%0A" target="_blank" rel="noopener">Report a problem</a> &middot; <a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener">Ask on Discord</a></div>
+<span class="mk-endnote-meta">FPVGate v1.9.1-rc.2 &middot; C5MK v1.3.1 &middot; <a href="md/api-timing.md">Markdown</a> &middot; <a href="https://github.com/LouisHitchcock/FPVGate/tree/main/docs" target="_blank" rel="noopener">Browse firmware docs</a></span>
+</div>
+<nav class="mk-pager" aria-label="Previous and next page"><a class="prev" href="api-overview.html">&larr; API overview</a><a class="next" href="api-streams.html">Streams &amp; events &rarr;</a></nav>
+</article>
+<aside class="mk-toc" aria-label="On this page"><p class="mk-side-title">On this page</p><ul><li class="lvl2"><a href="#11-reading-gate-info-get-apiv1info">Reading gate info (GET /api/v1/info)</a></li><li class="lvl2"><a href="#12-clock-and-keepalive">Clock and keepalive</a></li><li class="lvl2"><a href="#13-passes-and-replay">Passes and replay</a></li><li class="lvl2"><a href="#14-slot-tuning">Slot tuning</a></li><li class="lvl2"><a href="#15-synthetic-passes">Synthetic passes</a></li><li class="lvl2"><a href="#16-race-state-and-control">Race state and control</a></li><li class="lvl2"><a href="#17-event-director-document">Event Director document</a></li><li class="lvl2"><a href="#18-diagnostics">Diagnostics</a></li><li class="lvl2"><a href="#19-saved-traces">Saved traces</a></li><li class="lvl2"><a href="#110-saved-race-results">Saved race results</a></li></ul></aside>
+</main>
+<footer class="site-footer" id="site-footer">
+    <div class="container">
+        <div class="site-footer-main">
+            <div class="site-footer-brand">
+                <a href="../index.html" class="site-footer-logo" aria-label="FPVGate home"><img src="../images/LogoAnimated.svg" alt="" class="nav-logo" width="28" height="28"><span>FPVGate</span></a>
+                <p>Lap timing for pilots, clubs and the FPV community.</p>
+                <div class="site-footer-support">
+                    <a href="https://ko-fi.com/louishitchcock" target="_blank" rel="noopener noreferrer" class="footer-kofi-button" aria-label="Support FPVGate on Ko-fi (opens in a new tab)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 7h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V7Z"/><path d="M17 8h2a3 3 0 0 1 0 6h-2M3 22h16M8 2v2m5-2v2"/></svg>
+                        <span>Support on Ko-fi</span><span aria-hidden="true">&#8599;</span>
+                    </a>
+                    <p>Help fund development, testing and future releases.</p>
+                </div>
+            </div>
+            <nav class="site-footer-group" aria-label="Footer store">
+                <h2>Store</h2>
+                <ul><li><a href="../shop.html">All products</a></li><li><a href="../shop-fpvgate.html">FPVGate hardware</a></li><li><a href="../shop-components.html">Components</a></li><li><a href="../shop-misc.html">Tools &amp; accessories</a></li><li><a href="../distributors.html">Become a distributor</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer guides">
+                <h2>Guides</h2>
+                <ul><li><a href="../quickstart.html">Getting started</a></li><li><a href="../docs/">Documentation</a></li><li><a href="../flasher.html">Flash firmware</a></li><li><a href="../c5.html">C5 Radio</a></li><li><a href="../print-files.html">3D print files</a></li><li><a href="../developers.html">Developer API</a></li><li><a href="../firmware-api-key.html">Firmware API key</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer customer help">
+                <h2>Customer help</h2>
+                <ul><li><a href="../help.html">Help centre</a></li><li><a href="../support.html">Order support</a></li><li><a href="../shipping.html">Shipping</a></li><li><a href="../returns.html">Returns &amp; replacements</a></li></ul>
+            </nav>
+            <nav class="site-footer-group" aria-label="Footer community">
+                <h2>Community</h2>
+                <ul><li><a href="https://discord.gg/XwammuWCCj" target="_blank" rel="noopener noreferrer">Join Discord</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate" target="_blank" rel="noopener noreferrer">GitHub</a></li><li><a href="https://github.com/LouisHitchcock/FPVGate/issues" target="_blank" rel="noopener noreferrer">Report a bug</a></li><li><a href="mailto:shop.fpvgate@gmail.com">Email FPVGate</a></li></ul>
+            </nav>
+        </div>
+        <div class="site-footer-bottom">
+            <p>Built for the FPV community.</p>
+            <nav aria-label="Footer privacy and accessibility"><button type="button" class="footer-motion-toggle" data-motion-toggle aria-pressed="false">Reduce motion</button><a href="../privacy.html">Privacy policy</a><a href="../data-collection.html">Data &amp; browser storage</a></nav>
+        </div>
+    </div>
+</footer>
+<div class="mk-search-overlay" id="mk-search" hidden><div class="mk-search-panel" role="dialog" aria-modal="true" aria-label="Search documentation"><div class="mk-search-head"><input type="search" placeholder="Search guides, IPs, settings, symptoms and endpoints" autocomplete="off" spellcheck="false" aria-label="Search documentation"><button type="button" class="mk-search-close" data-search-close aria-label="Close search">Close</button></div><ul class="mk-search-results"></ul><p class="mk-search-foot"><kbd>&uarr;</kbd><kbd>&darr;</kbd> move &middot; <kbd>Enter</kbd> open &middot; <kbd>Esc</kbd> close<span class="mk-search-status" data-search-status role="status" aria-live="polite"></span></p></div></div>
+<script src="../theme.js"></script>
+<script src="search-index.js?v=20261216d"></script>
+<script src="search.js?v=20261216d"></script>
+<script src="docs.js?v=20261216d"></script>
+<script src="../wiring-loader.js?v=20261216d"></script>
+</body>
+</html>
