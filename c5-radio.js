@@ -15,7 +15,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;
 
 async function loadCatalog() {
     if (catalog) return catalog;
-    if (!loading) loading = fetch('firmware/c5/manifest.json?v=c5mk-1.3.0', { cache: 'no-cache' })
+    if (!loading) loading = fetch('firmware/c5/manifest.json?v=c5mk-1.3.1', { cache: 'no-cache' })
         .then(response => {
             if (!response.ok) throw new Error('C5 firmware could not be loaded. Check your connection and reselect your board to retry.');
             return response.json();
@@ -43,6 +43,9 @@ const BOARDS = {
         name: 'Waveshare ESP32-C5-Zero',
         spi: { clk: 'GPIO4', data: 'GPIO5', sel: 'GPIO6', rssi: 'GPIO10' },
         uart: { rx: 'GPIO4', tx: 'GPIO5' },
+        uartNote: {
+            gpio11_12: 'for Waveshare C5-Zero boards wired to UART1 on GPIO11 (TX) and GPIO12 (RX). Reports board c5zero1112; UART0 console output is disabled because it shares GPIO11/12, while native USB remains available.',
+        },
     },
     devkit: {
         name: 'ESP32-C5-DevKitC-1 / Waveshare ESP32-C5-WIFI6-KIT',
@@ -87,11 +90,12 @@ function showWiring(build) {
     const sharedNote = pins.sharedNote && !(spi && build.board === 'mini') ? pins.sharedNote : null;
     rows.push(['Power', '5V / VUSB', '5V / VUSB'], ['Ground', 'GND', 'GND']);
     const source = `https://github.com/LouisHitchcock/${build.project}/blob/${build.commit}/docs/${spi ? 'HARDWARE.md' : 'INTEGRATION_GUIDE.md'}`;
+    const wiringLabels = { d6d7: 'D6/D7 UART1 wiring', legacy: 'Legacy D4/D5 wiring', gpio11_12: 'GPIO11/12 UART1 wiring' };
     byId('c5-wiring').innerHTML = `
         <h3>${spi ? 'SPI Wiring' : usb ? 'USB / UART Setup' : 'UART Wiring'} · ${escape(radio)}</h3>
         ${usb ? `<h4>Direct USB to RotorHazard</h4><p>The same firmware supports eight native RH receivers over USB, with no S3 or FPVGate plugin required. Close RH and any serial monitors before flashing, then power cycle and connect the C5 directly to the RH computer.</p><p>Add its port under <strong>Advanced Settings → Hardware → Serial Ports</strong>, restart RH, select pilot channels and calibrate in Sensor Tuning. RH selects USB timing automatically; no separate USB image is needed. Do not let an S3 and USB RH control the same receiver simultaneously.</p><p><a href="https://github.com/LouisHitchcock/${build.project}/blob/${build.commit}/docs/USB_ROTORHAZARD.md" target="_blank" rel="noopener">USB setup guide ↗</a>${pins.uartPending ? ` · ${escape(pins.uartPending)}` : ''}</p><h4>Optional S3/UART connection</h4>` : ''}
         ${sharedNote ? `<p><strong>${escape(radio)}:</strong> ${escape(sharedNote)}</p>` : ''}
-        ${wiringNote ? `<p><strong>${build.wiring === 'd6d7' ? 'D6/D7 UART1 wiring' : 'Legacy D4/D5 wiring'}</strong> is ${escape(wiringNote)}</p>` : ''}
+        ${wiringNote ? `<p><strong>${escape(wiringLabels[build.wiring] || build.wiring)}</strong> is ${escape(wiringNote)}</p>` : ''}
         <p>For an FPVGate timer built on a <strong>XIAO ESP32-S3</strong>. Disconnect power before wiring. Other timer boards use their configured receiver pins.</p>
         <div class="c5-table-wrap"><table><thead><tr><th>Signal</th><th>FPVGate · XIAO S3</th><th>${escape(radio)}</th></tr></thead><tbody>${rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         <p><strong>3.3 V logic only.</strong> Supply the C5 through its 5V input so it uses its own regulator; the S3's 3V3 supply may not handle radio startup. Use one power source, or separate USB supplies with a shared ground and the 5V link disconnected. Never apply 5 V to a signal pin.</p>

@@ -4,9 +4,35 @@
 const SDCARD_GITHUB_API = 'https://api.github.com/repos/LouisHitchcock/FPVGate/releases';
 let sdcardReleases = [];
 
+const LATEST_SD_CARD_VERSION = 'v1.8.3';
+
+function parseSDVersionNumbers(tag) {
+    const cleaned = String(tag || '').replace(/^[^0-9]*/, '').split('-')[0];
+    if (!cleaned) return [];
+    return cleaned.split('.').map(part => {
+        const parsed = parseInt(part, 10);
+        return Number.isFinite(parsed) ? parsed : 0;
+    });
+}
+
+function isSDVersionAtLeast(versionTag, minimumVersionTag) {
+    const a = parseSDVersionNumbers(versionTag);
+    const b = parseSDVersionNumbers(minimumVersionTag);
+    if (a.length === 0) return false;
+    const maxLen = Math.max(a.length, b.length);
+    for (let i = 0; i < maxLen; i++) {
+        const av = a[i] || 0;
+        const bv = b[i] || 0;
+        if (av > bv) return true;
+        if (av < bv) return false;
+    }
+    return true;
+}
+
 function getSDCardUrl(version) {
-    // The 1.8.4 hotfix and the 1.9.0 alphas use the same SD files as 1.8.3.
-    const sdVersion = ['v1.8.4', 'v1.9.0-Multi-Alpha-1', 'v1.9.0-Multi-Alpha-2', 'v1.9.0-Multi-Alpha-3', 'v1.9.0-Alpha-4', 'v1.9.0-alpha-5', 'v1.9.0-alpha-6', 'v1.9.0'].includes(version) ? 'v1.8.3' : version;
+    // Releases from v1.8.3 onward (1.8.4, 1.9.0, 1.9.1+, and their pre-releases)
+    // share the same SD card audio archive as v1.8.3.
+    const sdVersion = isSDVersionAtLeast(version, LATEST_SD_CARD_VERSION) ? LATEST_SD_CARD_VERSION : version;
     return `${window.location.origin}/firmware/${sdVersion}/SD_Card.zip`;
 }
 

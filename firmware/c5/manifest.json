@@ -138,203 +138,246 @@
     },
     "mk-xiao": {
       "project": "FPVGateC5MK",
-      "commit": "8495de261cd3043eca690eed1c8131904e7240e9",
-      "tag": "v1.3.0",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
       "mode": "uart",
       "usb_timing": true,
-      "version": "1.3.0",
+      "version": "1.3.1",
       "environment": "c5mkaio",
       "board": "xiao",
       "wiring": "d6d7",
       "parts": [
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-c5mkaio/bootloader.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-c5mkaio/bootloader.bin",
           "offset": 8192,
           "size": 19856,
-          "sha256": "dd2d6c35ed11e88ca1052d622f046f71096031d59aa70b005607f0ba7c5c387f"
+          "sha256": "d2d9d392c013f5f8989f0218d5e26495f56b44096cbdde837ad5c76a4afb97b0"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-c5mkaio/partitions.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-c5mkaio/partitions.bin",
           "offset": 32768,
           "size": 3072,
           "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-c5mkaio/ota_data_initial.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-c5mkaio/ota_data_initial.bin",
           "offset": 61440,
           "size": 8192,
           "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-c5mkaio/firmware.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-c5mkaio/firmware.bin",
           "offset": 131072,
-          "size": 810592,
-          "sha256": "52ce4d8b679ce6707d7732012b6d8b28d7f0b7c2b61fb10cfc20c402285153d9"
+          "size": 832176,
+          "sha256": "1f1240effdc5726fd990f7fe032c72afdee644cfc240ab20f91e16b424b6d6e8"
         }
       ],
-      "app_version": "1.3.0+c5mkaio",
+      "app_version": "1.3.1+c5mkaio",
       "uart": {
         "rx": "D7 / GPIO12",
         "tx": "D6 / GPIO11"
       },
-      "qualification": "Standard C5MK AIO wiring (D6/D7 UART1). Link, gate updates and race start verified on a production C5MK AIO. USB soak and real analog-video validation are not complete; calibrate each installation."
+      "qualification": "Standard C5MK AIO wiring (D6/D7 UART1). Gate-link OTA, identity (I), health (H) and 60 s link checks verified on two production C5MK AIOs with FPVGate v1.9.1. USB soak and real analog-video validation are not complete; calibrate each installation."
     },
     "mk-zero": {
       "project": "FPVGateC5MK",
-      "commit": "8495de261cd3043eca690eed1c8131904e7240e9",
-      "tag": "v1.3.0",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
       "mode": "uart",
       "usb_timing": true,
-      "version": "1.3.0",
+      "version": "1.3.1",
       "environment": "c5zero",
       "board": "zero",
       "parts": [
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/bootloader.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/bootloader.bin",
           "offset": 8192,
           "size": 19904,
-          "sha256": "53ef4ccdcae74ba0ca3cc816f9e2ca8dd6eba3c3c85673503eeae4c349a9a629"
+          "sha256": "6d923db9296f8a9f73a052abb779dcf83501eb9f96f7d4a2c7178f0a12089321"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/partitions.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/partitions.bin",
           "offset": 32768,
           "size": 3072,
           "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/ota_data_initial.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/ota_data_initial.bin",
           "offset": 61440,
           "size": 8192,
           "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/firmware.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/firmware.bin",
           "offset": 131072,
-          "size": 832736,
-          "sha256": "556a22f193333ba73b6c0741da68670ed6562fda3022a9967c15e5c9b38e1603"
+          "size": 855872,
+          "sha256": "4bd667144dc654a32325f052300fc462cc82f874e62a89349910a76e3f8102cd"
         }
       ],
-      "app_version": "1.3.0+c5zero",
-      "qualification": "Build checked; no C5-Zero receiver hardware test. USB soak and real analog-video validation are not complete; calibrate each installation."
+      "app_version": "1.3.1+c5zero",
+      "qualification": "Gate-link OTA, health (H) and 60 s link check verified on Waveshare S3-ETH with FPVGate v1.9.1. USB soak and real analog-video validation are not complete; calibrate each installation."
     },
     "mk-devkit": {
       "project": "FPVGateC5MK",
-      "commit": "8495de261cd3043eca690eed1c8131904e7240e9",
-      "tag": "v1.3.0",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
       "mode": "uart",
       "usb_timing": true,
-      "version": "1.3.0",
+      "version": "1.3.1",
       "environment": "c5zero",
       "board": "devkit",
       "parts": [
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/bootloader.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/bootloader.bin",
           "offset": 8192,
           "size": 19904,
-          "sha256": "53ef4ccdcae74ba0ca3cc816f9e2ca8dd6eba3c3c85673503eeae4c349a9a629"
+          "sha256": "6d923db9296f8a9f73a052abb779dcf83501eb9f96f7d4a2c7178f0a12089321"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/partitions.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/partitions.bin",
           "offset": 32768,
           "size": 3072,
           "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/ota_data_initial.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/ota_data_initial.bin",
           "offset": 61440,
           "size": 8192,
           "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/firmware.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/firmware.bin",
           "offset": 131072,
-          "size": 832736,
-          "sha256": "556a22f193333ba73b6c0741da68670ed6562fda3022a9967c15e5c9b38e1603"
+          "size": 855872,
+          "sha256": "4bd667144dc654a32325f052300fc462cc82f874e62a89349910a76e3f8102cd"
         }
       ],
-      "app_version": "1.3.0+c5zero",
+      "app_version": "1.3.1+c5zero",
       "qualification": "Runs the C5-Zero image; not tested on this board. USB soak and real analog-video validation are not complete; calibrate each installation."
     },
     "mk-mini": {
       "project": "FPVGateC5MK",
-      "commit": "8495de261cd3043eca690eed1c8131904e7240e9",
-      "tag": "v1.3.0",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
       "mode": "uart",
       "usb_timing": true,
-      "version": "1.3.0",
+      "version": "1.3.1",
       "environment": "c5zero",
       "board": "mini",
       "parts": [
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/bootloader.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/bootloader.bin",
           "offset": 8192,
           "size": 19904,
-          "sha256": "53ef4ccdcae74ba0ca3cc816f9e2ca8dd6eba3c3c85673503eeae4c349a9a629"
+          "sha256": "6d923db9296f8a9f73a052abb779dcf83501eb9f96f7d4a2c7178f0a12089321"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/partitions.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/partitions.bin",
           "offset": 32768,
           "size": 3072,
           "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/ota_data_initial.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/ota_data_initial.bin",
           "offset": 61440,
           "size": 8192,
           "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-zero/firmware.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero/firmware.bin",
           "offset": 131072,
-          "size": 832736,
-          "sha256": "556a22f193333ba73b6c0741da68670ed6562fda3022a9967c15e5c9b38e1603"
+          "size": 855872,
+          "sha256": "4bd667144dc654a32325f052300fc462cc82f874e62a89349910a76e3f8102cd"
         }
       ],
-      "app_version": "1.3.0+c5zero",
+      "app_version": "1.3.1+c5zero",
       "qualification": "Runs the C5-Zero image; not tested on this board. USB soak and real analog-video validation are not complete; calibrate each installation."
     },
     "mklegacy-xiao": {
       "project": "FPVGateC5MK",
-      "commit": "8495de261cd3043eca690eed1c8131904e7240e9",
-      "tag": "v1.3.0",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
       "mode": "uart",
       "usb_timing": true,
-      "version": "1.3.0",
+      "version": "1.3.1",
       "environment": "xiaoc5",
       "board": "xiao",
       "wiring": "legacy",
       "parts": [
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-legacy/bootloader.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-legacy/bootloader.bin",
           "offset": 8192,
           "size": 19904,
-          "sha256": "ac058a1a80c91abe81ba3d21a92a16938e5058d1652cb8ec02c0ffd11d408f19"
+          "sha256": "a7206d816fabc3e93fd9e22c29bd2d2a9f0b6ed388aca1dc8c2bc4810a5bd116"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-legacy/partitions.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-legacy/partitions.bin",
           "offset": 32768,
           "size": 3072,
           "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-legacy/ota_data_initial.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-legacy/ota_data_initial.bin",
           "offset": 61440,
           "size": 8192,
           "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
         },
         {
-          "path": "firmware/c5/c5mk-v1.3.0/mk-xiao-legacy/firmware.bin",
+          "path": "firmware/c5/c5mk-v1.3.1/mk-xiao-legacy/firmware.bin",
           "offset": 131072,
-          "size": 819968,
-          "sha256": "8ffdf9346c424edf271b65cfde3af0f7c8ec0c6a0365e3a6c6162675eee623fa"
+          "size": 841520,
+          "sha256": "506c8a524c16daaf2d478d528ead263be6fe46f225b82d265769888abf58a4cc"
         }
       ],
-      "app_version": "1.3.0+xiaoc5",
+      "app_version": "1.3.1+xiaoc5",
       "uart": {
         "rx": "D4 / GPIO23",
         "tx": "D5 / GPIO24"
       },
       "qualification": "Legacy D4/D5 wiring (early C5MK AIOs and DIY XIAO C5 receivers). Same receiver code as the D6/D7 image; build checked. USB soak and real analog-video validation are not complete; calibrate each installation."
+    },
+    "mk1112-zero": {
+      "project": "FPVGateC5MK",
+      "commit": "e3deebe5ba79703c0be7e382fb3619583592aa81",
+      "tag": "v1.3.1",
+      "mode": "uart",
+      "usb_timing": true,
+      "version": "1.3.1",
+      "environment": "c5zero_gpio11_12",
+      "board": "zero",
+      "wiring": "gpio11_12",
+      "parts": [
+        {
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero-1112/bootloader.bin",
+          "offset": 8192,
+          "size": 19856,
+          "sha256": "9b45986e463920f6567c3332a57e99ae789116d1f88bee8b95327e0f00731545"
+        },
+        {
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero-1112/partitions.bin",
+          "offset": 32768,
+          "size": 3072,
+          "sha256": "1b86379629900670bd43147c3a873a424695a67765fd1bdb28b1bffc21be137a"
+        },
+        {
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero-1112/ota_data_initial.bin",
+          "offset": 61440,
+          "size": 8192,
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+        },
+        {
+          "path": "firmware/c5/c5mk-v1.3.1/mk-zero-1112/firmware.bin",
+          "offset": 131072,
+          "size": 846000,
+          "sha256": "508c5d0b5f0fd9c8540ef69f0ee95e00f5a09d4b9be7d3bb67acda859d59a872"
+        }
+      ],
+      "app_version": "1.3.1+c5zero1112",
+      "uart": {
+        "rx": "GPIO12",
+        "tx": "GPIO11"
+      },
+      "qualification": "Waveshare C5-Zero wired to UART1 on GPIO11 (TX) / GPIO12 (RX); reports board c5zero1112. Build checked; hardware qualification pending. Calibrate each installation."
     }
   }
 }

@@ -202,6 +202,9 @@ test('Multi Alpha SD setup reuses the stable SD archive', () => {
     assert.equal(vm.runInContext("getSDCardUrl('v1.9.0-alpha-5')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
     assert.equal(vm.runInContext("getSDCardUrl('v1.9.0-alpha-6')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
     assert.equal(vm.runInContext("getSDCardUrl('v1.9.0')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
+    assert.equal(vm.runInContext("getSDCardUrl('v1.9.1-rc.1')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
+    assert.equal(vm.runInContext("getSDCardUrl('v1.9.1-rc.2')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
+    assert.equal(vm.runInContext("getSDCardUrl('v1.9.1')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
     assert.equal(vm.runInContext("getSDCardUrl('v1.8.3')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
     assert.equal(vm.runInContext("getSDCardUrl('v1.8.4')", context), 'https://fpvgate.xyz/firmware/v1.8.3/SD_Card.zip');
     assert.equal(vm.runInContext("getSDCardUrl('v1.7.2')", context), 'https://fpvgate.xyz/firmware/v1.7.2/SD_Card.zip');
@@ -224,8 +227,9 @@ test('SD ZIP and refreshed flasher script references are present', () => {
     const zip = fs.readFileSync(path.join(root, 'firmware/v1.8.3/SD_Card.zip'));
     assert.equal(zip.readUInt32LE(0), 0x04034b50);
     assert.ok(zip.includes(Buffer.from('voice_default_en')));
-    assert.match(fs.readFileSync(path.join(root, 'flasher.html'), 'utf8'), /flasher\.js\?v=1\.9\.0"/);
-    assert.match(fs.readFileSync(path.join(root, 'flasher.js'), 'utf8'), /import\('\.\/esp-flasher\.js\?v=1\.9\.0-alpha-5-integrated'\)/);
+    assert.match(fs.readFileSync(path.join(root, 'flasher.html'), 'utf8'), /flasher\.js\?v=1\.9\.1-2"/);
+    assert.match(fs.readFileSync(path.join(root, 'flasher.js'), 'utf8'), /import\('\.\/esp-flasher\.js\?v=1\.9\.1-esptool-0\.7\.0'\)/);
+    assert.match(fs.readFileSync(path.join(root, 'esp-flasher.js'), 'utf8'), /from '\.\/vendor\/c5\/esptool-js-0\.7\.0\.js'/);
 });
 
 for (const mode of ['existing bootloader', 'previously authorised USB replacement', 'first-time USB replacement']) {
@@ -312,7 +316,7 @@ test('successful writes followed by a USB reset error still complete', async () 
     });
     flasher.esploader = {
         async writeFlash() {},
-        async hardReset() { throw new Error('Failed to set signals: 0x80004005'); }
+        async after() { throw new Error('Failed to set signals: 0x80004005'); }
     };
     await flasher.flash({ builds: [{ parts: [{ path: 'firmware.bin', offset: 0x10000 }] }] });
     assert.equal(completed, 1);
@@ -326,12 +330,56 @@ test('a flash clears otadata so the gate starts app0, not an old app1', async ()
     const flasher = resetTestFlasher();
     let written;
     flasher.setHandlers({});
-    flasher.esploader = { async writeFlash(options) { written = options.fileArray; }, async hardReset() {} };
+    flasher.esploader = { async writeFlash(options) { written = options.fileArray; }, async after() {} };
     await flasher.flash({ builds: [{ parts: [{ path: 'firmware.bin', offset: 0x10000 }] }] });
+    for (const file of written) assert.ok(file.data instanceof Uint8Array);
     const otadata = written.find(file => file.address === 0xe000);
     assert.ok(otadata);
     assert.equal(otadata.data.length, 0x2000);
-    assert.ok(/^ÿ+$/.test(otadata.data));
+    assert.ok(otadata.data.every(byte => byte === 0xff));
+});
+
+test('full chip erase handles split sub-view SLIP responses over USB-Serial-JTAG', async () => {
+    const { ESPLoader, Transport } = await import('../vendor/c5/esptool-js-0.7.0.js');
+    let enqueue;
+    const readable = new ReadableStream({
+        start(controller) { enqueue = chunk => controller.enqueue(chunk); }
+    });
+    const sendByteInLargerBuffer = byte => {
+        const backing = new Uint8Array(64);
+        backing[0] = byte;
+        enqueue(backing.subarray(0, 1));
+    };
+    const writable = new WritableStream({
+        write(chunk) {
+            if (chunk.includes(0xd0)) {
+                for (const b of [0xc0, 0x01, 0xd0, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00]) {
+                    sendByteInLargerBuffer(b);
+                }
+                setTimeout(() => {
+                    for (const b of [0x00, 0x00, 0xc0]) sendByteInLargerBuffer(b);
+                }, 50);
+            }
+        }
+    });
+    const port = {
+        readable, writable,
+        getInfo: () => ({ usbVendorId: 0x303a, usbProductId: 0x1001 }),
+        async open() {},
+        async close() {},
+        async setSignals() {}
+    };
+    const transport = new Transport(port, false);
+    await transport.connect(115200);
+    transport.readLoop();
+    const loader = new ESPLoader({
+        transport, baudrate: 115200, romBaudrate: 115200,
+        terminal: { clean() {}, write() {}, writeLine() {} }
+    });
+    loader.IS_STUB = true;
+    loader.CHIP_ERASE_TIMEOUT = 1000;
+    await loader.eraseFlash();
+    await transport.disconnect();
 });
 
 test('a full erase leaves otadata to the erase', async () => {

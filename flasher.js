@@ -833,7 +833,7 @@ async function startFlashing() {
         const manifest = generateManifest();
         
         // Import and create flasher
-        const { CustomESPFlasher } = await import('./esp-flasher.js?v=1.9.0-alpha-5-integrated');
+        const { CustomESPFlasher } = await import('./esp-flasher.js?v=1.9.1-esptool-0.7.0');
         flasher = new CustomESPFlasher();
         
         // Setup event handlers

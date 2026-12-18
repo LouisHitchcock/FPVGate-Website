@@ -1,7 +1,7 @@
 // Custom ESP32 Flasher using esptool-js library
 // This provides inline flashing progress without popups
 
-import { ESPLoader, Transport } from 'https://unpkg.com/esptool-js@0.4.1/bundle.js';
+import { ESPLoader, Transport } from './vendor/c5/esptool-js-0.7.0.js';
 
 // Espressif's own USB vendor id. A board exposing this is talking through the
 // chip's built-in USB-serial-JTAG, which is what the ROM bootloader uses.
@@ -84,7 +84,7 @@ export class CustomESPFlasher {
     // against the replacement port after a re-enumeration.
     async attach(port) {
         this.port = port;
-        this.transport = new Transport(port, true);
+        this.transport = new Transport(port, false);
         this.esploader = new ESPLoader({
             transport: this.transport,
             baudrate: 115200,
@@ -96,6 +96,8 @@ export class CustomESPFlasher {
             },
             enableTracing: false
         });
+        // 16MB flash chips can exceed the 120s default full-chip erase timeout.
+        this.esploader.CHIP_ERASE_TIMEOUT = 240000;
         return await this.esploader.main();
     }
 
@@ -237,23 +239,14 @@ export class CustomESPFlasher {
             this.updateProgress(50, 'Writing firmware');
 
             // Write all files to flash at once
-            const totalSize = fileArray.reduce((sum, file) => sum + file.data.byteLength, 0);
-            
             this.log('Flashing all firmware files...');
-            
-            // Convert ArrayBuffers to binary strings
-            const formattedFiles = fileArray.map(file => {
-                const uint8Array = new Uint8Array(file.data);
-                let binaryString = '';
-                for (let i = 0; i < uint8Array.length; i++) {
-                    binaryString += String.fromCharCode(uint8Array[i]);
-                }
-                return {
-                    data: binaryString,
-                    address: file.address
-                };
-            });
-            
+
+            // esptool-js 0.7 expects Uint8Array payloads (not binary strings).
+            const formattedFiles = fileArray.map(file => ({
+                data: file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data),
+                address: file.address
+            }));
+
             // Flash all files with progress tracking
             await this.esploader.writeFlash({
                 fileArray: formattedFiles,
@@ -263,11 +256,12 @@ export class CustomESPFlasher {
                 eraseAll: false,
                 compress: true,
                 reportProgress: (fileIndex, written, total) => {
-                    const overallProgress = 50 + ((written / total) * 45);
+                    const ratio = total > 0 ? written / total : 1;
+                    const overallProgress = 50 + (ratio * 45);
                     const fileName = manifest.builds[0].parts[fileIndex]?.path.split('/').pop() || 'boot selection';
                     this.updateProgress(
                         Math.round(overallProgress),
-                        `Writing ${fileName} (${Math.round((written / total) * 100)}%)`
+                        `Writing ${fileName} (${Math.round(ratio * 100)}%)`
                     );
                 }
             });
@@ -280,7 +274,11 @@ export class CustomESPFlasher {
             // The flash is complete even if USB disconnects during reset.
             // The completion screen already requires a physical power cycle.
             try {
-                await this.esploader.hardReset();
+                if (typeof this.esploader.after === 'function') {
+                    await this.esploader.after('hard_reset');
+                } else if (typeof this.esploader.hardReset === 'function') {
+                    await this.esploader.hardReset();
+                }
                 this.log('Device reset complete');
             } catch (error) {
                 this.log(`Automatic reset failed: ${error.message}`);
